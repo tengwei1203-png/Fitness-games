@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
-<title>動起來！手機感測健身遊戲</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2317352e%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238fb2d4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%206L12%2014M8%2016H27%22%20stroke-width%3D%223.9%22%2F%3E%3Cpath%20d%3D%22M12%2021.5H23V34H12Z%22%20stroke-width%3D%223.7%22%2F%3E%3Cpath%20d%3D%22M12%2027.8H23%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M8%2041H27M17.5%2034V51M6%2051H29%22%20stroke-width%3D%223.9%22%2F%3E%3Cpath%20d%3D%22M44%2016L38%2033%22%20stroke-width%3D%225.8%22%2F%3E%3Cpath%20d%3D%22M42%2021L31%2031M43%2020L52%2026L49%2018%22%20stroke-width%3D%224.8%22%2F%3E%3Cpath%20d%3D%22M38%2033L50%2040L47%2054M38%2033L30%2043L23%2053%22%20stroke-width%3D%225.4%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%238fb2d4%22%2F%3E%3C%2Fsvg%3E">
+<title>動起來！｜動了嗎？系列</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -76,7 +76,9 @@ body[data-screen="done"] #sunGlow{opacity:1}
   text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .logo i{font-style:normal;color:var(--coral-d)}
 .pills{margin-left:auto;display:flex;gap:8px;align-items:center}
-.logo{white-space:nowrap}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;flex:none;border-radius:11px;background:#17352e;display:grid;place-items:center;box-shadow:0 6px 16px rgba(23,53,46,.25)}
+.logo-mark svg{width:31px;height:31px;overflow:visible}
 .pill{display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--glass2);backdrop-filter:blur(12px);
   border:1px solid rgba(255,255,255,.6);padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mut);
   box-shadow:var(--shadow-s)}
@@ -240,7 +242,7 @@ body[data-screen="home"] .panel{top:auto;right:auto;left:64px;bottom:56px;width:
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .brand-mark{width:58px;height:58px;flex:none;border-radius:17px;background:#17352e;display:grid;place-items:center;
   box-shadow:0 10px 26px rgba(23,53,46,.28)}
-.brand-mark svg{width:46px;height:46px}
+.brand-mark svg{width:48px;height:48px;overflow:visible}
 .brand-word{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-weight:900;font-size:34px;color:var(--ink);line-height:1.05;letter-spacing:.03em}
 .brand-word small{display:block;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:13px;font-weight:800;color:#3a6391;letter-spacing:.22em;margin-top:5px}
 .weekmap{display:flex;align-items:center;gap:10px;width:min(410px,100%);margin-top:10px;padding:0 2px}
@@ -256,7 +258,7 @@ body[data-screen="home"] .panel{top:auto;right:auto;left:64px;bottom:56px;width:
 .entry.e-train svg{color:#3a6391}
 .entry.e-battle svg{color:#b0563f}
 .done-brand{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:12.5px;font-weight:800;letter-spacing:.18em;margin-top:14px}
-.done-brand svg{width:22px;height:22px}
+.done-brand svg{width:27px;height:27px;overflow:visible;flex:none}
 .home-links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .home-links .linkbtn{background:var(--glass);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.65);
   border-radius:999px;padding:9px 18px;color:var(--ink2);box-shadow:var(--shadow-s)}
@@ -365,6 +367,12 @@ body[data-screen="play"] .panel .sub{margin-bottom:12px;font-size:16px;color:var
 #phone{min-height:100dvh;display:flex;flex-direction:column;padding:28px 22px;max-width:520px;margin:0 auto;width:100%;
   background:linear-gradient(180deg,#d7ecdf 0%,#eef2dc 52%,#f7ecd2 100%)}
 #phone .role{font-weight:900;font-size:13.5px;letter-spacing:.2em;display:flex;align-items:center;gap:9px}
+.phone-brand{display:flex;align-items:center;gap:10px}
+.pb-mark{width:40px;height:40px;flex:none;border-radius:12px;background:#17352e;display:grid;place-items:center;box-shadow:0 6px 16px rgba(23,53,46,.25)}
+.pb-mark svg{width:33px;height:33px;overflow:visible}
+.pb-word{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:19px;color:var(--ink);line-height:1.1}
+.pb-word small{display:block;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:10.5px;font-weight:800;color:#3a6391;letter-spacing:.24em;margin-top:2px}
+.phone-brand .role{margin-left:auto}
 #phone .role .dot{width:10px;height:10px}
 #phone h1{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-size:38px;margin:14px 0 6px;font-weight:900;line-height:1.25}
 #phone .sub{color:var(--ink2);font-size:16px;margin:0 0 20px;font-weight:500;line-height:1.6}
@@ -832,7 +840,7 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
 <!-- ================= 電腦主畫面 ================= -->
 <div id="host">
   <div class="topbar">
-    <div class="logo">動<i>起來</i></div>
+    <div class="logo"><span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#8fb2d4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L12 14M8 16H27" stroke-width="3.9"/><path d="M12 21.5H23V34H12Z" stroke-width="3.7"/><path d="M12 27.8H23" stroke-width="3.4"/><path d="M8 41H27M17.5 34V51M6 51H29" stroke-width="3.9"/><path d="M44 16L38 33" stroke-width="5.8"/><path d="M42 21L31 31M43 20L52 26L49 18" stroke-width="4.8"/><path d="M38 33L50 40L47 54M38 33L30 43L23 53" stroke-width="5.4"/></g><circle cx="45" cy="9" r="5" fill="#8fb2d4"/></svg></span><span>動<i>起來</i></span></div>
     <div class="pills">
       <div class="pill" id="pillV"><span class="dot"></span>影像<span class="pillst">未連線</span></div>
       <div class="pill" id="pillM"><span class="dot"></span>體感<span class="pillst">未連線</span></div>
@@ -1142,8 +1150,8 @@ const EMBEDDED=(()=>{try{if(window.self!==window.top)return true}catch(e){return
   return false})();
 
 /* ================= 圖示（SVG） ================= */
-/* 「動了嗎？」原 Logo 向量（GU 自己的作品，授權續作沿用）：「動」字筆畫化作奔跑運動員 */
-const LOGO_MARK=(color)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="${color||"#8fb2d4"}" stroke-linecap="round" stroke-linejoin="round"><path d="M15 16H28M13 24H25" stroke-width="4.6"/><path d="M42 16L36 33" stroke-width="5.8"/><path d="M40 21L27 32M41 20L50 26L47 18" stroke-width="4.8"/><path d="M36 33L48 40L45 54M36 33L25 43L16 52" stroke-width="5.4"/></g><circle cx="43" cy="9" r="5" fill="${color||"#8fb2d4"}"/></svg>`;
+/* 「動了嗎？」系列 Logo（GU 自己的作品，授權沿用）：左「重」字完整筆畫（撇/一/日/土）＋右「力」化作奔跑運動員，合讀「動」；純向量、不靠字體載入，viewBox 四邊留白防裁切 */
+const LOGO_MARK=(color)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="${color||"#8fb2d4"}" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L12 14M8 16H27" stroke-width="3.9"/><path d="M12 21.5H23V34H12Z" stroke-width="3.7"/><path d="M12 27.8H23" stroke-width="3.4"/><path d="M8 41H27M17.5 34V51M6 51H29" stroke-width="3.9"/><path d="M44 16L38 33" stroke-width="5.8"/><path d="M42 21L31 31M43 20L52 26L49 18" stroke-width="4.8"/><path d="M38 33L50 40L47 54M38 33L30 43L23 53" stroke-width="5.4"/></g><circle cx="45" cy="9" r="5" fill="${color||"#8fb2d4"}"/></svg>`;
 const IC={
   island:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v-4"/><path d="M12 9c-2.6 0-4.4-1.8-4.6-4.4C10 4.8 11.8 6.4 12 9Z"/><path d="M12 9c2.6 0 4.4-1.8 4.6-4.4C14 4.8 12.2 6.4 12 9Z"/><path d="M4 17.5c2.4 1.8 5.2 2.7 8 2.7s5.6-.9 8-2.7"/><path d="M2.5 21c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/></svg>',
   train:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
@@ -4121,7 +4129,7 @@ function renderPanel(){
         :`今天完成，小島長出${nextItem} · ${G.islandStep}/6`)
       :`小島蓋滿了 · 明天季節裝飾 Lv.${(G.islandLevel|0)+1}`;
     h+=`<div class="brand"><span class="brand-mark">${LOGO_MARK()}</span>
-        <span class="brand-word">動起來！<small>動了嗎？續作</small></span></div>
+        <span class="brand-word">動起來！<small>動了嗎？系列</small></span></div>
       <p class="home-line">今天也前進一格<span>${islandLine} · ${dailySet().kind}日</span></p>
       <button class="btn today" onclick="pickPlay('daily')"><span>今日任務</span><small>${doneToday?"已完成 · 再練":"約 "+estMinutes(dailySet().course)+" 分鐘"}</small><span class="arr">→</span></button>
       <div class="home-entries">
@@ -4411,14 +4419,14 @@ function renderPanel(){
       detail+=`<p class="sub" style="text-align:center">檢查完成 ✓ ${focus}。這是遊戲估算，不是醫療診斷。</p>`;
     }
     detail+=`<p class="safety">一般運動參考，不是醫療診斷。</p>
-      <p class="done-brand">${LOGO_MARK("#3a6391")}動起來！· 動了嗎？續作</p>`;
+      <p class="done-brand">${LOGO_MARK("#3a6391")}動起來！· 動了嗎？系列</p>`;
     h+=`<div class="spacer"></div><details class="setfold" data-fold="done-detail" ontoggle="foldToggled(this)" ${openFolds.has("done-detail")?"open":""}>
       <summary>這次紀錄</summary>${detail}</details>`;
   }
   else if(G.screen==="about"){
     const fold=(id,title,body)=>`<details class="setfold" data-fold="${id}" ontoggle="foldToggled(this)" ${openFolds.has(id)?"open":""}>
       <summary>${title}</summary>${body}</details>`;
-    h+=`<h1>設定</h1><p class="sub">動起來！· 動了嗎？續作 v1.1</p>
+    h+=`<h1>設定</h1><p class="sub">動起來！· 動了嗎？系列 v1.1</p>
       <button class="btn ghost" style="margin-bottom:10px" onclick="setScreen('home')">回首頁</button>
       <button class="btn ghost" style="margin-bottom:10px" onclick="openHero()">夥伴 · ${heroById(G.hero).name}（換一隻）</button>
       <button class="btn ghost" style="margin-bottom:16px" onclick="pickPlay('check')">身體檢查 · 每週一次</button>
@@ -4733,7 +4741,7 @@ function diagHTML(){
   return P.diag?`<p class="diag" id="phoneDiag">錯誤：${esc(P.diag)} · 房間 ${esc(P.room||"-")}</p>`:`<p class="diag" id="phoneDiag"></p>`;
 }
 function roleHead(){
-  return `<div class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</div>`;
+  return `<div class="phone-brand"><span class="pb-mark">${LOGO_MARK()}</span><span class="pb-word">動起來！<small>動了嗎？系列</small></span><span class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</span></div>`;
 }
 function renderPhone(){
   if(!isPhone)return;
