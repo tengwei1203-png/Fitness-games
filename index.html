@@ -737,7 +737,7 @@ body[data-screen="home"] .logo{display:none}
 @media (max-width:900px){
   body[data-screen="home"] .panel{top:auto;translate:none}
   .home-next{text-align:center;margin-top:10px}
-  #heroHit{top:calc(46dvh - 52px)}
+  #heroHit{top:calc(46dvh - 102px)}
   body[data-screen="home"] .home-links{flex-wrap:nowrap;justify-content:center;gap:2px}
   body[data-screen="home"] .home-links .linkbtn{padding:8px 6px;font-size:14px;white-space:nowrap}
 }
@@ -745,6 +745,26 @@ body[data-screen="home"] .logo{display:none}
 .btn.joinbig{display:none}
 .roomcode{margin:4px 0 8px}
 .roomcode b{font-size:38px;letter-spacing:.3em;color:var(--ink)}
+/* ===== 小遊戲層：收集、判定、衝刺 ===== */
+.hud .score #hudCollect{display:block;color:var(--teal);font-size:13px;font-weight:900;letter-spacing:.06em;margin-top:4px}
+.hud .score.sprint{background:rgba(255,233,190,.94);border-color:rgba(217,164,65,.7)}
+.pop.good{color:var(--teal);font-size:27px}
+.pop.collect{color:#b07f1e;font-size:25px}
+.collect-fly{position:absolute;z-index:8;font-size:30px;font-weight:900;color:#b07f1e;pointer-events:none;
+  text-shadow:0 2px 14px rgba(255,250,240,.95);transition:transform .75s cubic-bezier(.2,.8,.3,1),opacity .75s}
+#miniBack,#miniFront{pointer-events:none}
+#miniBack .mg,#miniFront .mg{transition:opacity .35s ease}
+.collect-row{display:flex;justify-content:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.collect-row span{background:#f8f2e2;border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+  font-weight:900;font-size:15px;color:var(--ink2);white-space:nowrap}
+@media (min-width:901px){.collect-row{flex-wrap:nowrap;gap:7px}.collect-row span{padding:8px 11px;font-size:14px}}
+.collect-row b{color:#b07f1e;font-size:20px;margin-right:5px}
+.rest-collect{text-align:center;color:var(--teal);font-weight:900;font-size:15px;margin:0 0 12px}
+body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
+@media (max-width:900px){
+  .hud .score #hudCollect{font-size:12px}
+  .collect-row span{padding:7px 13px;font-size:14px}
+}
 @media (max-width:900px){
   /* 手機首頁：加入入口做成大按鈕，不再跟第一次玩／今天休息擠小字列 */
   .btn.joinbig{display:flex;width:100%;min-height:60px;margin-top:12px;border-radius:999px;
@@ -879,18 +899,116 @@ body[data-screen="home"] .logo{display:none}
           <path id="balMarker" class="bal-marker" d="M601 606 l11 14 h-22 Z"/>
         </g>
 
+        <!-- 小遊戲場景（後層）：每個動作立刻改變世界 -->
+        <g id="miniBack" aria-hidden="true">
+          <g class="mg" id="mgPath" opacity="0">
+            <path d="M250 612 Q600 578 950 612" stroke="#e8d3a2" stroke-width="26" fill="none" stroke-linecap="round" opacity=".85"/>
+            <path id="mgPathDash" d="M250 612 Q600 578 950 612" stroke="#c9a86a" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="4 34" opacity=".8"/>
+            <g id="mgPathItems"></g>
+            <ellipse id="mgBeatRing" cx="601" cy="592" rx="86" ry="17" fill="none" stroke="#2e7d68" stroke-width="4" opacity=".55"/>
+          </g>
+          <g class="mg" id="mgBridge" opacity="0">
+            <path d="M430 540 Q601 462 772 540" stroke="#fffaf0" stroke-width="4" fill="none" stroke-dasharray="3 14" stroke-linecap="round" opacity=".75"/>
+            <g id="mgSprings" stroke="#8a5f43" stroke-width="6" fill="none" stroke-linecap="round">
+              <path d="M486 592 l14 10 l-28 10 l28 10 l-14 8"/><path d="M716 592 l14 10 l-28 10 l28 10 l-14 8"/>
+            </g>
+            <g id="mgPlank">
+              <rect x="438" y="578" width="326" height="17" rx="8.5" fill="#b9855a"/>
+              <rect x="438" y="578" width="326" height="6" rx="3" fill="#d3a878"/>
+              <path d="M486 578 v17 M560 578 v17 M642 578 v17 M716 578 v17" stroke="#8a5f43" stroke-width="4" opacity=".55"/>
+            </g>
+            <g id="mgLog"><rect x="788" y="566" width="86" height="34" rx="17" fill="#8a5f43"/>
+              <circle cx="806" cy="583" r="11" fill="#d3a878"/><circle cx="806" cy="583" r="5" fill="#a9744a"/>
+              <path d="M826 574 h34 M826 592 h34" stroke="#6f4a33" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>
+          </g>
+          <g class="mg" id="mgRaise" opacity="0">
+            <path d="M250 300 Q330 248 420 262 M950 300 Q870 248 780 262" stroke="#8a5f43" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <circle cx="272" cy="282" r="34" fill="#57a874" opacity=".9"/><circle cx="928" cy="282" r="34" fill="#57a874" opacity=".9"/>
+            <circle cx="316" cy="256" r="26" fill="#478f63" opacity=".9"/><circle cx="884" cy="256" r="26" fill="#478f63" opacity=".9"/>
+            <g id="mgLanternL"><circle class="mg-glow" cx="372" cy="300" r="52" fill="#ffd98a" opacity=".35"/>
+              <path d="M372 262 v14" stroke="#8a5f43" stroke-width="4"/><rect x="356" y="274" width="32" height="10" rx="4" fill="#c94f35"/>
+              <ellipse cx="372" cy="310" rx="27" ry="30" fill="#ffd98a" stroke="#e4664a" stroke-width="3"/>
+              <path d="M352 292 q20 10 40 0 M352 328 q20 -10 40 0" stroke="#e4664a" stroke-width="2.5" fill="none" opacity=".6"/>
+              <rect x="358" y="338" width="28" height="9" rx="4" fill="#c94f35"/></g>
+            <g id="mgLanternR"><circle class="mg-glow" cx="830" cy="300" r="52" fill="#ffd98a" opacity=".35"/>
+              <path d="M830 262 v14" stroke="#8a5f43" stroke-width="4"/><rect x="814" y="274" width="32" height="10" rx="4" fill="#c94f35"/>
+              <ellipse cx="830" cy="310" rx="27" ry="30" fill="#ffd98a" stroke="#e4664a" stroke-width="3"/>
+              <path d="M810 292 q20 10 40 0 M810 328 q20 -10 40 0" stroke="#e4664a" stroke-width="2.5" fill="none" opacity=".6"/>
+              <rect x="816" y="338" width="28" height="9" rx="4" fill="#c94f35"/></g>
+            <g fill="#e4664a"><circle cx="318" cy="292" r="11"/><circle cx="884" cy="292" r="11"/>
+              <circle cx="292" cy="318" r="9"/><circle cx="910" cy="318" r="9"/></g>
+          </g>
+          <g class="mg" id="mgWindmill" opacity="0">
+            <path d="M566 560 L588 356 h26 L636 560Z" fill="#fffaf0" opacity=".94"/>
+            <path d="M578 470 h46" stroke="#e4664a" stroke-width="13" opacity=".85"/>
+            <rect x="590" y="506" width="22" height="34" rx="6" fill="#a9744a"/>
+            <g id="mgBlades" stroke="#c98d5f" stroke-width="17" stroke-linecap="round">
+              <path d="M601 348 L601 196"/><path d="M601 348 L733 424"/>
+              <path d="M601 348 L601 500"/><path d="M601 348 L469 424"/>
+            </g>
+            <circle cx="601" cy="348" r="15" fill="#e4664a"/>
+            <circle id="mgWindGlow" cx="601" cy="348" r="34" fill="#ffd98a" opacity=".25"/>
+          </g>
+          <g class="mg" id="mgPress" opacity="0">
+            <g id="mgBalloon">
+              <ellipse cx="828" cy="300" rx="58" ry="68" fill="#e4664a"/>
+              <path d="M828 232 q-34 68 0 136 M828 232 q34 68 0 136" stroke="#fffaf0" stroke-width="5" fill="none" opacity=".65"/>
+              <path d="M796 356 L812 398 M860 356 L844 398" stroke="#8a5f43" stroke-width="4"/>
+              <rect x="806" y="396" width="44" height="32" rx="8" fill="#a9744a"/>
+              <circle cx="828" cy="284" r="12" fill="#ffd98a"/>
+            </g>
+            <g id="mgPump">
+              <rect x="330" y="540" width="16" height="62" rx="7" fill="#4a7d9b"/>
+              <rect x="306" y="596" width="64" height="13" rx="6" fill="#33544c"/>
+              <g id="mgPumpHandle"><path d="M338 544 L398 508" stroke="#33544c" stroke-width="11" stroke-linecap="round"/>
+                <circle cx="402" cy="506" r="13" fill="#e4664a"/></g>
+              <path d="M346 586 Q430 560 500 592" stroke="#4a7d9b" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+            </g>
+            <g id="mgFlowers"></g>
+          </g>
+          <g class="mg" id="mgBreathe" opacity="0">
+            <circle id="mgBreathRing" cx="601" cy="410" r="168" fill="none" stroke="#2e7d68" stroke-width="5" opacity=".5"/>
+            <circle id="mgBreathRing2" cx="601" cy="410" r="205" fill="none" stroke="#d9a441" stroke-width="3" opacity=".35"/>
+            <g fill="#fffaf0" opacity=".8"><circle cx="420" cy="300" r="6"/><circle cx="782" cy="300" r="6"/>
+              <circle cx="462" cy="500" r="5"/><circle cx="740" cy="500" r="5"/></g>
+          </g>
+        </g>
+
         <!-- 動物夥伴（JS 依選擇生成） -->
         <g id="avatar"></g>
+
+        <!-- 小遊戲目標（前層）：箭頭、星星、金色目標、衝刺線 -->
+        <g id="miniFront" aria-hidden="true">
+          <g class="mg" id="mgStars" opacity="0">
+            <g id="mgStarL"><circle class="mg-glow" cx="372" cy="322" r="54" fill="#ffd98a" opacity=".4"/>
+              <polygon transform="translate(372 322)" points="0,-34 9,-11 34,-11 14,5 21,29 0,15 -21,29 -14,5 -34,-11 -9,-11" fill="#f2c66d" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/></g>
+            <g id="mgStarR"><circle class="mg-glow" cx="830" cy="322" r="54" fill="#ffd98a" opacity=".4"/>
+              <polygon transform="translate(830 322)" points="0,-34 9,-11 34,-11 14,5 21,29 0,15 -21,29 -14,5 -34,-11 -9,-11" fill="#f2c66d" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/></g>
+          </g>
+          <g class="mg" id="mgGold" opacity="0">
+            <circle cx="786" cy="238" r="46" fill="#ffd98a" opacity=".45"/>
+            <circle cx="786" cy="238" r="36" fill="none" stroke="#d9a441" stroke-width="5"/>
+            <polygon transform="translate(786 238)" points="0,-26 7,-8 26,-8 11,4 16,22 0,12 -16,22 -11,4 -26,-8 -7,-8" fill="#f2c66d" stroke="#b07f1e" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <polygon class="mg" id="mgArrow" points="0,0 30,0 15,26" fill="#c94f35" opacity="0"/>
+          <g class="mg" id="mgSprintLines" opacity="0" stroke="#fffaf0" stroke-width="7" stroke-linecap="round">
+            <path d="M286 360 h92 M252 430 h118 M300 500 h76"/>
+            <path d="M824 360 h92 M832 430 h118 M826 500 h76"/>
+          </g>
+          <g class="mg" id="mgSweat" opacity="0" fill="#7fb3c8">
+            <path d="M492 300 q12 20 0 30 q-12 -10 0 -30Z"/><path d="M712 300 q12 20 0 30 q-12 -10 0 -30Z"/>
+          </g>
+        </g>
       </svg>
       <div class="hud">
         <div><div class="ex" id="hudEx"></div><div class="how" id="hudHow"></div></div>
-        <div class="score"><b class="num" id="hudScore">0</b><span id="hudCombo">分數</span></div>
+        <div class="score"><b class="num" id="hudScore">0</b><span id="hudCombo">分數</span><span id="hudCollect"></span></div>
       </div>
       <div class="cue hidden" id="cue"></div>
       <canvas id="skeleton" class="hidden" width="300" height="400"></canvas>
       <div class="sr-only" id="live" aria-live="polite"></div>
       <div class="bigcount hidden" id="bigcount" aria-hidden="true"><b class="num" id="countNow">0</b><span id="countGoal"></span></div>
-      <div id="simHint" class="hidden">鍵盤模擬 · ←→ 移重心 · 空白／↑／↓（不計入紀錄）</div>
+      <div id="simHint" class="hidden">鍵盤模擬 · 空白踏步 · ←→ 對目標 · ↓蹲壓（不計入紀錄）</div>
       <div class="progress"><i id="progBar"></i></div>
       <div id="countdown" class="hidden"><div class="cd" id="cdBox"><b id="cdNum">3</b><span id="cdLabel"></span></div></div>
     </div>
@@ -946,68 +1064,87 @@ const IC={
   phone:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
 };
 
-/* ================= 課程 ================= */
+/* ================= 課程：每個動作是一個小遊戲 =================
+   節奏：暖身漸進 → 主訓練間歇（每站約 30–45 秒、休息 12 秒）
+   → 最後衝刺 → 光圈呼吸緩和。3 分鐘版是完整弧線的短版，
+   10 分鐘版主訓練兩輪、第二輪加量。 */
 const TRAINING=[
- {phase:"暖身", name:"原地踏步", type:"march",   goal:24, unit:"步", cue:"膝蓋抬起，輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"暖身", name:"肩上舉",   type:"raise",   goal:8,  unit:"次", cue:"雙手舉高過頭", how:"雙手由身側慢慢舉過頭，再放下"},
- {phase:"主要訓練", name:"深蹲", type:"squat",   goal:10, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐，膝蓋對齊腳尖"},
- {phase:"主要訓練", name:"轉體", type:"twist",   goal:12, unit:"次", cue:"左右轉動上半身", how:"骨盆不動，上半身左右轉"},
- {phase:"主要訓練", name:"下壓推", type:"press", goal:10, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"主要訓練", name:"左右傾斜", type:"lean", goal:10, unit:"次", cue:"身體左右傾斜", how:"扶穩椅子，身體慢慢左右傾"},
- {phase:"主要訓練", name:"動態平衡", type:"balance", goal:20, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"主要訓練", name:"踏步衝刺", type:"march", goal:36, unit:"步", cue:"加快踏步！", how:"原地踏步，節奏加快"},
- {phase:"緩和", name:"側彎伸展", type:"lean", goal:6, unit:"次", cue:"慢慢側彎，停一下", how:"一手舉高，身體慢慢往另一側彎"},
- {phase:"緩和", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"踏步小路", type:"march", goal:56, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"暖身", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+ {phase:"主訓練 · 第 1 輪", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練 · 第 1 輪", name:"打氣球", type:"press", goal:16, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起，壓越滿升越高"},
+ {phase:"主訓練 · 第 1 輪", name:"風車發電", type:"twist", goal:24, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"主訓練 · 第 1 輪", name:"左右摘星", type:"lean", goal:18, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+ {phase:"主訓練 · 第 2 輪", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練 · 第 2 輪", name:"走過鋼索", type:"balance", goal:35, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"主訓練 · 第 2 輪", name:"打氣球", type:"press", goal:16, unit:"次", cue:"再壓高一點", how:"雙手下壓再推起"},
+ {phase:"主訓練 · 第 2 輪", name:"風車發電", type:"twist", goal:24, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:84, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:6, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
+];
+const TRAINING_SHORT=[
+ {phase:"暖身", name:"踏步小路", type:"march", goal:40, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const ADVENTURE=[
- {phase:"前進一格", name:"踏步前進", type:"march", goal:24, unit:"步", cue:"踏步，讓夥伴往前走", how:"原地踏步，往小島深處前進"},
- {phase:"前進一格", name:"壓下橋面", type:"squat", goal:8, unit:"次", cue:"深蹲，把橋壓下去", how:"臀部往後坐，再站直"},
- {phase:"前進一格", name:"發射星星", type:"press", goal:8, unit:"次", cue:"下壓發射，再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"前進一格", name:"轉動船舵", type:"twist", goal:10, unit:"次", cue:"左右轉，調整方向", how:"骨盆不動，上半身左右轉"},
- {phase:"前進一格", name:"走過鋼索", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"前進一格", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"出發", name:"踏步小路", type:"march", goal:48, unit:"步", cue:"踏步，往小島深處走", how:"原地踏步，踩準節奏前進"},
+ {phase:"過橋", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，把橋壓下去", how:"臀部往後坐，站直時跳起來"},
+ {phase:"升空", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+ {phase:"轉向", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"鋼索", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"最後衝刺，收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
+/* 每日主題輪替：每天的小遊戲組合不同 */
 const DAILY=[
- {phase:"今日任務", name:"原地踏步", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"今日任務", name:"深蹲", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
- {phase:"今日任務", name:"肩上舉", type:"raise", goal:6, unit:"次", cue:"雙手舉高過頭", how:"雙手慢慢舉過頭，再放下"},
- {phase:"今日任務", name:"左右傾斜", type:"lean", goal:8, unit:"次", cue:"身體左右傾斜", how:"扶穩椅子，慢慢左右傾"},
- {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+ {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const DAILY2=[
- {phase:"今日任務", name:"踏步暖身", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"今日任務", name:"下壓推", type:"press", goal:8, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"今日任務", name:"轉體", type:"twist", goal:10, unit:"次", cue:"左右轉動上半身", how:"骨盆不動，上半身左右轉"},
- {phase:"今日任務", name:"動態平衡", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+ {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"主訓練", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const DAILY3=[
- {phase:"今日任務", name:"原地踏步", type:"march", goal:24, unit:"步", cue:"膝蓋抬起，輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"今日任務", name:"深蹲", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
- {phase:"今日任務", name:"左右傾斜", type:"lean", goal:8, unit:"次", cue:"身體左右傾斜", how:"扶穩椅子，慢慢左右傾"},
- {phase:"今日任務", name:"肩上舉", type:"raise", goal:6, unit:"次", cue:"雙手舉高過頭", how:"雙手慢慢舉過頭，再放下"},
- {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"點亮燈籠", type:"raise", goal:10, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+ {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+ {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const DAILY4=[
- {phase:"今日任務", name:"原地踏步", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"今日任務", name:"深蹲", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
- {phase:"今日任務", name:"動態平衡", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"今日任務", name:"下壓推", type:"press", goal:8, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練", name:"走過鋼索", type:"balance", goal:30, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const DAILY5=[
- {phase:"今日任務", name:"踏步暖身", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
- {phase:"今日任務", name:"肩上舉", type:"raise", goal:8, unit:"次", cue:"雙手舉高過頭", how:"雙手慢慢舉過頭，再放下"},
- {phase:"今日任務", name:"轉體", type:"twist", goal:10, unit:"次", cue:"左右轉動上半身", how:"骨盆不動，上半身左右轉"},
- {phase:"今日任務", name:"左右傾斜", type:"lean", goal:8, unit:"次", cue:"身體左右傾斜", how:"扶穩椅子，慢慢左右傾"},
- {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
+ {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:14, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+ {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const DAILY_SETS=[
- {focus:"下肢與肩膀",course:DAILY},
- {focus:"核心與平衡",course:DAILY2},
- {focus:"全身活動",course:DAILY3},
- {focus:"臀腿與平衡",course:DAILY4},
- {focus:"肩背與核心",course:DAILY5},
+ {focus:"彈簧橋與燈籠",course:DAILY},
+ {focus:"氣球與鋼索",course:DAILY2},
+ {focus:"燈籠與摘星",course:DAILY3},
+ {focus:"彈簧橋與鋼索",course:DAILY4},
+ {focus:"風車與摘星",course:DAILY5},
 ];
 function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dailySet(date){
@@ -1016,16 +1153,17 @@ function dailySet(date){
   return DAILY_SETS[doy%DAILY_SETS.length];
 }
 const BATTLE=[
- {phase:"對戰", name:"節奏踏步", type:"march", goal:30, unit:"步", cue:"跟上節奏，踏起來", how:"原地踏步，節奏穩定"},
- {phase:"對戰", name:"深蹲挑戰", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
- {phase:"對戰", name:"下壓推", type:"press", goal:10, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"對戰", name:"穩定挑戰", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"對戰", name:"節奏踏步", type:"march", goal:56, unit:"步", cue:"踩準節奏，收集果實", how:"原地踏步，跟著節奏點"},
+ {phase:"對戰", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
+ {phase:"對戰", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+ {phase:"對戰", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
 ];
-const REST_SEC=15;
+const REST_SEC=12;
 const ISLAND_ITEMS=["一棵新樹","一座木橋","一座燈塔","一片花園","一座風車","一間小屋"];
 const PLAY={
   daily:{title:"今日任務",sub:"島上多一樣東西"},
-  adventure:{title:"冒險",sub:"《前進一格》· 一起蓋島"},
+  adventure:{title:"冒險",sub:"一起蓋島"},
   training:{title:"訓練",sub:"暖身到緩和，完整一堂"},
   battle:{title:"對戰",sub:"短回合，比節奏與穩定"},
 };
@@ -1267,7 +1405,7 @@ const G={
   relayMsg:"", peerError:false,
   battle:{round:1,scores:[],target:0},
   relayFrom:false, lastRatio:0, sound:true, reduceMotion:false, showRelay:false, showBattle:false,
-  doneDates:[], counting:false, islandLevel:0, rpe:"ok", boost:false, calibMsg:{}, pendingJoin:null,
+  doneDates:[], counting:false, islandLevel:0, rpe:"ok", boost:false, rpeFactor:1, calibMsg:{}, pendingJoin:null,
   pendingJoins:[], resumeCalib:null, waitingReconnect:false, simSession:false,
 };
 /* 本機保存：進度存這台瀏覽器，進度碼為跨裝置備援（非雲端同步） */
@@ -1304,7 +1442,7 @@ function thr(v){return G.easy?v*0.55:v}
 /* placement 實際調整門檻：口袋/腰間訊號被身體衰減，門檻降低 */
 function placeFactor(){return G.placement==="pocket"?0.68:1}
 function placementName(){return G.placement==="pocket"?"口袋 / 腰間":"雙手握"}
-function goalOf(ex){return G.easy?Math.max(4,Math.round(ex.goal*0.6)):G.boost?Math.round(ex.goal*1.15):ex.goal}
+function goalOf(ex){return Math.max(4,Math.round(ex.goal*(G.easy?0.6:1)*(G.rpeFactor||1)))}
 function cur(){return G.course[G.exIdx]}
 function neededRoles(){return G.mode==="dual"?["vision","motion"]:G.mode==="sim"?[]:[G.mode]}
 function roleName(r){return r==="vision"?"影像手機":"體感手機"}
@@ -1312,9 +1450,9 @@ function roleColor(r){return r==="vision"?"var(--vision)":"var(--motion)"}
 const PART={march:"下肢 · 心肺",squat:"下肢",raise:"肩膀",twist:"核心",press:"手臂 · 胸",
   lean:"核心 · 側腹",balance:"平衡",breathe:"放鬆"};
 function estMinutes(course){
-  let sec=REST_SEC*(course.length-1);
-  course.forEach(e=>{sec+=e.type==="balance"?e.goal:e.type==="march"?e.goal*.55:
-    e.type==="breathe"?e.goal*4.5:e.goal*3});
+  const per={march:.55,squat:3.2,raise:3,twist:1.5,press:2.8,lean:2,balance:1,breathe:5.5};
+  let sec=REST_SEC*Math.max(0,course.length-1);
+  course.forEach(e=>{sec+=goalOf(e)*(per[e.type]||2.5)});
   return Math.max(1,Math.round(sec/60));
 }
 function completionRatio(){
@@ -1325,7 +1463,296 @@ function buildCourse(){
   if(G.playMode==="adventure")return ADVENTURE;
   if(G.playMode==="daily")return dailySet().course;
   if(G.playMode==="battle")return BATTLE;
-  return G.trainTime==="short"?TRAINING.slice(0,6).concat(TRAINING.slice(9)):TRAINING;
+  return G.trainTime==="short"?TRAINING_SHORT:TRAINING;
+}
+/* ================= 小遊戲狀態 =================
+   每個動作立刻改變世界：踏步前進收集、深蹲彈跳、舉手點燈、
+   轉體轉風車、下壓升氣球、傾斜摘星、呼吸跟光圈。
+   判定只有完美／很好，不扣分；連續與衝刺讓分數加倍。 */
+const MG={
+  key:"",targetSide:1,golden:false,sprintActive:false,sprintAnnounced:false,
+  collect:{star:0,fruit:0,light:0},perfects:0,goods:0,perfectStreak:0,
+  worldX:0,jumpY:0,jumpV:0,windAngle:0,windTarget:0,balloonY:0,flowers:0,lanterns:0,
+  beatStart:0,lastBeat:0,lastRepAt:0,repTimes:[],warnedSlow:false,happyUntil:0,comboLostAt:0,
+};
+const MG_PATTERN=[1,-1,-1,1,1,-1,1,-1,-1,1,-1,1];
+function mgTargetFor(count,exIdx){return MG_PATTERN[(count+exIdx*3)%MG_PATTERN.length]}
+function resetMG(){
+  MG.key="";MG.collect={star:0,fruit:0,light:0};MG.perfects=0;MG.goods=0;MG.perfectStreak=0;
+  MG.worldX=0;MG.jumpY=0;MG.jumpV=0;MG.windAngle=0;MG.windTarget=0;MG.balloonY=0;
+  MG.flowers=0;MG.lanterns=0;MG.happyUntil=0;
+}
+function ensureMG(){
+  const ex=cur();if(!ex)return MG;
+  const key=G.startedAt+"|"+G.exIdx+"|"+ex.type;
+  if(MG.key!==key){
+    MG.key=key;
+    MG.targetSide=mgTargetFor(G.count,G.exIdx);
+    MG.golden=ex.type==="squat"&&(G.count+1)%4===0;
+    MG.sprintActive=!!ex.sprint;
+    MG.sprintAnnounced=!!ex.sprint;
+    MG.beatStart=now();MG.lastBeat=0;MG.lastRepAt=now();
+    MG.repTimes=[];MG.warnedSlow=false;MG.jumpY=0;MG.jumpV=0;
+    if(ex.type==="press")MG.balloonY=Math.min(MG.balloonY,40);
+  }
+  return MG;
+}
+function mgBeatInterval(ex){
+  if(MG.sprintActive)return 460;
+  return ex&&ex.phase==="暖身"?620:540;
+}
+function mgIsSprint(ex){
+  if(!ex)return false;
+  if(ex.sprint)return true;
+  /* 踏步最後約 10 秒自動進入衝刺段 */
+  return ex.type==="march"&&goalOf(ex)-G.count<=20&&G.count>0;
+}
+function mgHow(ex){
+  if(!ex)return "";
+  const arrow=MG.targetSide>0?"→":"←";
+  switch(ex.type){
+    case "raise":return ex.phase+" · 跟箭頭舉手 "+arrow;
+    case "twist":return ex.phase+" · 轉向星星 "+arrow;
+    case "lean":return ex.phase+" · 往星星傾 "+arrow;
+    case "squat":return ex.phase+(MG.golden?" · 金色目標，蹲深一點":" · 蹲下跳過木頭");
+    case "march":return ex.phase+(MG.sprintActive?" · 衝刺！踩準節奏":" · 踩準節奏收集");
+    case "press":return ex.phase+" · 壓幫浦升氣球";
+    case "breathe":return ex.phase+" · 跟光圈慢慢呼吸";
+    case "balance":return ex.phase+" · 跟光圈移重心";
+    default:return ex.phase+" · "+ex.how;
+  }
+}
+function mgCollect(kind,n,label){
+  MG.collect[kind]+=n;
+  const sym=kind==="star"?"★":kind==="fruit"?"●":"✦";
+  popScore(sym+" "+(label||"")+" +"+n,"collect");
+  flyCollect(sym);
+}
+function flyCollect(sym){
+  if(G.reduceMotion)return;
+  const scene=$("#scene");if(!scene)return;
+  const el=document.createElement("div");el.className="collect-fly";el.textContent=sym;
+  el.style.left="54%";el.style.top="46%";scene.appendChild(el);
+  requestAnimationFrame(()=>{el.style.transform="translate(34vw,-38vh) scale(.55)";el.style.opacity="0"});
+  setTimeout(()=>el.remove(),820);
+}
+/* 計次前判定：回傳 {perfect, pts, mult}，並推動世界變化。
+   countAfter 是這次計入後的次數；peak 是動作幅度相對門檻的倍率。 */
+function mgOnRep(ex,quality,peak,countAfter){
+  ensureMG();
+  const t=now();
+  MG.sprintActive=mgIsSprint(ex);
+  if(MG.sprintActive&&!MG.sprintAnnounced&&ex.type==="march"){
+    MG.sprintAnnounced=true;showCue("最後衝刺！踩準節奏");tone(880,.2,"triangle",.1);burst(14,true);
+  }
+  let perfect=quality==="great"||quality==="perfect";
+  if(ex.type==="march"){
+    const iv=mgBeatInterval(ex),off=(t-MG.beatStart)%iv;
+    const dist=Math.min(off,iv-off);
+    if(dist<=150)perfect=true;
+    else if(quality!=="perfect")perfect=false;
+    MG.worldX+=perfect?56:44;
+    if(countAfter%8===0)mgCollect("fruit",1,"果實");
+  }else if(ex.type==="squat"){
+    if(peak!=null&&peak>=1.45)perfect=true;
+    MG.jumpV=perfect?560:400;
+    if(MG.golden&&perfect)mgCollect("star",1,"金色星星");
+    else if(MG.golden&&!perfect)showCueThrottled("金色目標再蹲深一點");
+    else if(countAfter%3===0)mgCollect("fruit",1,"果實");
+  }else if(ex.type==="raise"){
+    if(peak!=null&&peak>=1.5)perfect=true;
+    MG.lanterns++;
+    mgCollect("fruit",1,"果實");
+    if(perfect)MG.collect.light++;
+  }else if(ex.type==="twist"){
+    if(peak!=null&&peak>=1.6)perfect=true;
+    MG.windTarget+=perfect?78:48;
+    if(perfect||countAfter%2===0)mgCollect("star",1,"星星");
+  }else if(ex.type==="lean"){
+    if(peak!=null&&peak>=1.6)perfect=true;
+    if(perfect||countAfter%2===0)mgCollect("star",1,"星星");
+  }else if(ex.type==="press"){
+    if(peak!=null&&peak>=1.5)perfect=true;
+    MG.balloonY=Math.min(150,MG.balloonY+(perfect?28:17));
+    MG.flowers++;
+    if(countAfter%3===0)mgCollect("fruit",1,"花");
+  }else if(ex.type==="balance"){
+    if(countAfter%5===0)mgCollect("star",1,"星星");
+  }else if(ex.type==="breathe"){
+    if(peak!=null&&peak>=1.4)perfect=true;
+    mgCollect("light",1,"燈光");
+  }
+  if(perfect){MG.perfects++;MG.perfectStreak++;MG.happyUntil=t+1600;
+    if(MG.perfectStreak>=10){MG.perfectStreak=0;mgCollect("star",1,"連續完美")}}
+  else{MG.goods++;MG.perfectStreak=0}
+  /* 速度明顯下降：溫和提示放慢，不扣分、不斷連續 */
+  if(MG.lastRepAt&&countAfter>=4&&ex.type!=="balance"&&ex.type!=="breathe"&&!MG.warnedSlow){
+    const gap=t-MG.lastRepAt;
+    const sorted=MG.repTimes.slice().sort((a,b)=>a-b);
+    const med=sorted.length?sorted[Math.floor(sorted.length/2)]:0;
+    if(gap>6500&&med&&gap>med*2.4){MG.warnedSlow=true;showCue("放慢一點，動作做完整就好")}
+  }
+  if(MG.lastRepAt)MG.repTimes.push(t-MG.lastRepAt);
+  if(MG.repTimes.length>24)MG.repTimes.shift();
+  MG.lastRepAt=t;
+  MG.targetSide=mgTargetFor(countAfter,G.exIdx);
+  MG.golden=ex.type==="squat"&&(countAfter+1)%4===0;
+  const bonus=(G.combo>=10?10:G.combo>=5?5:0)+(MG.sprintActive?10:0);
+  const pts=(perfect?20:10)+bonus;
+  return{perfect,pts,bonus};
+}
+function mgTick(dtMs){
+  const ex=cur();
+  const active=G.screen==="play"&&ex&&!G.paused&&!G.counting;
+  document.body.dataset.sprint=active&&MG.sprintActive?"1":"";
+  if(active&&ex.type==="march"){
+    const iv=mgBeatInterval(ex),t=now();
+    const beat=Math.floor((t-MG.beatStart)/iv);
+    if(beat>MG.lastBeat){MG.lastBeat=beat;
+      tone(MG.sprintActive?880:660,.07,"sine",MG.sprintActive?.05:.032)}
+  }
+  /* 連續太久沒動作才歸零（休息／暫停不算），給足偵測容錯 */
+  if(active&&ex.type!=="balance"&&ex.type!=="breathe"&&G.combo>0&&MG.lastRepAt&&now()-MG.lastRepAt>11000){
+    G.combo=0;updateHUD();
+  }
+  const dt=Math.min(.05,dtMs/1000);
+  if(MG.jumpV||MG.jumpY){
+    MG.jumpY+=MG.jumpV*dt;MG.jumpV-=1500*dt;
+    if(MG.jumpY<=0){MG.jumpY=0;MG.jumpV=0}
+  }
+  MG.windAngle+=(MG.windTarget-MG.windAngle)*Math.min(1,dt*3.2);
+  if(ex&&ex.type!=="press")MG.balloonY=Math.max(0,MG.balloonY-dt*4);
+}
+let mgBuilt=false;
+function buildMiniItems(){
+  if(mgBuilt)return;mgBuilt=true;
+  const items=$("#mgPathItems"),flowers=$("#mgFlowers");
+  if(items){
+    let h="";
+    for(let i=0;i<8;i++){
+      h+=i%2?`<g class="mg-item"><polygon points="0,-17 5,-6 17,-6 7,3 11,15 0,8 -11,15 -7,3 -17,-6 -5,-6" fill="#f2c66d" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/></g>`
+        :`<g class="mg-item"><circle r="13" fill="#e4664a"/><path d="M0 -13 q8 -10 16 -8 q-3 10 -16 8Z" fill="#57a874"/></g>`;
+    }
+    items.innerHTML=h;
+  }
+  if(flowers){
+    let h="";const cols=["#f2a7b8","#ffd98a","#f08a68","#f2a7b8","#ffd98a","#f08a68"];
+    for(let i=0;i<6;i++){
+      h+=`<g class="mg-flower"><path d="M0 0 v-26" stroke="#478f63" stroke-width="5" stroke-linecap="round"/>
+        <g fill="${cols[i]}"><circle cx="-11" cy="-34" r="9"/><circle cx="11" cy="-34" r="9"/>
+        <circle cx="0" cy="-45" r="9"/><circle cx="0" cy="-24" r="9"/></g>
+        <circle cx="0" cy="-34" r="7" fill="#fffaf0"/></g>`;
+    }
+    flowers.innerHTML=h;
+  }
+}
+function syncMiniGame(a,t){
+  buildMiniItems();
+  const ex=cur(),play=G.screen==="play"&&ex;
+  if(play||G.screen==="rest")ensureMG();
+  const back=$("#miniBack"),front=$("#miniFront");
+  if(!back||!front)return;
+  back.setAttribute("transform","translate("+a.ox+" 0)");
+  front.setAttribute("transform","translate("+a.ox+" 0)");
+  const type=play?ex.type:"";
+  const show=(id,on)=>{const el=$(id);if(el)el.setAttribute("opacity",on?1:0)};
+  show("#mgPath",type==="march");
+  show("#mgBridge",type==="squat");
+  show("#mgRaise",type==="raise");
+  show("#mgWindmill",type==="twist");
+  show("#mgPress",type==="press");
+  show("#mgBreathe",type==="breathe");
+  show("#mgStars",type==="twist"||type==="lean");
+  show("#mgGold",type==="squat"&&MG.golden);
+  show("#mgSprintLines",!!(play&&MG.sprintActive&&!G.reduceMotion));
+  show("#mgSweat",!!(play&&(MG.sprintActive||G.combo>=8)));
+  if(!play){show("#mgArrow",false);return}
+  if(type==="march"){
+    const dash=$("#mgPathDash");
+    if(dash)dash.setAttribute("stroke-dashoffset",(-MG.worldX).toFixed(1));
+    document.querySelectorAll("#mgPathItems .mg-item").forEach((el,i)=>{
+      const x=262+(((i*92-MG.worldX)%736)+736)%736;
+      const y=596-Math.sin((x-262)/736*Math.PI)*16;
+      const near=1-Math.min(1,Math.abs(x-601)/180);
+      el.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.85+near*.45).toFixed(2)})`);
+      el.setAttribute("opacity",x>940?0:.95);
+    });
+    const iv=mgBeatInterval(ex),phase=((t-MG.beatStart)%iv)/iv;
+    const ring=$("#mgBeatRing");
+    if(ring){const s=.78+phase*.42;
+      ring.setAttribute("transform",`translate(601 592) scale(${s.toFixed(2)} 1) translate(-601 -592)`);
+      ring.setAttribute("opacity",(.75-phase*.5).toFixed(2));
+      ring.setAttribute("stroke",MG.sprintActive?"#d9a441":"#2e7d68");}
+  }
+  if(type==="squat"){
+    const plank=$("#mgPlank");
+    if(plank)plank.setAttribute("transform","translate(0 "+(a.crouch*15-MG.jumpY*.12).toFixed(1)+")");
+    const gold=$("#mgGold");
+    if(gold&&MG.golden){const s=1+(G.reduceMotion?0:Math.sin(t/280)*.07);
+      gold.setAttribute("transform",`translate(786 238) scale(${s.toFixed(2)}) translate(-786 -238)`)}
+  }
+  if(type==="raise"){
+    [["#mgLanternL",-1],["#mgLanternR",1]].forEach(([sel,side])=>{
+      const el=$(sel);if(!el)return;
+      const on=MG.targetSide===side;
+      const glow=el.querySelector(".mg-glow");
+      if(glow)glow.setAttribute("opacity",on?.8:.14);
+      el.setAttribute("transform",on&&!G.reduceMotion?`translate(0 ${(Math.sin(t/340)*5).toFixed(1)})`:"");
+    });
+  }
+  if(type==="twist"){
+    const blades=$("#mgBlades");
+    if(blades)blades.setAttribute("transform","rotate("+((MG.windAngle+(G.reduceMotion?0:t/140))%360).toFixed(1)+" 601 348)");
+    const glow=$("#mgWindGlow");
+    if(glow)glow.setAttribute("opacity",(.18+Math.min(.5,G.combo*.04)).toFixed(2));
+  }
+  if(type==="twist"||type==="lean"){
+    [["#mgStarL",-1,372],["#mgStarR",1,830]].forEach(([sel,side,cx])=>{
+      const el=$(sel);if(!el)return;
+      const on=MG.targetSide===side;
+      const glow=el.querySelector(".mg-glow");
+      if(glow)glow.setAttribute("opacity",on?.85:.12);
+      const s=on?1.12+(G.reduceMotion?0:Math.sin(t/300)*.06):.82;
+      el.setAttribute("transform",`translate(${cx} 322) scale(${s.toFixed(2)}) translate(${-cx} -322)`);
+      el.setAttribute("opacity",on?1:.55);
+    });
+  }
+  if(type==="press"){
+    const bal=$("#mgBalloon");
+    if(bal)bal.setAttribute("transform","translate(0 "+(-MG.balloonY+(G.reduceMotion?0:Math.sin(t/700)*5)).toFixed(1)+")");
+    const handle=$("#mgPumpHandle");
+    if(handle)handle.setAttribute("transform","rotate("+(a.crouch*26).toFixed(1)+" 338 544)");
+    document.querySelectorAll("#mgFlowers .mg-flower").forEach((el,i)=>{
+      const bloomed=MG.flowers>i*2;
+      const s=bloomed?1:.42;
+      el.setAttribute("transform",`translate(${452+i*58} 622) scale(${s})`);
+      el.setAttribute("opacity",bloomed?1:.55);
+    });
+  }
+  if(type==="breathe"){
+    const k=smooth(cyc(demoClock,4400));
+    const r1=$("#mgBreathRing"),r2=$("#mgBreathRing2");
+    if(r1){r1.setAttribute("r",(150+k*34).toFixed(1));r1.setAttribute("opacity",(.35+k*.4).toFixed(2))}
+    if(r2){r2.setAttribute("r",(188+k*36).toFixed(1));r2.setAttribute("opacity",(.2+k*.3).toFixed(2))}
+  }
+  if(MG.sprintActive&&!G.reduceMotion){
+    const lines=$("#mgSprintLines");
+    if(lines)lines.setAttribute("transform","translate("+(Math.sin(t/90)*10).toFixed(1)+" 0)");
+  }
+  const arrow=$("#mgArrow");
+  if(arrow){
+    let ax=null,ay=0;
+    if(type==="raise"){ax=MG.targetSide>0?815:357;ay=196}
+    else if(type==="twist"||type==="lean"){ax=MG.targetSide>0?815:357;ay=232}
+    else if(type==="squat"&&MG.golden){ax=771;ay=164}
+    else if(type==="march"&&G.count<3){ax=586;ay=128}
+    if(ax==null)arrow.setAttribute("opacity",0);
+    else{
+      const bob=G.reduceMotion?0:Math.abs(Math.sin(t/320))*10;
+      arrow.setAttribute("transform",`translate(${ax} ${(ay+bob).toFixed(1)})`);
+      arrow.setAttribute("opacity",.95);
+    }
+  }
 }
 function markDay(){
   const k=todayKey();
@@ -2046,7 +2473,8 @@ function finishHostCalib(role,q){
 function sendStateToPhones(){
   const ex=cur();
   const msg={t:"state",screen:G.screen,mode:G.mode,paused:G.paused,hero:G.hero,
-    ex:ex?ex.name:"",count:G.count,goal:ex?goalOf(ex):0,calib:G.calib};
+    ex:ex?ex.name:"",count:G.count,goal:ex?goalOf(ex):0,calib:G.calib,
+    combo:G.combo,stars:MG.collect.star};
   sendTo("vision",msg);sendTo("motion",msg);
 }
 function updatePills(){
@@ -2061,7 +2489,7 @@ function updatePills(){
 }
 
 /* ---------- 訊號推導 ---------- */
-const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0};
+const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0};
 function lm(i){return SIG.pose&&SIG.pose[i]}
 function vis(i){const p=lm(i);return p?p[3]:0}
 function derivePose(){
@@ -2083,6 +2511,9 @@ function derivePose(){
     D.center=SIG.poseBase.hipX!=null?clamp((SIG.poseBase.hipX-hipX)/bodyH*3.6,-1,1):0;
     const wristY=Math.min(lw?lw[1]:1,rw?rw[1]:1);
     D.armUp=clamp((shY-wristY)/bodyH*1.6,-1,1);
+    /* 左右手分開：舉手小遊戲要舉對邊（畫面左＝玩家右手，見 detect） */
+    D.armLeft=lw?clamp((ls[1]-lw[1])/bodyH*1.6,-1,1):0;
+    D.armRight=rw?clamp((rs[1]-rw[1])/bodyH*1.6,-1,1):0;
     D.twist=clamp(((ls[2]||0)-(rs[2]||0))*3.2,-1,1);
     const wristAvg=((lw?lw[1]:shY)+(rw?rw[1]:shY))/2;
     /* 下壓只認完整動作：雙腕先在胸前起始，再有速度地向下壓到髖部附近並短暫保持。
@@ -2168,6 +2599,7 @@ function deriveMotion(){
     /* 同一次起立峰若曾被記為踏步候選，改認深蹲後撤銷該 step 證據，一次事件只算一種 */
     const st=SIG.evidence.motion.step;
     if(stepEvT&&st&&st.t===stepEvT)delete SIG.evidence.motion.step;
+    D.squatDepth=clamp((9.8-sq.dipMin)/3.4,0,1.6);
     ev("squat",0,1.5);D.squatRepT=t;
   };
   if(sq.phase==="idle"){
@@ -2389,7 +2821,8 @@ function resetDet(){DET.state="idle";DET.side=0;DET.holdAcc=0;DET.peak=0;DET.ste
   DET.lastSquatRepT=D.squatRepT; /* 換動作前的深蹲事件不帶進來計次 */
   SIG.evState.mSquat.phase="idle";SIG.evState.mSquat.stepEvT=0;
   SIG.evState.vPress={phase:"idle",t:0,startY:0,lastY:0,lastT:0,holdT:0};D.press=0;D._pressEvent=false;
-  SIG.evidence={vision:{},motion:{}}}
+  SIG.evidence={vision:{},motion:{}};
+  ensureMG()}
 /* 雙手機融合：另一側必須出現「同一個動作」的證據（同類型、傾斜／轉體同方向），
    證據用過即消耗，一次事件只授權一次計次。平衡認穩定佐證，不逼踏步。 */
 const FUSION_WINDOW={step:900,lean:900,twist:900,arm:1600,press:1600,squat:1600,stable:1300};
@@ -2407,32 +2840,45 @@ function fusionOK(primary,kind,sign){
   showCueThrottled(roleName(other)+(FUSION_CUE[kind]||"也要一起動"));
   return false;
 }
-function countRep(quality){
+function countRep(quality,peak){
   const t=now();if(t-DET.lastRep<380)return;
+  const ex=cur();if(!ex)return;
   DET.lastRep=t;G.count++;G.totalReps++;G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
-  const pts=quality==="great"?15:10;G.score+=pts;
-  if(quality==="great")sfx.great();else sfx.rep();
-  popScore(quality==="great"?"完美 +"+pts:"+"+pts,quality==="great"?"great":"");
-  burst(quality==="great"?14:6,quality==="great");
-  const goal=goalOf(cur());
+  const res=mgOnRep(ex,quality,peak,G.count);
+  G.score+=res.pts;
+  if(res.perfect)sfx.great();else sfx.rep();
+  popScore((res.perfect?"完美 ":"很好 ")+"+"+res.pts,
+    res.perfect?"great":"good");
+  burst(res.perfect?14:6,res.perfect);
+  const goal=goalOf(ex);
   if(G.count===goal-1&&goal>=5)showCue("最後一下！");
-  else if(G.combo===5)showCue("連續 5 次，節奏很好");
-  else if(G.combo>0&&G.combo%10===0){showCue("連續 "+G.combo+" 次，燃起來了");burst(18,true)}
+  else if(G.combo===5)showCue("連續 5 次，分數加成");
+  else if(G.combo===10){showCue("連續 10 次，加成更高");burst(18,true)}
+  else if(G.combo>0&&G.combo%15===0){showCue("連續 "+G.combo+" 次，燃起來了");burst(18,true)}
   else if(G.count===Math.ceil(goal/2)&&goal>=8)showCue("一半了，穩住節奏");
   updateHUD();sendStateToPhones();
-  announce(G.count+" / "+goalOf(cur()));
+  announce(G.count+" / "+goal);
   const bc=$("#bigcount");bc.classList.remove("pop-in");void bc.offsetWidth;bc.classList.add("pop-in");
-  const ex=cur();
-  if(G.count>=goalOf(ex))finishExercise();
+  if(G.count>=goal)finishExercise();
 }
 function cycle(value,hi,lo,primary,kind){
-  if(DET.state==="idle"&&value>hi){DET.state="up";DET.peak=value}
+  if(DET.state==="idle"&&value>hi){DET.state="up";DET.peak=value;DET.upT=now()}
   else if(DET.state==="up"){DET.peak=Math.max(DET.peak,value);
-    if(value<lo){DET.state="idle";if(fusionOK(primary,kind))countRep(DET.peak>hi*1.5?"great":"good")}}
+    if(value<lo){DET.state="idle";
+      if(fusionOK(primary,kind))countRep(DET.peak>hi*1.45?"perfect":"good",DET.peak/hi)}}
 }
 function alternate(value,hi,primary,kind){
-  if(value>hi&&DET.side!==1){DET.side=1;if(fusionOK(primary,kind,1))countRep("good")}
-  else if(value<-hi&&DET.side!==-1){DET.side=-1;if(fusionOK(primary,kind,-1))countRep("good")}
+  ensureMG();
+  const sign=value>hi?1:value<-hi?-1:0;
+  if(sign&&DET.side!==sign){
+    DET.side=sign;
+    if(sign!==MG.targetSide){
+      /* 轉／傾錯邊不計次，箭頭指正確方向；回到正確邊就計 */
+      showCueThrottled(MG.targetSide>0?"往右邊 →":"← 往左邊");
+    }else if(fusionOK(primary,kind,sign)){
+      countRep(Math.abs(value)>hi*1.6?"perfect":"good",Math.abs(value)/hi);
+    }
+  }
   if(Math.abs(value)<hi*.35&&DET.side!==0&&now()-DET.lastRep>600)DET.side=0;
 }
 let lastStepT=0;
@@ -2460,14 +2906,26 @@ function detect(){
       }
       break}
     case "raise": case "breathe":{
-      const v=hasV?D.armUp:(hasM?-(D.mTilt||0):0);
-      cycle(v,thr(ex.type==="breathe"?.35:.42),.05,hasV?"vision":"motion","arm");break}
+      ensureMG();
+      if(ex.type==="raise"&&hasV){
+        /* 燈籠在畫面哪邊，就舉那邊的手（畫面左＝玩家右手）；
+           單體感分不出左右，雙手握手機舉起就點亮目標燈。 */
+        const targetArm=MG.targetSide<0?D.armRight:D.armLeft;
+        const otherArm=MG.targetSide<0?D.armLeft:D.armRight;
+        if(otherArm>thr(.42)&&targetArm<thr(.25))
+          showCueThrottled(MG.targetSide>0?"舉右邊的手 →":"← 舉左邊的手");
+        cycle(targetArm,thr(.42),.05,"vision","arm");
+      }else{
+        const v=hasV?D.armUp:(hasM?-(D.mTilt||0):0);
+        cycle(v,thr(ex.type==="breathe"?.35:.42),.05,hasV?"vision":"motion","arm");
+      }
+      break}
     case "squat":{
       if(hasV)cycle(D.crouch,thr(.38),.14,"vision","squat");
       else if(hasM&&D.squatRepT&&D.squatRepT!==DET.lastSquatRepT){
         /* 單體感也只認 deriveMotion 的完整下蹲→起立型態，踏步衝擊不計蹲 */
         DET.lastSquatRepT=D.squatRepT;
-        if(fusionOK("motion","squat"))countRep("good");
+        if(fusionOK("motion","squat"))countRep(D.squatDepth>=1.05?"perfect":"good",D.squatDepth);
       }
       break}
     case "twist":{
@@ -2494,7 +2952,8 @@ function showCue(s){const c=$("#cue");c.textContent=s;c.classList.remove("hidden
 function popScore(s,cls){
   const el=document.createElement("div");el.className="pop num"+(cls?" "+cls:"");el.textContent=s;
   const cx=clamp((601+avatarState.ox+avatarState.bx)/1200*100,16,80);
-  el.style.left=(cx+7+Math.random()*5)+"%";el.style.top=(30+Math.random()*8)+"%";
+  el.style.left=(cx+(cls==="collect"?17:7)+Math.random()*4)+"%";
+  el.style.top=((cls==="collect"?20:30)+Math.random()*6)+"%";
   $("#scene").appendChild(el);setTimeout(()=>el.remove(),1000);
 }
 function burst(n,big){
@@ -2539,9 +2998,9 @@ function startCourse(){
   G.simSession=G.mode==="sim";G.resumeCalib=null;G.waitingReconnect=false;
   G.course=buildCourse();
   G.exIdx=0;G.count=0;G.score=0;G.combo=0;G.bestCombo=0;G.totalReps=0;
-  G.startedAt=Date.now();G.paused=false;G.degraded="";G.recorded=false;resetDet();
-  G.skipped=0;G.completedEx=0;G.stopped=false;G.grewToday=false;G.rpe="ok";G.boost=false;G.lastRatio=0;
-  G.maxScore=G.course.reduce((a,e)=>a+goalOf(e)*10+50,0);
+  G.startedAt=Date.now();G.paused=false;G.degraded="";G.recorded=false;resetMG();resetDet();
+  G.skipped=0;G.completedEx=0;G.stopped=false;G.grewToday=false;G.rpe="ok";G.boost=false;G.rpeFactor=1;G.lastRatio=0;
+  G.maxScore=G.course.reduce((a,e)=>a+goalOf(e)*24+50,0);
   demoClock=0;setScreen("play");sfx.click();
   runCountdown(3);
 }
@@ -2569,7 +3028,8 @@ function runCountdown(n){
       num.textContent="開始！";label.textContent=cur()?cur().cue:"";label.style.display=label.textContent?"":"none";
       tone(1047,.3,"triangle",.12);
       clearInterval(cdTimer);
-      setTimeout(()=>{box.classList.add("hidden");G.counting=false;updateHUD()},620);
+      setTimeout(()=>{box.classList.add("hidden");G.counting=false;
+        ensureMG();MG.beatStart=now();MG.lastBeat=0;MG.lastRepAt=now();updateHUD()},620);
     }
     inner.classList.remove("tick");void inner.offsetWidth;inner.classList.add("tick");
   };
@@ -2583,7 +3043,7 @@ function finishExercise(completed,bonus){
   G.exIdx++;G.count=0;resetDet();G.restLeft=REST_SEC;setScreen("rest");sfx.rest();
 }
 function nextExercise(){
-  G.count=0;resetDet();G.paused=false;demoClock=0;setScreen("play");
+  G.count=0;G.combo=0;resetDet();G.paused=false;demoClock=0;setScreen("play");
   runCountdown(1);
 }
 function starCount(){
@@ -2610,7 +3070,7 @@ function growIsland(){
   return true;
 }
 function endCourse(stopped){
-  G.paused=false;G.stopped=!!stopped;G.counting=false;
+  G.paused=false;G.stopped=!!stopped;G.counting=false;G.rpeFactor=1;G.boost=false;
   clearInterval(cdTimer);const cdb=$("#countdown");if(cdb)cdb.classList.add("hidden");
   if(!stopped&&!G.recorded){
     G.recorded=true;
@@ -2650,14 +3110,19 @@ setInterval(()=>{
 /* ---------- HUD / 角色動畫 ---------- */
 function updateHUD(){
   const ex=cur();
-  $("#hudEx").textContent=G.screen==="play"?ex.name:"";
-  $("#hudHow").textContent=G.screen==="play"?ex.how:"";
+  if(G.screen==="play"||G.screen==="rest")ensureMG();
+  $("#hudEx").textContent=G.screen==="play"&&ex?ex.name:"";
+  $("#hudHow").textContent=G.screen==="play"&&ex?mgHow(ex):"";
   document.body.dataset.ex=G.screen==="play"&&ex?ex.type:"";
   $("#hudScore").textContent=G.score;
-  $("#hudCombo").textContent=G.combo>2?("連續 "+G.combo+" 次"):(G.simSession?"模擬分數":"分數");
+  $("#hudCombo").textContent=G.combo>2?("連續 "+G.combo+" 次"+(G.combo>=10?" · 加成+10":G.combo>=5?" · 加成+5":"")):(G.simSession?"模擬分數":"分數");
+  const hc=$("#hudCollect");
+  if(hc)hc.textContent=(G.screen==="play"||G.screen==="rest")
+    ?("★ "+MG.collect.star+" · 果實 "+MG.collect.fruit+" · 燈 "+MG.collect.light):"";
   const sh=$("#simHint");if(sh)sh.classList.toggle("hidden",!(G.mode==="sim"&&G.screen==="play"));
   const scoreBox=document.querySelector(".hud .score");
-  if(scoreBox)scoreBox.classList.toggle("hot",G.combo>=8&&G.screen==="play");
+  if(scoreBox)scoreBox.classList.toggle("hot",G.combo>=5&&G.screen==="play");
+  if(scoreBox)scoreBox.classList.toggle("sprint",!!(G.screen==="play"&&MG.sprintActive));
   const bc=$("#bigcount");
   if(G.screen==="play"&&!G.counting){bc.classList.remove("hidden");
     $("#countNow").textContent=G.count;
@@ -2690,7 +3155,10 @@ function demoPose(type,t){
       break}
     case "raise":{
       const k=smooth(cyc(t,2600));
-      d.armL=d.armR=k*1.05;d.crouch=.1*(1-k);d.bounce=k*4;d.squeeze=-.06*k;
+      /* 示範舉目標那邊的手，另一隻只抬一半 */
+      if(MG.targetSide<0){d.armL=k*1.08;d.armR=k*.32}
+      else{d.armR=k*1.08;d.armL=k*.32}
+      d.crouch=.1*(1-k);d.bounce=k*4;d.squeeze=-.06*k;
       break}
     case "breathe":{
       const k=smooth(cyc(t,4400));
@@ -2726,6 +3194,7 @@ function animate(){
   detect();
   const t=now(), dt=Math.min(80,t-(lastFrameT||t)); lastFrameT=t;
   if(!(G.screen==="play"&&G.paused))demoClock+=dt;
+  mgTick(dt);
   const hasV=SIG.pose&&now()-SIG.poseT<1500, hasM=SIG.motion&&now()-SIG.motionT<1500;
   let u={crouch:0,lean:0,arm:0,twist:0};
   if(G.mode==="sim"){u={crouch:SIG.sim.crouch,lean:SIG.sim.lean,arm:SIG.sim.arm,twist:SIG.sim.twist}}
@@ -2748,7 +3217,11 @@ function animate(){
     demo.crouch=.07;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/520))*2.2;
     u.lean=0;u.arm*=.25; /* 重心已由 BAL.player 表達，不再疊加傾斜輸入 */
   }
-  else if(G.screen==="play"&&cur())demo=demoPose(cur().type,demoClock);
+  else if(G.screen==="play"&&cur()){demo=demoPose(cur().type,demoClock);
+    if(cur().type==="squat")demo.bounce+=MG.jumpY*.16; /* 蹲完真的跳起來 */
+    if(cur().type==="march"&&MG.sprintActive)demo.bounce*=1.7;
+    if(cur().type==="press")demo.bounce+=MG.balloonY*.04;
+  }
   else if(G.screen==="rest"){ /* 坐下喝水：身體放低、腳掌向前、雙掌抱水壺 */
     demo=demoPose("idle",demoClock);
     demo.crouch=.3;demo.armL=demo.armR=-.62;demo.legLrot=-24;demo.legRrot=24;
@@ -2861,17 +3334,18 @@ function animate(){
     sh.setAttribute("rx",(122-lift*1.4)*a.hs);
     sh.setAttribute("opacity",(.32-lift*.005).toFixed(3));}
   const mouth=$("#mouth");
-  if(mouth){const happy=G.combo>=8||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
+  if(mouth){const happy=G.combo>=5||now()<MG.happyUntil||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
     mouth.setAttribute("d",hero.species==="cat"
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
   syncBalanceUI(a);
+  syncMiniGame(a,t);
 }
 
 /* ---------- 鍵盤 / 滑鼠模擬 ---------- */
 function simAction(act){
   if(G.mode!=="sim"||G.screen!=="play"||G.paused||G.counting)return;
-  const ex=cur();const s=SIG.sim;
+  const ex=cur();const s=SIG.sim;ensureMG();
   const pulse=(key,val)=>{s[key]=val;setTimeout(()=>{if(s[key]===val)s[key]=0},420)};
   if(act==="down"){pulse("crouch",1);pulse("arm",-1)}
   if(act==="up"){pulse("arm",1)}
@@ -2881,15 +3355,17 @@ function simAction(act){
   if(ex.type==="balance"&&(act==="left"||act==="right")){
     BAL.simPos=clamp(BAL.simPos+(act==="right"?.14:-.14),-.95,.95);return;
   }
+  const side=act==="left"?-1:act==="right"?1:0;
+  if((ex.type==="twist"||ex.type==="lean"||ex.type==="raise")&&side){
+    if(side!==MG.targetSide){showCue(MG.targetSide>0?"往右邊 →":"← 往左邊");return}
+    DET.side=act;countRep("perfect",1.7);return;
+  }
   const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],
-    twist:["left","right"],press:["down","up"],lean:["left","right"],balance:[]}[ex.type]||[];
+    twist:[],press:["down"],lean:[],balance:[]}[ex.type]||[];
   if(match.includes(act)){
-    if(ex.type==="twist"||ex.type==="lean"){
-      if(DET.side!==act){DET.side=act;countRep("good")}
-    }else countRep("good");
-    if(G.combo>0&&G.combo%10===0)showCue("連續 "+G.combo+" 次，太棒了");
-  }else showCue("試試："+({march:"空白鍵踏步",raise:"↑ 上舉",breathe:"↑ 上舉",squat:"↓ 下蹲",
-    twist:"← → 轉體",press:"↓ 下壓",lean:"← → 傾斜",balance:"← → 移重心跟光圈"}[ex.type]||""));
+    countRep(ex.type==="squat"&&MG.golden?"perfect":"good",ex.type==="squat"?1.6:1.2);
+  }else showCue("試試："+({march:"空白鍵踏步",raise:"← → 舉對邊的手",breathe:"↑ 上舉",squat:"↓ 下蹲",
+    twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈"}[ex.type]||""));
 }
 document.addEventListener("keydown",e=>{
   if(isPhone||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -3071,16 +3547,16 @@ function renderPanel(){
   else if(G.screen==="preview"){
     const play=PLAY[G.playMode];
     const meta={
-      adventure:{line:"結算完成度達 60% 時小島長大一點，每天最多一次。"},
-      training:{line:"暖身、主要訓練到緩和，完整一堂。"},
-      battle:{line:"短回合，兩人輪流，或用朋友的挑戰碼比高下（本機代碼）。"},
+      adventure:{line:"過橋、升空、衝刺收集；完成度 60% 小島長大。"},
+      training:{line:"暖身、間歇主訓練、衝刺到緩和。"},
+      battle:{line:"節奏、彈簧橋、氣球、鋼索、衝刺，比完美與連續。"},
     }[G.playMode];
     const course=buildCourse();
     h+=`<h1>${play.title}</h1><p class="sub">${meta.line}</p>
       <div class="preview-meta"><span>約 ${estMinutes(course)} 分鐘</span><span>${course.length} 個動作</span>
-      <span>${G.playMode==="adventure"?"一起蓋島":G.playMode==="battle"?"輪流／挑戰碼":"暖身到緩和"}</span></div>
+      <span>${G.playMode==="adventure"?"收集星星果實":G.playMode==="battle"?"比完美與連續":"衝刺＋緩和"}</span></div>
       <details class="courselist" data-fold="course" ontoggle="foldToggled(this)" ${openFolds.has("course")?"open":""}><summary>動作清單</summary><ul>
-      ${course.map(e=>`<li>${e.name}<em>${PART[e.type]||""}</em><small>${goalOf(e)} ${e.unit}</small></li>`).join("")}
+      ${course.map(e=>`<li>${e.name}<em>${e.phase} · ${PART[e.type]||""}</em><small>${goalOf(e)} ${e.unit}</small></li>`).join("")}
       </ul></details>`;
     if(G.playMode==="training"){
       h+=`<p class="optlabel">強度</p>
@@ -3090,8 +3566,8 @@ function renderPanel(){
         </div>
         <p class="optlabel">時間</p>
         <div class="seg" style="margin-bottom:20px">
-          <button class="${G.trainTime==="short"?"sel":""}" aria-pressed="${G.trainTime==="short"}" onclick="setTrainTime('short')">短版</button>
-          <button class="${G.trainTime==="full"?"sel":""}" aria-pressed="${G.trainTime==="full"}" onclick="setTrainTime('full')">完整</button>
+          <button class="${G.trainTime==="short"?"sel":""}" aria-pressed="${G.trainTime==="short"}" onclick="setTrainTime('short')">3 分鐘</button>
+          <button class="${G.trainTime==="full"?"sel":""}" aria-pressed="${G.trainTime==="full"}" onclick="setTrainTime('full')">10 分鐘</button>
         </div>`;
     }
     if(G.playMode==="adventure"){
@@ -3123,7 +3599,7 @@ function renderPanel(){
     h+=`</div><div class="spacer"></div>
       <button class="btn" onclick="goConnect()">連手機</button>
       <button class="linkbtn" onclick="startSim()">沒有手機？鍵盤試玩</button>
-      <p class="safety kb-hint" style="margin-top:0">鍵盤：空白踏步 · ↑舉手 · ↓蹲壓 · ←→傾斜。模擬成績不計入紀錄。</p>
+      <p class="safety kb-hint" style="margin-top:0">鍵盤：空白踏步 · ←→ 對目標 · ↓蹲壓。模擬成績不計入紀錄。</p>
       <button class="linkbtn" onclick="setScreen('${G.playMode==="daily"?"home":"preview"}')">← 回上一步</button>`;
   }
   else if(G.screen==="connect"&&G.peerError){
@@ -3214,12 +3690,13 @@ function renderPanel(){
     const ex=cur();
     h+=`${dotsHTML()}<h1 style="text-align:center">休息</h1>
       <div class="rest-timer num" id="restNum">${G.restLeft}</div>
-      <div class="nextup">下一個<b>${ex.name}</b>${ex.how}</div>
-      <p class="optlabel" style="text-align:center">感覺如何？</p>
+      <div class="nextup">下一個小遊戲<b>${ex.name}</b>${ex.how}</div>
+      <p class="rest-collect">★ ${MG.collect.star} · 果實 ${MG.collect.fruit} · 燈 ${MG.collect.light}${G.combo>=5?" · 連續 "+G.combo+" 次":""}</p>
+      <p class="optlabel" style="text-align:center">還能說完整一句話嗎？</p>
       <div class="seg" style="margin-bottom:14px">
-        <button class="${G.rpe==="light"?"sel":""}" aria-pressed="${G.rpe==="light"}" onclick="setRPE('light')">很輕鬆</button>
+        <button class="${G.rpe==="light"?"sel":""}" aria-pressed="${G.rpe==="light"}" onclick="setRPE('light')">太輕鬆</button>
         <button class="${G.rpe==="ok"?"sel":""}" aria-pressed="${G.rpe==="ok"}" onclick="setRPE('ok')">剛好</button>
-        <button class="${G.rpe==="hard"?"sel":""}" aria-pressed="${G.rpe==="hard"}" onclick="setRPE('hard')">有點吃力</button>
+        <button class="${G.rpe==="hard"?"sel":""}" aria-pressed="${G.rpe==="hard"}" onclick="setRPE('hard')">太累</button>
       </div>
       <div class="spacer"></div>
       <button class="btn" onclick="nextExercise()">直接開始</button>
@@ -3236,7 +3713,13 @@ function renderPanel(){
     const zeroDone=G.recorded&&G.completedEx===0&&G.score===0;
     h+=`<h1 style="text-align:center">${zeroDone?"這次先休息":G.stopped?"已停止":G.completedEx===0?"先到這裡":"完成！"}${G.simSession?'<span class="sim-badge">鍵盤模擬</span>':""}</h1>
       ${G.simSession?`<p class="sub" style="text-align:center">模擬成績不計入紀錄</p>`:""}
-      <div class="stars" role="img" aria-label="${stars} 顆星">${"★".repeat(stars)}<span class="off">${"★".repeat(3-stars)}</span></div>`;
+      <div class="stars" role="img" aria-label="${stars} 顆星">${"★".repeat(stars)}<span class="off">${"★".repeat(3-stars)}</span></div>
+      <div class="collect-row" aria-label="收集成果">
+        <span><b>★</b>${MG.collect.star} 星星</span>
+        <span><b>●</b>${MG.collect.fruit} 果實</span>
+        <span><b>✦</b>${MG.collect.light} 燈光</span>
+      </div>
+      <p class="sub" style="text-align:center;margin:8px 0 14px">完美 ${MG.perfects} 次 · 最長連續 ${G.bestCombo} 次 · 明天主題：${dailySet(new Date(Date.now()+86400000)).focus}</p>`;
     if((G.playMode==="daily"||G.playMode==="adventure")&&G.recorded&&!G.simSession){
       const next=G.islandStep<6?ISLAND_ITEMS[G.islandStep]:"季節裝飾 Lv."+((G.islandLevel|0)+1);
       const pct=Math.round((G.lastRatio||0)*100);
@@ -3369,7 +3852,7 @@ function renderPanel(){
   requestAnimationFrame(updateScrollFade);
 }
 function simKeysHTML(){
-  return `<p class="keyhint">空白踏步 · ↑舉手 · ↓蹲壓 · ←→ 移重心</p>`;
+  return `<p class="keyhint">空白踏步 · ←→ 對目標 · ↓蹲壓</p>`;
 }
 let qrFallbackTried=false;
 function drawQRs(){
@@ -3421,9 +3904,10 @@ window.setEasy=v=>{G.easy=v;saveGame();renderPanel();updateHUD()};
 window.setTrainTime=v=>{G.trainTime=v;G.course=buildCourse();renderPanel()};
 window.setRPE=v=>{
   G.rpe=v;
-  if(v==="hard"){G.easy=true;G.boost=false;showCue("下一組次數減少，慢慢來")}
-  else if(v==="light"){G.easy=false;G.boost=true;showCue("下一組次數加一點")}
-  else{G.easy=false;G.boost=false;showCue("節奏剛好，照原定次數")}
+  /* 說話測試只調整這一堂剩下的站，不改使用者的強度設定 */
+  if(v==="hard"){G.rpeFactor=.75;G.boost=false;showCue("下一站次數減少，慢慢來")}
+  else if(v==="light"){G.rpeFactor=1.15;G.boost=true;showCue("下一站次數加一點")}
+  else{G.rpeFactor=1;G.boost=false;showCue("剛好，照原定節奏")}
   renderPanel();updateHUD();
 };
 window.setSound=v=>{G.sound=v;saveGame();if(v)sfx.rep();renderPanel()};
@@ -3701,7 +4185,7 @@ function renderPhone(){
   const screen=st?st.screen:"connect";
   let title="已連線",sub="看電腦畫面操作",orb="✓",cls="";
   if(P.calibrating){title="校準中";sub=P.role==="vision"?"站好，全身入鏡不動":"靜止站立，握好手機";orb="◎"}
-  else if(screen==="play"){title=st.ex||"運動中";sub=st.paused?"已暫停":("目標 "+st.goal);orb=String(st.count);cls="work"}
+  else if(screen==="play"){title=st.ex||"運動中";sub=st.paused?"已暫停":("目標 "+st.goal+(st.combo>2?" · 連續 "+st.combo+" 次":"")+(st.stars?" · ★ "+st.stars:""));orb=String(st.count);cls="work"}
   else if(screen==="rest"){title="休息";sub="喝口水，看電腦";orb="休"}
   else if(screen==="done"){title="完成！";sub="看電腦結算";orb="★"}
   else if(screen==="calibrate"&&P.calibDone){title="校準完成";sub="等電腦開始";orb="✓"}
