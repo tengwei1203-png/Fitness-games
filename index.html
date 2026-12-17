@@ -1123,6 +1123,61 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
   #frameHint{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:20px;padding:10px 24px}
   .home-record{font-size:13px;padding:7px 14px}
 }
+
+/* ===== 首頁選夥伴：左右滑動／箭頭，開始鈕即確定（介紹兩行固定高度、無白卡） ===== */
+body[data-screen="home"] .scene{cursor:grab}
+body[data-screen="home"] .scene:active{cursor:grabbing}
+body[data-screen="home"] .hero-side{display:block;top:18dvh;height:50dvh;width:88px;z-index:7}
+body[data-screen="home"] .hero-side.left{left:calc(57% - 44px);right:auto}
+body[data-screen="home"] .hero-side.right{right:16px;left:auto}
+body[data-screen="home"] .hero-side-arrow{width:48px;height:48px;background:rgba(255,250,240,.62);
+  backdrop-filter:blur(12px);border-color:rgba(255,255,255,.6);box-shadow:0 8px 22px rgba(28,56,51,.14)}
+body[data-screen="home"] .hero-side.left .hero-side-arrow{left:20px}
+body[data-screen="home"] .hero-side.right .hero-side-arrow{right:20px}
+.home-hero{height:76px;margin-top:16px;overflow:hidden}
+.home-hero-main{display:flex;align-items:center;gap:12px;height:44px;margin:0;white-space:nowrap}
+.home-hero-name{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:34px;font-weight:900;
+  line-height:1.15;letter-spacing:.1em;color:var(--ink);text-shadow:0 2px 22px rgba(255,246,226,.95)}
+.home-hero-trait{flex:none;font-size:13px;font-weight:900;letter-spacing:.06em;color:#1f5c4b;
+  background:rgba(46,125,104,.14);border:1px solid rgba(46,125,104,.22);
+  padding:6px 13px;border-radius:999px}
+.home-hero-line{height:24px;margin:6px 0 0;font-size:15.5px;font-weight:700;color:var(--ink2);
+  letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 16px rgba(255,246,226,.95)}
+@keyframes homeHeroIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.home-hero-anim{animation:homeHeroIn .34s cubic-bezier(.22,1,.36,1)}
+body[data-screen="home"] .btn.today{margin-top:18px}
+.btn.today:disabled::before{display:none}
+.btn.today:disabled .arr{opacity:.35}
+.entry:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.entry:disabled:hover{transform:none;background:rgba(255,250,240,.88)}
+.home-links .linkbtn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:900px){
+  body[data-screen="home"] .scene svg.world{height:54dvh}
+  body[data-screen="home"] .hero-side{top:5dvh;height:24dvh;width:60px}
+  body[data-screen="home"] .hero-side.left{left:2px}
+  body[data-screen="home"] .hero-side.right{right:2px}
+  body[data-screen="home"] .hero-side-arrow{width:44px;height:44px;top:50%}
+  body[data-screen="home"] .hero-side.left .hero-side-arrow{left:8px}
+  body[data-screen="home"] .hero-side.right .hero-side-arrow{right:8px}
+  body[data-screen="home"] .panel{padding:12px 16px 8px}
+  body[data-screen="home"] .brand{margin-bottom:2px}
+  body[data-screen="home"] .home-line{font-size:25px}
+  .home-hero{height:66px;margin-top:10px}
+  .home-hero-main{height:38px;gap:9px}
+  .home-hero-name{font-size:28px}
+  .home-hero-trait{font-size:12px;padding:5px 10px}
+  .home-hero-line{height:22px;margin-top:4px;font-size:14px}
+  body[data-screen="home"] .btn.today{margin-top:10px;min-height:54px}
+  body[data-screen="home"] .home-entries{margin-top:8px}
+  body[data-screen="home"] .entry{min-height:46px}
+  body[data-screen="home"] .btn.joinbig{min-height:48px;margin-top:8px}
+  body[data-screen="home"] .home-next{margin-top:6px}
+  body[data-screen="home"] .weekmap{margin-top:4px}
+  body[data-screen="home"] .home-record{margin-top:6px;padding:6px 14px}
+  body[data-screen="home"] .home-links{margin-top:2px}
+  body[data-screen="home"] .home-links .linkbtn{min-height:38px;padding:6px 5px}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -1455,7 +1510,6 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
     <div class="panel" id="panel"></div>
     <button class="hero-side left" id="heroPrevHit" onclick="heroNav(-1)" aria-label="上一隻夥伴"><span class="hero-side-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></span></button>
     <button class="hero-side right" id="heroNextHit" onclick="heroNav(1)" aria-label="下一隻夥伴"><span class="hero-side-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></span></button>
-    <button id="heroHit" onclick="openHero()" aria-label="換陪練夥伴"><span id="heroChip">柑柑</span> <small>換夥伴</small></button>
     <div id="scrollFade" aria-hidden="true"></div>
     <div id="frameHint" aria-live="polite"></div>
     <div id="stationCue" aria-hidden="true"><small id="stationCueName"></small><b id="stationCueText"></b></div>
@@ -1665,10 +1719,10 @@ function heroDailyCourse(heroId,doy){
   if(heroId==="ta")course.push(ST.breathe(3));
   return{focus:plan.focus,course};
 }
-function dailySet(date){
+function dailySet(date,heroIdOverride){
   const d=date||new Date(), start=new Date(d.getFullYear(),0,0);
   const doy=Math.floor((d-start)/86400000);
-  const heroId=(typeof G!=="undefined"&&G.hero)||"gan";
+  const heroId=heroIdOverride||(typeof G!=="undefined"&&G.hero)||"gan";
   const base=heroDailyCourse(heroId,doy), kind=dayKind(d);
   if(kind!=="恢復")return{...base,kind};
   /* 小島休息日：同一主題輕鬆版，目標減三成、不衝刺 */
@@ -1802,6 +1856,15 @@ const HERO_SKILL={
   bo:{label:"下壓・舉手判定更寬容",types:["press","raise"]},
 };
 function heroSkill(id){return HERO_SKILL[id]||{label:"陪你穩穩動",types:[]}}
+/* 首頁一句話：個性／喜好／小技能合併，≤20 字 */
+const HERO_HOME_LINE={
+  gan:"愛曬太陽，舉手側彎更寬容",fu:"愛晨跑，節奏提示跟拍更容易",
+  mian:"愛草地午睡，蹲跨判定更寬容",ta:"愛溪邊漂浮，平衡光圈更寬",
+  fox:"愛秋天落葉，拳肘膝踢更寬容",bear:"愛蜂蜜吐司，下壓相撲蹲寬容",
+  penguin:"愛冰面滑行，側彎平衡更寬容",deer:"愛晨霧草原，開合抬膝更寬容",
+  kaka:"愛溫泉柑橘，呼吸更慢更長",bo:"愛囤堅果，下壓舉手更寬容",
+};
+function heroHomeLine(h){return HERO_HOME_LINE[h.id]||heroSkill(h.id).label}
 function skillFactor(type){
   if(typeof G==="undefined")return 1;
   return heroSkill(G.hero).types.includes(type)?.92:1;
@@ -1817,7 +1880,7 @@ function lockedTrait(h){return "完成 "+h.unlockDays+" 天解鎖（"+unlockProg
 const LEGACY_HERO={sprout:"gan",kai:"fu",silver:"mian",curly:"ta",tuan:"ta"}; /* tuan＝舊熊貓存檔，自動對應阿獺 */
 function heroById(id){return HEROES.find(h=>h.id===id)||HEROES.find(h=>h.id===LEGACY_HERO[id])||HEROES[0]}
 let heroPreviewIdx=0;
-function displayedHero(){return G.screen==="hero"?HEROES[heroPreviewIdx]:heroById(G.hero)}
+function displayedHero(){return (G.screen==="hero"||G.screen==="home")?HEROES[heroPreviewIdx]:heroById(G.hero)}
 
 /* 耳朵：根部藏進頭部輪廓（垂耳貼著臉頰、其餘在頭後），加柔和投影與根部陰影，避免貼紙感 */
 const EAR_SHADOW='style="filter:drop-shadow(0 3px 3px rgba(70,45,25,.20))"';
@@ -2176,12 +2239,11 @@ function heroBust(id){
 function applyHero(id){
   const h=heroById(id);
   const av=$("#avatar"); if(av){av.innerHTML=heroAvatarSVG(h);
-    const locked=G.screen==="hero"&&!heroUnlocked(h);
+    const locked=(G.screen==="hero"||G.screen==="home")&&!heroUnlocked(h);
     av.style.filter=locked?"brightness(0)":"";av.style.opacity=locked?.32:"";}
   const disc=$("#haloDisc"),ring=$("#ring");
   if(disc)disc.setAttribute("fill",h.accent);
   if(ring)ring.setAttribute("stroke",h.accent);
-  const chip=$("#heroChip"); if(chip)chip.textContent=h.name;
   document.body.dataset.hero=h.id;
 }
 window.openHero=()=>{
@@ -2228,11 +2290,40 @@ function syncHeroPanel(anim){
     if(info){info.classList.remove("hero-info-anim");void info.offsetWidth;info.classList.add("hero-info-anim")}
   }
 }
+/* 首頁介紹同步：只換兩行文字與開始鈕狀態，不重建面板、不跳版 */
+function syncHomeHero(anim){
+  const hh=HEROES[heroPreviewIdx], locked=!heroUnlocked(hh);
+  const name=$("#homeHeroName"); if(!name){renderPanel();return}
+  name.textContent=locked?"？？？":hh.name;
+  $("#homeHeroTrait").textContent=hh.trait;
+  $("#homeHeroLine").textContent=heroHomeLine(hh);
+  const btn=$("#homeTodayBtn"), meta=$("#homeTodayMeta");
+  if(btn){btn.disabled=locked;
+    btn.setAttribute("aria-label",locked?"今日任務，"+lockedTrait(hh):"今日任務，用"+hh.name+"開始");}
+  if(meta)meta.textContent=locked?lockedTrait(hh)
+    :(G.lastDailyDate===todayKey()?"已完成 · 再練":"約 "+estMinutes(dailySet(null,hh.id).course)+" 分鐘");
+  document.querySelectorAll(".home-play-entry").forEach(el=>{el.disabled=locked});
+  const desk=$("#homeDeskBtn"); if(desk)desk.disabled=locked;
+  renderHeroNeighbors();
+  if(anim&&!G.reduceMotion){
+    const info=$("#homeHeroInfo");
+    if(info){info.classList.remove("home-hero-anim");void info.offsetWidth;info.classList.add("home-hero-anim")}
+  }
+}
+/* 首頁按開始＝確定當前夥伴：未解鎖擋下，已解鎖保存後課表依其專長 */
+function confirmPreviewHero(){
+  const hh=HEROES[heroPreviewIdx];
+  if(!heroUnlocked(hh)){showCue(lockedTrait(hh));return false}
+  if(G.hero!==hh.id){G.hero=hh.id;saveGame()}
+  applyHero(G.hero);
+  return true;
+}
 function heroGo(i,dir){
   heroPreviewIdx=(i+HEROES.length)%HEROES.length;
   applyHero(HEROES[heroPreviewIdx].id);
   if(!heroDragging)heroOffset=dir*(window.innerWidth<=900?110:170); /* 新夥伴從滑動方向滑入吸附 */
-  syncHeroPanel(true);sfx.click();
+  if(G.screen==="home")syncHomeHero(true);else syncHeroPanel(true);
+  sfx.click();
 }
 window.heroNav=d=>heroGo(heroPreviewIdx+d,d);
 window.heroPick=i=>{if(i!==heroPreviewIdx)heroGo(i,i>heroPreviewIdx?1:-1)};
@@ -4569,6 +4660,11 @@ function confetti(n){
 /* ---------- 流程 ---------- */
 function setScreen(s){
   const leavingHero=G.screen==="hero"&&s!=="hero";
+  /* 回首頁（遊戲／預覽／連線之後）：預覽回到已確定夥伴；首頁↔怎麼玩／設定保留瀏覽中那隻 */
+  if(s==="home"&&!["home","hero","howto","about"].includes(G.screen)){
+    heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===heroById(G.hero).id));
+    heroOffset=0;applyHero(G.hero);
+  }
   clearCuePops();
   if(s!=="about")showSaveCode=false;
   G.screen=s;document.body.dataset.screen=s;
@@ -4942,7 +5038,7 @@ function animate(){
     demo.legL=Math.max(0,w)*.5;demo.legR=Math.max(0,-w)*.5;
     demo.lean=w*.08;
   }
-  else if(G.screen==="hero"){
+  else if(G.screen==="hero"||G.screen==="home"){
     demo=demoPose("idle",demoClock);
     demo.armR=G.reduceMotion?.62:.68+Math.sin(t/240)*.14; /* 揮手打招呼 */
     demo.armL=-.1;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/420))*6;
@@ -4962,23 +5058,25 @@ function animate(){
     legLx:demo.legLx,legRx:demo.legRx,
     bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE*(window.innerWidth<=900?.54:1):0,
     hs:G.screen==="hero"?(window.innerWidth<=900?1.18:1.14)
-      :window.innerWidth<=900&&G.screen==="home"?.8
+      :window.innerWidth<=900&&G.screen==="home"?.84
+      :G.screen==="home"?.94
       :window.innerWidth<=900&&(G.screen==="preview"||G.screen==="done"||G.screen==="rest")?.8
       :window.innerWidth<=900&&G.screen==="sense"?.8
       :G.screen==="home"?.8:(G.screen==="play"||G.screen==="rest")?.9:.86,
     oy:G.screen==="hero"?(window.innerWidth<=900?-24:-98)
-      :window.innerWidth<=900&&G.screen==="home"?-196
+      :window.innerWidth<=900&&G.screen==="home"?-202
+      :G.screen==="home"?-34
       :window.innerWidth<=900&&G.screen==="sense"?-52
       :window.innerWidth<=900&&G.screen==="preview"?-122
       :window.innerWidth<=900&&(G.screen==="done"||G.screen==="rest")?-100
       :G.screen==="home"?-10:-6,
     ox:window.innerWidth<=900?0:
        G.screen==="hero"?0:
-       G.screen==="home"?175:
+       G.screen==="home"?235:
        G.screen==="calibrate"&&liveFresh()?-275:
        ["preview","sense","connect","calibrate","done","about","howto"].includes(G.screen)?-195:0,
   };
-  if(G.screen==="hero"&&!heroDragging)heroOffset+=(0-heroOffset)*(G.reduceMotion?.5:.16); /* 吸附回正 */
+  if((G.screen==="hero"||G.screen==="home")&&!heroDragging)heroOffset+=(0-heroOffset)*(G.reduceMotion?.5:.16); /* 吸附回正 */
   const k=G.reduceMotion?.35:.18,a=avatarState;
   if(G.screen==="hero"||G.screen==="home"||G.screen==="sense"){a.ox=target.ox;a.hs=target.hs;a.oy=target.oy} /* 選角定位即時到位，不與面板轉場錯位 */
   Object.keys(target).forEach(key=>{a[key]+=(target[key]-a[key])*(key==="ox"?.08:key==="bx"?.5:k)});
@@ -4989,10 +5087,10 @@ function animate(){
   const turn=(G.screen==="done"&&hero.species==="dog"&&!G.reduceMotion)
     ?.38+.62*Math.abs(Math.cos(t/460)):1;
   const avEl=$("#avatar");
-  const lockedPrev=G.screen==="hero"&&!heroUnlocked(hero);
+  const lockedPrev=(G.screen==="hero"||G.screen==="home")&&!heroUnlocked(hero);
   avEl.style.opacity=(lockedPrev?.32:1).toFixed(3);
   avEl.style.visibility="visible";
-  const heroShift=G.screen==="hero"?heroOffset*(window.innerWidth<=900?1.15:.82):0;
+  const heroShift=(G.screen==="hero"||G.screen==="home")?heroOffset*(window.innerWidth<=900?1.15:.82):0;
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572)`);
   /* 手臂：旋轉＋以肩為中心的縮放（收折護身縮短、伸直出拳拉長） */
@@ -5075,28 +5173,30 @@ function animate(){
     sh.setAttribute("rx",(122-lift*1.4)*a.hs);
     sh.setAttribute("opacity",(.32-lift*.005).toFixed(3));}
   const mouth=$("#mouth");
-  if(mouth){const happy=G.combo>=5||now()<MG.happyUntil||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
+  if(mouth){const happy=G.combo>=5||now()<MG.happyUntil||G.screen==="done"||G.screen==="hero"||G.screen==="home"||(balNow&&BAL.inZone);
     mouth.setAttribute("d",hero.species==="penguin"?"M601 362 Q601 362 601 362"
       :(hero.species==="cat"||hero.species==="fox")
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
   /* 輪播鄰居：跟著拖曳視差移動，靠近的那隻放大變清晰 */
-  const nbShow=G.screen==="hero";
+  const nbShow=G.screen==="hero"||G.screen==="home";
   [["#heroPrev",-1],["#heroNext",1]].forEach(([sel,side])=>{
     const el=$(sel);if(!el)return;
     if(!nbShow){el.style.opacity=0;el.style.visibility="hidden";return}
-    const mobile=window.innerWidth<=900;
-    const gap=mobile?215:432, baseS=mobile?.72:.80, baseOy=mobile?-38:-102;
+    const mobile=window.innerWidth<=900, onHome=G.screen==="home";
+    const gap=onHome?(mobile?198:255):(mobile?215:432);
+    const baseS=onHome?(mobile?.58:.60):(mobile?.72:.80);
+    const baseOy=onHome?a.oy:(mobile?-38:-102);
     const p=clamp(heroOffset/240,-1,1);
     const near=side<0?Math.max(p,0):Math.max(-p,0); /* 往哪邊拖，哪邊鄰居靠近 */
     const far=side<0?Math.max(-p,0):Math.max(p,0);
     const sc=baseS+near*.16-far*.05;
     const nbHero=heroNeighborAt(side);
-    const op=(heroUnlocked(nbHero)?.5:.13)+near*.35-far*.14;
+    const op=(heroUnlocked(nbHero)?(onHome?.36:.5):.13)+near*.35-far*.14;
     el.style.visibility="visible";
     el.style.opacity=clamp(op,.06,.85).toFixed(3);
     el.setAttribute("transform",
-      `translate(${601+side*gap+heroShift*.55} ${572+baseOy+idle*.5}) scale(${sc}) translate(-601 -572)`);
+      `translate(${601+a.ox+side*gap+heroShift*.55} ${572+baseOy+idle*.5}) scale(${sc}) translate(-601 -572)`);
   });
   syncBalanceUI(a);
   syncMiniGame(a,t);
@@ -5133,11 +5233,12 @@ document.addEventListener("keydown",e=>{
   if(isPhone||e.metaKey||e.ctrlKey||e.altKey)return;
   const t=e.target;
   if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
-  if(G.screen==="hero"){
+  if(G.screen==="hero"||G.screen==="home"){
     if(e.key==="ArrowLeft"){e.preventDefault();heroNav(-1)}
     else if(e.key==="ArrowRight"){e.preventDefault();heroNav(1)}
-    else if(e.key==="Enter"){e.preventDefault();confirmHero()}
-    else if(e.key==="Escape"){e.preventDefault();closeHero()}
+    else if(G.screen==="hero"&&e.key==="Enter"){e.preventDefault();confirmHero()}
+    else if(G.screen==="hero"&&e.key==="Escape"){e.preventDefault();closeHero()}
+    else if(G.screen==="home"&&e.key==="Enter"&&e.target===document.body){e.preventDefault();pickPlay("daily")}
     return;
   }
   if(G.mode!=="sim"||G.screen!=="play")return; /* 只在鍵盤模擬遊戲畫面攔截 */
@@ -5256,8 +5357,8 @@ function renderPanel(){
   }
   if(G.screen==="home"){
     const doneToday=G.lastDailyDate===todayKey(), restedToday=G.lastRestDate===todayKey();
-    const islandLine=doneToday?"今日已完成 ✓":restedToday?"今天休息":
-      "今日"+dailySet().focus+(G.islandStep>0?` · 小島 ${G.islandStep} 件`:"");
+    const hh=HEROES[heroPreviewIdx], hhLocked=!heroUnlocked(hh);
+    const previewSet=dailySet(null,hh.id);
     const nextItem=G.islandStep<6?ISLAND_ITEMS[G.islandStep]:null;
     const nextLine=nextItem
       ?(doneToday?`明天解鎖${nextItem} · 小島 ${G.islandStep}/6`
@@ -5265,25 +5366,30 @@ function renderPanel(){
         :`今天完成，小島長出${nextItem} · ${G.islandStep}/6`)
       :`小島蓋滿了 · 明天季節裝飾 Lv.${(G.islandLevel|0)+1}`;
     h+=`<div class="brand">${BRAND("bl-home")}</div>
-      <p class="home-line">今天也前進一格<span>${islandLine} · ${dailySet().kind}日</span></p>
-      <button class="btn today" onclick="pickPlay('daily')"><span>今日任務</span><small>${doneToday?"已完成 · 再練":"約 "+estMinutes(dailySet().course)+" 分鐘"}</small><span class="arr">→</span></button>
+      <p class="home-line">今天也前進一格</p>
+      <div class="home-hero" id="homeHeroInfo" aria-live="polite">
+        <p class="home-hero-main"><span class="home-hero-name" id="homeHeroName">${hhLocked?"？？？":hh.name}</span><span class="home-hero-trait" id="homeHeroTrait">${hh.trait}</span></p>
+        <p class="home-hero-line" id="homeHeroLine">${heroHomeLine(hh)}</p>
+      </div>
+      <button class="btn today" id="homeTodayBtn" ${hhLocked?"disabled":""} aria-label="${hhLocked?"今日任務，"+lockedTrait(hh):"今日任務，用"+hh.name+"開始"}" onclick="pickPlay('daily')"><span>今日任務</span><small id="homeTodayMeta">${hhLocked?lockedTrait(hh):doneToday?"已完成 · 再練":"約 "+estMinutes(previewSet.course)+" 分鐘"}</small><span class="arr">→</span></button>
       <div class="home-entries">
-        <button class="entry e-adv" onclick="pickPlay('adventure')">${IC.island}冒險<small>一起蓋島</small></button>
-        <button class="entry e-train" onclick="pickPlay('training')">${IC.train}訓練<small>完整一堂</small></button>
+        <button class="entry e-adv home-play-entry" ${hhLocked?"disabled":""} onclick="pickPlay('adventure')">${IC.island}冒險<small>一起蓋島</small></button>
+        <button class="entry e-train home-play-entry" ${hhLocked?"disabled":""} onclick="pickPlay('training')">${IC.train}訓練<small>完整一堂</small></button>
       </div>
       <button class="btn joinbig" onclick="goJoin()">${IC.phone}<span>手機加入遊戲</span><small>輸入房間碼</small></button>
       <p class="home-next">${nextLine}${(()=>{const nl=nextLockedHero();return nl?" · 新夥伴 "+unlockProgress(nl)+"/"+nl.unlockDays+" 天":""})()}</p>
       ${weekMapHTML()}
       ${(()=>{const wm=Math.round(weekMinutes()),st=streakDays();
 
-        const restNote=(restedToday||(dailySet().kind==="恢復"&&!doneToday))?"休息也算前進 · ":"";
+        const restNote=(restedToday||(previewSet.kind==="恢復"&&!doneToday))?"休息也算前進 · ":"";
         return `<p class="home-record">${restNote}本週 ${wm} 分鐘 · 連續 ${st} 天 · 最高 ${G.bestScore||0} 分</p>`})()}
       <div class="home-links">
-        <button class="linkbtn" onclick="pickPlay('desk')">久坐放鬆 · 3 分鐘${dailySet().kind==="恢復"?"（休息日推薦）":""}</button>
+        <button class="linkbtn" id="homeDeskBtn" ${hhLocked?"disabled":""} onclick="pickPlay('desk')">久坐放鬆 · 3 分鐘${previewSet.kind==="恢復"?"（休息日推薦）":""}</button>
         <button class="linkbtn" onclick="setScreen('howto')">第一次玩？</button>
         ${!doneToday&&!restedToday?`<button class="linkbtn" onclick="restDay()">今天休息</button>`:""}
         <button class="linkbtn joinlink" onclick="goJoin()">手機加入遊戲</button>
       </div>`;
+    requestAnimationFrame(()=>renderHeroNeighbors());
   }
   else if(G.screen==="hero"){
     const hh=HEROES[heroPreviewIdx], hhLocked=!heroUnlocked(hh);
@@ -5679,6 +5785,8 @@ setInterval(()=>{if(advOpen&&!isPhone)renderAdv()},700);
 /* 面板動作 */
 window.pickPlay=m=>{
   if(m==="battle")return; /* 對戰先不上線：入口已拿掉，程式保留 */
+  /* 首頁（或怎麼玩）按開始＝確定當前夥伴，未解鎖不能開始 */
+  if((G.screen==="home"||G.screen==="howto")&&!confirmPreviewHero())return;
   G.playMode=m;sfx.click();
   if(m==="adventure"){G.relayFrom=false;G.relayMsg="";G.showRelay=false}
   G.course=buildCourse();
@@ -6761,14 +6869,15 @@ if(isPhone){
 }else{
   document.body.dataset.screen="home";
   loadSave();
+  heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===heroById(G.hero).id));
   applyHero(G.hero);
   document.body.classList.toggle("reduce",G.reduceMotion);
   /* 選夥伴輪播：拖曳跟手＋慣性，超過門檻吸附到下一隻，否則彈回 */
   let drag=null, dragMoved=false;
   const hostEl=$("#host");
   hostEl.addEventListener("pointerdown",e=>{
-    if(G.screen!=="hero")return;
-    if(e.target.closest(".panel"))return; /* 資訊區按鈕照常點 */
+    if(G.screen!=="hero"&&G.screen!=="home")return;
+    if(e.target.closest(".panel")||e.target.closest(".topbar"))return; /* 面板／頂欄按鈕照常點 */
     drag={x:e.clientX,dx:0,vx:0,t:performance.now(),id:e.pointerId};
     dragMoved=false;heroDragging=true;
   });
@@ -6792,7 +6901,7 @@ if(isPhone){
   hostEl.addEventListener("pointerup",endDrag);
   hostEl.addEventListener("pointercancel",endDrag);
   hostEl.addEventListener("click",e=>{
-    if(G.screen==="hero"&&dragMoved&&e.target.closest(".hero-side")){
+    if((G.screen==="hero"||G.screen==="home")&&dragMoved&&e.target.closest(".hero-side")){
       e.preventDefault();e.stopPropagation();dragMoved=false;
     }
   },true);
