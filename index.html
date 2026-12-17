@@ -557,6 +557,8 @@ details.setfold .setnote:last-child{margin-bottom:12px}
 /* 手機品牌場景 */
 .phone-scene{margin:auto -22px -28px;flex:none;display:flex;align-items:flex-end}
 .phone-scene svg{width:100%;height:min(23dvh,210px);display:block}
+@media (max-height:920px){.phone-scene.join{display:none}}
+@media (max-height:700px){.phone-scene{display:none}}
 .join-steps{display:grid;gap:7px;margin:14px 0 2px}
 .join-steps p{margin:0;background:rgba(255,253,247,.72);border:1px solid var(--line);border-radius:16px;padding:9px 16px;font-weight:700;font-size:15px;color:var(--ink2)}
 .join-steps b{color:var(--teal);margin-right:8px}
@@ -920,6 +922,7 @@ body[data-screen="hero"] .hero-side{display:block}
 .hero-side:active .hero-side-arrow{transform:translateY(-50%) scale(.95)}
 .hero-side-arrow svg{width:23px;height:23px}
 .hero-neighbor{pointer-events:none}
+@media (max-width:900px){.hero-neighbor{display:none}}
 @media (max-width:900px){
   body[data-screen="hero"] .scene svg.world{height:58dvh;top:2dvh}
   body[data-screen="hero"] .panel{left:14px;right:14px;transform:none;width:auto;
@@ -2444,16 +2447,18 @@ const SIG={pose:null,poseT:0,motion:null,motionT:0,poseBase:null,motionBase:null
     mSquat:{phase:"idle",tDip:0,tRise:0,tSettle:0,dipMin:9.8,stepEvT:0,aboveMs:0,lastT:0}},
   lastPoseHipY:null,
   sim:{crouch:0,lean:0,arm:0,step:0,twist:0}};
-/* 判定寬鬆原則：寧可多算、不要漏算。標準門檻先降兩成（1.0→0.80），
-   輕鬆模式 0.55→0.45；同一站連續兩次做到一半卻沒判定到，ADAPT.f 再自動
-   下降一級（×0.75，最低 0.50），換站重置。完美判定門檻不跟著降。 */
+/* 判定寬鬆原則：目標是讓人運動，不是考姿勢——寧可多算、不要漏算。
+   標準門檻先降（1.0→0.72），輕鬆模式 0.40；做到約五成幅度就計次
+   （見 cycle/alternate）。同一站只要有一次做到一半卻沒判定到，
+   ADAPT.f 立刻自動放寬一級（×0.70，最低 0.35），換站重置；
+   計次成功就清掉漏判計數。完美判定門檻不跟著降。 */
 const ADAPT={f:1,miss:0};
-function thr(v){return v*(G.easy?0.45:0.80)*ADAPT.f}
+function thr(v){return v*(G.easy?0.40:0.72)*ADAPT.f}
 function registerMiss(){
   ADAPT.miss++;
-  if(ADAPT.miss>=2){
-    ADAPT.miss=0;
-    if(ADAPT.f>0.50){ADAPT.f=Math.max(0.50,ADAPT.f*0.75);showCue("放寬一點，慢慢來")}
+  if(ADAPT.f>0.35){
+    ADAPT.f=Math.max(0.35,ADAPT.f*0.70);
+    showCueThrottled("放寬一點，慢慢來");
   }
 }
 /* placement 實際調整門檻：口袋/腰間訊號被身體衰減，門檻降低 */
@@ -2541,7 +2546,7 @@ function mgHow(ex){
   if(!ex)return "";
   const arrow=MG.targetSide>0?"→":"←";
   switch(ex.type){
-    case "raise":return ex.phase+" · 跟箭頭舉手 "+arrow;
+    case "raise":return ex.phase+" · 舉手就好，箭頭邊更完美 "+arrow;
     case "twist":return ex.phase+" · 轉向星星 "+arrow;
     case "lean":return ex.phase+" · 往星星傾 "+arrow;
     case "squat":return ex.phase+(MG.golden?" · 金色目標，蹲深一點":" · 蹲下跳過木頭");
@@ -3568,8 +3573,15 @@ function onPhoneData(conn,d){
   const role=conn._role; if(!role||conns[role]!==conn)return; /* 舊連線一律拒絕 */
   if(d.t==="pose"){
     if(role!=="vision"||!d.lm||typeof d.lm!=="object")return;
-    for(const i of [11,12,23,24]){const p=d.lm[i];
-      if(!Array.isArray(p)||!numOk(p[0],-0.5,1.5)||!numOk(p[1],-0.5,1.5))return}
+    /* 缺一邊肩/髖不整幀丟掉：至少一肩一髖就收，缺的點由鄰近點推估；
+       有送來的點仍逐一驗座標範圍 */
+    const coreOk=i=>{const p=d.lm[i];
+      return Array.isArray(p)&&numOk(p[0],-0.5,1.5)&&numOk(p[1],-0.5,1.5)};
+    if(!(coreOk(11)||coreOk(12))||!(coreOk(23)||coreOk(24)))return;
+    for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]){
+      const p=d.lm[i];
+      if(p!==undefined&&!coreOk(i))delete d.lm[i];
+    }
   }
   if(d.t==="frame"){
     if(role!=="vision"||typeof d.img!=="string"||d.img.length>70000||
@@ -3702,12 +3714,12 @@ function frameCheck(){
     const shW=Math.abs(ls[0]-rs[0]);
     const disp=livePoint([hipX,hipY,0,1]);
     const u=disp?disp[0]:.5;
-    const feetSeen=vis(27)>.18&&vis(28)>.18;
-    if(span>.94||headY<.015||shW>.58){state="close";text="退後一點"}
+    const feetSeen=vis(27)>.08&&vis(28)>.08;
+    if(span>.97||headY<.005||shW>.64){state="close";text="退後一點"}
     else if(!feetSeen||ankleY>.985){state="feet";text="退後一點，腳要入鏡"}
-    else if(u<.36){state="left";text="往右站一點 →"}
-    else if(u>.64){state="right";text="← 往左站一點"}
-    else if(span<.42){state="far";text="走近一點"}
+    else if(u<.32){state="left";text="往右站一點 →"}
+    else if(u>.68){state="right";text="← 往左站一點"}
+    else if(span<.36){state="far";text="走近一點"}
     else if(D.inFrame){state="ok";text="很好，就站這裡 ✓"}
     else{state="partial";text="全身入鏡，站進框裡"}
   }
@@ -3730,7 +3742,7 @@ function frameCheck(){
 }
 setInterval(frameCheck,200);
 /* 每站一個大字要點：休息最後 3 秒夥伴先示範下一站，倒數時也顯示 */
-const STATION_CUE={march:"踩準節奏，膝蓋抬起",raise:"舉起亮燈那邊的手，停一下",
+const STATION_CUE={march:"踩準節奏，膝蓋抬起",raise:"舉手就好，亮燈邊停一下",
   lean:"扶穩，往星星傾，停一下",twist:"骨盆不動，上半身轉",press:"雙手下壓，再推起",
   sumo:"腳站寬，髖往後坐",squat:"髖往後坐，膝蓋對腳尖",jack:"手腳打開，落地膝微彎",
   knees:"左右交替抬膝",clap:"抬腿，手碰膝也算",lunge:"小步前跨，扶椅也可以",
@@ -3947,15 +3959,71 @@ function updatePills(){
 const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0,sumo:0,jack:0,lunge:0,clap:0,knees:0,kneeLiftL:0,kneeLiftR:0,punch:0,elbow:0,kneestrike:0,kick:0};
 function lm(i){return SIG.pose&&SIG.pose[i]}
 function vis(i){const p=lm(i);return p?p[3]:0}
+/* 關鍵點鄰居表：某點信心低或缺失時，用鄰近點＋上一幀的相對位置推估，
+   不歸零、不丟幀——遮住一隻手，另一邊和身體的移動照樣能計次。 */
+const POSE_NB={0:[11,12],11:[12,23,13],12:[11,24,14],13:[11,15],14:[12,16],
+  15:[13,11],16:[14,12],23:[24,11,25],24:[23,12,26],25:[23,27],26:[24,28],
+  27:[25,23],28:[26,24]};
+const POSE_IDX=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+function smoothPose(){
+  const raw=SIG.pose,t=now();
+  if(!raw)return;
+  if(!SIG.poseSmooth||t-(SIG.poseSmoothT||0)>1500)SIG.poseSmooth={};
+  const prev=SIG.poseSmooth,out={};
+  const usable=i=>{const q=raw[i];return Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])};
+  for(const i of POSE_IDX){
+    const q=usable(i)?raw[i]:null;
+    const qv=q?clamp(isFinite(q[3])?q[3]:0,0,1):0;
+    let target=null,inferred=false;
+    if(q&&qv>=.35)target=[q[0],q[1],q[2]||0];
+    else{
+      /* 鄰近點推估：鄰居現在的位置 + 上一幀「我相對鄰居」的偏移 */
+      let est=null;
+      for(const nb of (POSE_NB[i]||[])){
+        const nq=usable(nb)?raw[nb]:prev[nb];
+        if(!nq)continue;
+        if(prev[i]&&prev[nb])est=[nq[0]+(prev[i][0]-prev[nb][0]),
+          nq[1]+(prev[i][1]-prev[nb][1]),(nq[2]||0)+((prev[i][2]||0)-(prev[nb][2]||0))];
+        else if(prev[i])est=[prev[i][0],prev[i][1],prev[i][2]||0];
+        else est=[nq[0],nq[1],nq[2]||0];
+        break;
+      }
+      if(q&&est){
+        /* 信心低但有座標：座標與推估混合，方向保留、抖動壓低 */
+        const w=clamp(.30+qv,0,.65);
+        target=[est[0]+(q[0]-est[0])*w,est[1]+(q[1]-est[1])*w,
+          est[2]+((q[2]||0)-est[2])*w];
+        inferred=true;
+      }else if(q){target=[q[0],q[1],q[2]||0]}
+      else if(est){target=est;inferred=true}
+      else if(prev[i]){target=[prev[i][0],prev[i][1],prev[i][2]||0];inferred=true}
+    }
+    if(!target)continue;
+    /* 平滑加大防抖：信心越低跟得越慢；真的大幅移動時自動跟快，
+       不讓平滑吃掉動作峰值。 */
+    let sm;
+    if(prev[i]){
+      const d=Math.hypot(target[0]-prev[i][0],target[1]-prev[i][1]);
+      const a=clamp(.34+.34*qv+(d>.035?.24:0),.34,.84);
+      sm=[prev[i][0]+(target[0]-prev[i][0])*a,
+          prev[i][1]+(target[1]-prev[i][1])*a,
+          (prev[i][2]||0)+(target[2]-(prev[i][2]||0))*a];
+    }else sm=target;
+    /* 推估點給一個低但非零的有效信心，下游判定不歸零 */
+    out[i]=[sm[0],sm[1],sm[2],inferred?Math.max(qv,.18):Math.max(qv,.12)];
+  }
+  SIG.poseSmooth=out;SIG.poseSmoothT=t;SIG.pose=out;
+}
 function derivePose(){
   if(!SIG.pose)return;
+  smoothPose();
   const ls=lm(11),rs=lm(12),lh=lm(23),rh=lm(24),lw=lm(15),rw=lm(16),la=lm(27),ra=lm(28);
-  if(!ls||!lh)return;
+  if(!ls||!rs||!lh||!rh)return;
   const hipY=(lh[1]+rh[1])/2, shY=(ls[1]+rs[1])/2;
   const hipX=(lh[0]+rh[0])/2, shX=(ls[0]+rs[0])/2;
   const bodyH=Math.max(.15,((la?la[1]:1)+(ra?ra[1]:1))/2-shY);
-  D.inFrame=vis(11)>.22&&vis(12)>.22&&vis(23)>.22&&vis(24)>.22&&vis(27)>.12&&vis(28)>.12;
-  D.poseOK=vis(11)>.2&&vis(23)>.2;
+  D.inFrame=vis(11)>.10&&vis(12)>.10&&vis(23)>.10&&vis(24)>.10&&vis(27)>.06&&vis(28)>.06;
+  D.poseOK=vis(11)>.08&&vis(23)>.08;
   const shW=Math.abs(ls[0]-rs[0]);
   const headY=lm(0)?lm(0)[1]:shY-.12;
   SIG.lastShW=shW;SIG.lastBodyH=bodyH;SIG.lastHeadY=headY;
@@ -3966,25 +4034,25 @@ function derivePose(){
     const scaleCorr=SIG.poseBase.shW&&shW?clamp(SIG.poseBase.shW/shW,.8,1.25):1;
     D.hipDrop=(hipY-SIG.poseBase.hipY)/baseH*scaleCorr;
     D.headDrop=headY-(SIG.poseBase.headY!=null?SIG.poseBase.headY:headY);
-    D.crouch=clamp(D.hipDrop*2.9,0,1);
-    D.lean=clamp((hipX-shX)*2.7,-1,1); /* 玩家往右傾＝原始影像肩膀往左，正值＝畫面右 */
+    D.crouch=clamp(D.hipDrop*3.4,0,1);
+    D.lean=clamp((hipX-shX)*3.1,-1,1); /* 玩家往右傾＝原始影像肩膀往左，正值＝畫面右 */
     D.hipX=hipX;
     /* 身體重心（畫面座標）：原始 landmark x 與鏡像顯示相反，故用基準減目前值；
        玩家往自己左邊移重心 → center 為負 → 夥伴往畫面左邊走 */
-    D.center=SIG.poseBase.hipX!=null?clamp((SIG.poseBase.hipX-hipX)/bodyH*4.0,-1,1):0;
+    D.center=SIG.poseBase.hipX!=null?clamp((SIG.poseBase.hipX-hipX)/bodyH*4.6,-1,1):0;
     const wristY=Math.min(lw?lw[1]:1,rw?rw[1]:1);
-    D.armUp=clamp((shY-wristY)/bodyH*1.85,-1,1);
+    D.armUp=clamp((shY-wristY)/bodyH*2.1,-1,1);
     /* 左右手分開：畫面右邊的燈籠舉玩家右手，左邊舉左手 */
-    D.armLeft=lw?clamp((ls[1]-lw[1])/bodyH*1.85,-1,1):0;
-    D.armRight=rw?clamp((rs[1]-rw[1])/bodyH*1.85,-1,1):0;
-    D.twist=clamp(((rs[2]||0)-(ls[2]||0))*3.6,-1,1); /* 玩家往右轉：左肩靠近鏡頭，正值＝畫面右 */
+    D.armLeft=lw?clamp((ls[1]-lw[1])/bodyH*2.1,-1,1):0;
+    D.armRight=rw?clamp((rs[1]-rw[1])/bodyH*2.1,-1,1):0;
+    D.twist=clamp(((rs[2]||0)-(ls[2]||0))*4.0,-1,1); /* 玩家往右轉：左肩靠近鏡頭，正值＝畫面右 */
     const wristAvg=((lw?lw[1]:shY)+(rw?rw[1]:shY))/2;
-    /* 下壓只認完整動作：雙腕先在胸前起始，再有速度地向下壓到髖部附近並短暫保持。
-       雙手自然放下、靜態低於髖部永遠不產生 press 值或證據。 */
+    /* 下壓：手先在胸前附近，再往下壓到髖部附近。單手、低信心推估的手
+       都算；雙手自然垂在身側靜止不產生 press 值（靜止不計）。 */
     const vp=SIG.evState.vPress, tNow=now();
-    const wristsOK=lw&&rw&&vis(15)>.15&&vis(16)>.15;
-    const chestY=hipY-bodyH*.08, lowY=hipY-bodyH*.05;
-    const inChest=wristsOK&&wristAvg>=shY-bodyH*.02&&wristAvg<=chestY;
+    const wristsOK=!!(lw||rw);
+    const chestY=hipY+bodyH*.02, lowY=hipY-bodyH*.10;
+    const inChest=wristsOK&&wristAvg>=shY-bodyH*.10&&wristAvg<=chestY;
     const disp=vp.startY?(wristAvg-vp.startY)/bodyH:0;
     const vel=vp.lastT&&tNow>vp.lastT?((wristAvg-vp.lastY)/bodyH)/((tNow-vp.lastT)/1000):0;
     D._pressEvent=false;
@@ -3993,12 +4061,12 @@ function derivePose(){
       if(inChest){vp.phase="armed";vp.t=tNow;vp.startY=wristAvg;vp.holdT=0}
     }else if(vp.phase==="armed"){
       if(inChest&&wristAvg<vp.startY)vp.startY=wristAvg;
-      if(disp>=thr(.15)&&vel>=.17&&tNow-vp.t<=2200){vp.phase="down";vp.t=tNow;vp.holdT=wristAvg>=lowY&&disp>=thr(.2)?tNow:0}
-      else if(tNow-vp.t>2600||wristAvg<shY-bodyH*.06){vp.phase="idle"}
+      if(disp>=thr(.13)&&vel>=.09&&tNow-vp.t<=3000){vp.phase="down";vp.t=tNow;vp.holdT=wristAvg>=lowY&&disp>=thr(.16)?tNow:0}
+      else if(tNow-vp.t>3400||wristAvg<shY-bodyH*.16){vp.phase="idle"}
     }else if(vp.phase==="down"){
-      if(wristAvg>=lowY&&disp>=thr(.2)){
+      if(wristAvg>=lowY&&disp>=thr(.16)){
         if(!vp.holdT)vp.holdT=tNow;
-        else if(tNow-vp.holdT>=70){D._pressEvent=true;vp.phase="spent";vp.holdT=0;vp.spentT=tNow}
+        else if(tNow-vp.holdT>=40){D._pressEvent=true;vp.phase="spent";vp.holdT=0;vp.spentT=tNow}
       }else vp.holdT=0;
       if(tNow-vp.t>2200)vp.phase=inChest?"armed":"idle";
       if(vp.phase==="armed"){vp.t=tNow;vp.startY=wristAvg}
@@ -4013,20 +4081,20 @@ function derivePose(){
     D.kneeLiftL=lift(lk);D.kneeLiftR=lift(rk);
     const ankleSpread=la&&ra?Math.abs(la[0]-ra[0])/bodyH:0;
     const wristSpread=lw&&rw?Math.abs(lw[0]-rw[0])/bodyH:0;
-    const ankleOpen=clamp((ankleSpread-.16)/.30,0,1.5);
-    const wristOpen=clamp((wristSpread-.28)/.55,0,1.5);
+    const ankleOpen=clamp((ankleSpread-.13)/.26,0,1.5);
+    const wristOpen=clamp((wristSpread-.22)/.45,0,1.5);
     /* 開合：手腳打開；低衝擊左右踏只有腳開、手半開也累積到門檻 */
-    D.jack=clamp(ankleOpen*.62+wristOpen*.48+Math.max(0,D.armUp)*.18,0,1.6);
+    D.jack=clamp(ankleOpen*.68+wristOpen*.54+Math.max(0,D.armUp)*.22,0,1.6);
     /* 相撲蹲：寬站距＋手往下採果加成，蹲深為主 */
     const handLow=clamp((wristAvg-hipY)/bodyH*2.2,0,.6);
     D.sumo=clamp(D.crouch*(0.92+Math.min(.35,ankleOpen*.3))+handLow*.22,0,1.6);
     /* 弓箭步：前腳靠近鏡頭（z 小）且腳踝較低；小步幅也有訊號，髖下降加成 */
-    const fwdR=la&&ra?((la[2]||0)-(ra[2]||0))*2.4+(ra[1]-la[1])/bodyH*1.15:0;
+    const fwdR=la&&ra?((la[2]||0)-(ra[2]||0))*2.8+(ra[1]-la[1])/bodyH*1.35:0;
     D.lunge=clamp(fwdR*(1+D.crouch*.6),-1.4,1.4);
     /* 胯下擊掌：抬膝為主，雙腕靠近且在髖下加成；手碰膝（腕近膝）也加成 */
     const wristClose=lw&&rw?clamp(1-Math.abs(lw[0]-rw[0])/bodyH*2.6,0,1):0;
     const wristLow=clamp((wristAvg-hipY)/bodyH*2.4,0,1);
-    const clapBoost=.72+wristClose*wristLow*.55;
+    const clapBoost=.85+wristClose*wristLow*.55;
     const clapL=D.kneeLiftL*clapBoost,clapR=D.kneeLiftR*clapBoost;
     D.clap=clapR>=clapL?clapR:-clapL;
     D.knees=D.kneeLiftR>=D.kneeLiftL?D.kneeLiftR:-D.kneeLiftL;
@@ -4038,8 +4106,8 @@ function derivePose(){
     const punchOf=(sh,el,wr)=>{
       if(!sh||!el||!wr)return 0;
       const seg=dist(sh,el)+dist(el,wr);
-      const ext=seg?clamp((dist(sh,wr)/seg-.52)/.42,0,1.4):0;
-      const fwd=clamp(((sh[2]||0)-(wr[2]||0))*2.2,0,1.2);
+      const ext=seg?clamp((dist(sh,wr)/seg-.44)/.38,0,1.4):0;
+      const fwd=clamp(((sh[2]||0)-(wr[2]||0))*2.6,0,1.2);
       const hgt=wr[1]>=shY-bodyH*.20&&wr[1]<=hipY+bodyH*.06?1:.5;
       return clamp(ext*.78+fwd*.55,0,1.6)*hgt;
     };
@@ -4050,19 +4118,19 @@ function derivePose(){
       const out=side<0?(el[0]-sh[0]):(sh[0]-el[0]); /* 肘往身體外側橫移 */
       const fold=side<0?(wr[0]<el[0]?1:.55):(wr[0]>el[0]?1:.55); /* 前臂收向胸前 */
       const hgt=el[1]>=shY-bodyH*.14&&el[1]<=hipY+bodyH*.08?1:.5;
-      return clamp(out/bodyH*3.2-.28,0,1.5)*fold*hgt; /* 扣自然垂肘基準，靜止不誤觸 */
+      return clamp(out/bodyH*3.6-.22,0,1.5)*fold*hgt; /* 扣自然垂肘基準，靜止不誤觸 */
     };
     const eL=elbowOf(ls,le,lw,-1),eR=elbowOf(rs,re,rw,1);
     const twistBoost=1+Math.min(.35,Math.abs(D.twist)*.35);
     D.elbow=(eR>=eL?eR:-eL)*twistBoost;
     const pull=clamp((wristAvg-shY)/bodyH*2.0,0,1); /* 雙手下拉 */
-    const ksL=D.kneeLiftL*(0.78+0.5*pull),ksR=D.kneeLiftR*(0.78+0.5*pull);
+    const ksL=D.kneeLiftL*(0.88+0.5*pull),ksR=D.kneeLiftR*(0.88+0.5*pull);
     D.kneestrike=ksR>=ksL?ksR:-ksL;
     const kickOf=(hip,knee,ank,otherAnk)=>{
       if(!hip||!knee||!ank||!otherAnk)return 0;
       const seg=dist(hip,knee)+dist(knee,ank);
-      const ext=seg?clamp((dist(hip,ank)/seg-.60)/.36,0,1.2):0;
-      const lift=clamp((otherAnk[1]-ank[1])/bodyH*2.4,0,1.3);
+      const ext=seg?clamp((dist(hip,ank)/seg-.52)/.34,0,1.2):0;
+      const lift=clamp((otherAnk[1]-ank[1])/bodyH*2.8,0,1.3);
       const fwd=clamp(((hip[2]||0)-(ank[2]||0))*2.0,0,1);
       return clamp(lift*.82+ext*fwd*.72+(lift>.1?ext*.28:0),0,1.6);
     };
@@ -4080,22 +4148,22 @@ function derivePose(){
        step 有左右腳方向；stable 是穩定狀態佐證，本身沒有方向。 */
     const cand=[];
     const sd=D.ankleSigned;
-    if(sd>thr(.06)&&SIG.evState.vStepSide!==1){SIG.evState.vStepSide=1;cand.push(["step",1,1.25])}
-    else if(sd<-thr(.06)&&SIG.evState.vStepSide!==-1){SIG.evState.vStepSide=-1;cand.push(["step",-1,1.25])}
-    if(D.crouch>thr(.3))cand.push(["squat",0,D.crouch/thr(.3)]);
+    if(sd>thr(.045)&&SIG.evState.vStepSide!==1){SIG.evState.vStepSide=1;cand.push(["step",1,1.25])}
+    else if(sd<-thr(.045)&&SIG.evState.vStepSide!==-1){SIG.evState.vStepSide=-1;cand.push(["step",-1,1.25])}
+    if(D.crouch>thr(.24))cand.push(["squat",0,D.crouch/thr(.24)]);
     if(D._pressEvent)cand.push(["press",0,1.45]);
-    else if(D.armUp>thr(.32))cand.push(["arm",0,D.armUp/thr(.32)]);
-    if(Math.abs(D.lean)>thr(.26))cand.push(["lean",Math.sign(D.lean),Math.abs(D.lean)/thr(.26)]);
-    if(Math.abs(D.twist)>thr(.26))cand.push(["twist",Math.sign(D.twist),Math.abs(D.twist)/thr(.26)]);
-    if(D.jack>thr(.4))cand.push(["jack",0,D.jack/thr(.4)]);
-    if(Math.abs(D.lunge)>thr(.3))cand.push(["lunge",Math.sign(D.lunge),Math.abs(D.lunge)/thr(.3)]);
-    if(Math.abs(D.clap)>thr(.36))cand.push(["clap",Math.sign(D.clap),Math.abs(D.clap)/thr(.36)]);
-    if(Math.abs(D.knees)>thr(.38))cand.push(["knees",Math.sign(D.knees),Math.abs(D.knees)/thr(.38)]);
-    if(Math.abs(D.punch)>thr(.42))cand.push(["punch",Math.sign(D.punch),Math.abs(D.punch)/thr(.42)]);
-    if(Math.abs(D.elbow)>thr(.38))cand.push(["elbow",Math.sign(D.elbow),Math.abs(D.elbow)/thr(.38)]);
-    if(Math.abs(D.kneestrike)>thr(.30))cand.push(["kneestrike",Math.sign(D.kneestrike),Math.abs(D.kneestrike)/thr(.30)]);
-    if(Math.abs(D.kick)>thr(.34))cand.push(["kick",Math.sign(D.kick),Math.abs(D.kick)/thr(.34)]);
-    if(D.inFrame&&(D.ankleDiff||0)>thr(.055))cand.push(["stable",0,.72]);
+    else if(D.armUp>thr(.26))cand.push(["arm",0,D.armUp/thr(.26)]);
+    if(Math.abs(D.lean)>thr(.20))cand.push(["lean",Math.sign(D.lean),Math.abs(D.lean)/thr(.20)]);
+    if(Math.abs(D.twist)>thr(.20))cand.push(["twist",Math.sign(D.twist),Math.abs(D.twist)/thr(.20)]);
+    if(D.jack>thr(.32))cand.push(["jack",0,D.jack/thr(.32)]);
+    if(Math.abs(D.lunge)>thr(.24))cand.push(["lunge",Math.sign(D.lunge),Math.abs(D.lunge)/thr(.24)]);
+    if(Math.abs(D.clap)>thr(.29))cand.push(["clap",Math.sign(D.clap),Math.abs(D.clap)/thr(.29)]);
+    if(Math.abs(D.knees)>thr(.30))cand.push(["knees",Math.sign(D.knees),Math.abs(D.knees)/thr(.30)]);
+    if(Math.abs(D.punch)>thr(.34))cand.push(["punch",Math.sign(D.punch),Math.abs(D.punch)/thr(.34)]);
+    if(Math.abs(D.elbow)>thr(.30))cand.push(["elbow",Math.sign(D.elbow),Math.abs(D.elbow)/thr(.30)]);
+    if(Math.abs(D.kneestrike)>thr(.24))cand.push(["kneestrike",Math.sign(D.kneestrike),Math.abs(D.kneestrike)/thr(.24)]);
+    if(Math.abs(D.kick)>thr(.27))cand.push(["kick",Math.sign(D.kick),Math.abs(D.kick)/thr(.27)]);
+    if(D.inFrame&&(D.ankleDiff||0)>thr(.045))cand.push(["stable",0,.72]);
     cand.sort((a,b)=>b[2]-a[2]);
     if(cand.length)SIG.evidence.vision[cand[0][0]]={t:now(),sign:cand[0][1]||0};
   }
@@ -4207,7 +4275,7 @@ const BAL={key:"",elapsed:0,inTime:0,holdT:0,player:0,simPos:0,target:0,tol:.48,
   keys:{left:false,right:false},cueText:"",warnedEnd:false};
 function balanceTargetAt(elapsed,duration){
   const p=clamp(elapsed/Math.max(1,duration),0,1);
-  const amp=G.easy?.50:G.boost?.72:.66;
+  const amp=G.easy?.44:G.boost?.64:.58;
   const keys=[[0,0],[.24,amp],[.5,-amp*.96],[.76,amp*.8],[1,0]];
   for(let i=1;i<keys.length;i++){
     if(p<=keys[i][0]){
@@ -4220,7 +4288,7 @@ function balanceTargetAt(elapsed,duration){
 }
 function balanceTol(elapsed,duration){
   const p=clamp(elapsed/Math.max(1,duration),0,1);
-  const hi=G.easy?.58:G.boost?.44:.50, lo=G.easy?.50:G.boost?.36:.42;
+  const hi=G.easy?.64:G.boost?.50:.56, lo=G.easy?.56:G.boost?.42:.48;
   return (hi+(lo-hi)*p)*(1+(1-ADAPT.f)*0.8)*(heroSkill(G.hero).balTol||1);
 }
 function initBalance(){
@@ -4234,9 +4302,9 @@ function initBalance(){
 function balanceInput(hasV,hasM){
   if(G.mode==="sim")return{valid:true,raw:BAL.simPos,agree:true,lifted:true};
   const vOK=hasV&&G.calib.vision, mOK=hasM&&G.calib.motion&&D.mag>2&&D.mag<40;
-  const vRaw=clamp(D.center*1.05+D.lean*.4,-1,1); /* center/lean 正值都是玩家往右＝畫面右 */
-  const mRaw=clamp((D.mLean||0)*1.5,-1,1);
-  const lifted=(D.ankleDiff||0)>thr(.07);
+  const vRaw=clamp(D.center*1.25+D.lean*.5,-1,1); /* center/lean 正值都是玩家往右＝畫面右；放大一點，移少少就跟得上 */
+  const mRaw=clamp((D.mLean||0)*1.7,-1,1);
+  const lifted=(D.ankleDiff||0)>thr(.045);
   if(G.mode==="dual"){
     if(!vOK||!mOK)return{valid:false,missing:!vOK?"vision":"motion",raw:BAL.player,agree:false,lifted};
     return{valid:true,raw:(vRaw+mRaw)/2,agree:Math.abs(vRaw-mRaw)<=1.25,lifted};
@@ -4294,13 +4362,13 @@ function updateBalance(dtMs,hasV,hasM){
     if(sec>BAL.lastSec&&sec<=duration){
       BAL.lastSec=sec;
       const centered=Math.abs(BAL.error)<=BAL.tol*.6;
-      /* 停留判定：連續在區內停滿 0.5 秒才 Perfect，Good 寬鬆不變 */
-      countRep(BAL.holdT>=.5&&(centered||inp.lifted)?"great":"good");
+      /* 停留判定：連續在區內停滿 0.3 秒就 Perfect，Good 寬鬆不變 */
+      countRep(BAL.holdT>=.3&&(centered||inp.lifted)?"great":"good");
       if(BAL.finished||G.screen!=="play")return;
     }
   }else{
     BAL.outT+=dt;BAL.holdT=0;
-    if(BAL.outT>4){BAL.outT=2;registerMiss()} /* 跟不上就自動加寬光圈 */
+    if(BAL.outT>2.5){BAL.outT=1.2;registerMiss()} /* 跟不上很快就自動加寬光圈 */
     if(BAL.outT>1.4&&BAL.elapsed<duration-.4){
       const dirWord=BAL.error>0?"往右":"往左", arrow=BAL.error>0?"→":"←";
       const lead=!inp.agree?"兩台一起":Math.abs(BAL.error)>.9?"扶穩，慢慢":"";
@@ -4341,13 +4409,15 @@ function syncBalanceUI(a){
 
 /* ---------- 動作判定 ----------
    寬鬆原則：寧可多算、不要漏算。
-   - 做到門檻約 68% 就計次給「很好」，完美保留給標準幅度（約 165–175% 門檻）。
-   - 做到 42–68% 卻沒計到＝一次漏判；連續兩次漏判自動再放寬該站門檻。
-   - 錯邊不扣 combo、不歸零，只提示方向；combo 閒置只緩降（見 mgTick）。
+   - 做到門檻約五成就計次給「很好」，方向對就給分；完美保留給
+     較大幅度（約 150–155% 門檻）或在目標區停滿 0.3 秒。
+   - 做到三成卻沒計到＝一次漏判，立刻自動再放寬該站門檻。
+   - 左右錯邊也計次，只輕提示下次換邊；不扣 combo、不歸零，
+     combo 閒置只緩降（見 mgTick）。
    - 雙手機任一台判定到就計次，另一台有同動作證據只加分、不否決；
      同一次動作兩台先後判定到只算一次，第二次改給佐證加分。
-   - 基本防刷保留：靜止不動不計、快速亂晃（<160ms 的尖峰）不計、
-     下壓/深蹲仍要完整型態、錯邊不給分。 */
+   - 只擋完全沒動：靜止不動不計（開站就擺好姿勢不算，要真的
+     動起來）、快速亂晃（<120ms 的尖峰）不計。 */
 const DET={side:0,lastRep:0,stepSide:0,mStepArm:true,lastSquatRepT:0,lastMStepT:0,lastVStepT:0,
   cycles:{},alts:{},lastKind:"",lastPrimary:"",lastKindT:0};
 function resetDet(){DET.side=0;DET.stepSide=0;DET.mStepArm=true;DET.lastMStepT=0;DET.lastVStepT=0;
@@ -4412,89 +4482,109 @@ function countRep(quality,peak,minGap,kind,primary,sign){
   if(G.count>=goal)finishExercise();
 }
 /* 週期型動作（舉手/深蹲/下壓/呼吸）：每個來源各自一台狀態機，任一台判定就計。
-   峰值達門檻 68% 且有回落就計「很好」；達 175% 才是「完美」。
-   只做到 42–68% 就回落＝漏判一次，連續兩次自動放寬。 */
+   峰值達門檻五成、方向對、有回落（或停住）就計「很好」；達 155% 或
+   舉手停滿 0.3 秒才是「完美」。只做到三成多就回落＝漏判，立刻放寬。
+   靜止不計：要先看過低位、或從起始值真的移動一段，才開始算這一下；
+   開站就擺在目標姿勢不動，不會自己計次。 */
 function cycle(value,hi,lo,primary,kind){
   const key=kind+"|"+primary;
   let st=DET.cycles[key];
-  if(!st)st=DET.cycles[key]={state:"idle",peak:0,t:0,holdStart:0,holdMs:0};
+  if(!st)st=DET.cycles[key]={state:"idle",peak:0,t:0,holdStart:0,holdMs:0,base:null,seenLow:false};
+  const lowAt=Math.max(lo,hi*.34);
   if(st.state==="idle"){
-    if(value>hi*.42){st.state="up";st.peak=value;st.t=now();
-      st.holdStart=value>=hi*.68?now():0;st.holdMs=0}
+    if(st.base==null||value<st.base)st.base=value;
+    if(value<=lowAt)st.seenLow=true;
+    if(value>hi*.30&&(st.seenLow||value-st.base>=hi*.25)){
+      st.state="up";st.peak=value;st.t=now();
+      st.holdStart=value>=hi*.50?now():0;st.holdMs=0;
+    }else if(value>=hi*.50&&!st.seenLow){
+      showCueThrottled("先回起始位置，再動一次");
+    }
     return;
   }
-  if(st.state==="spent"){if(value<lo)st.state="idle";return}
+  if(st.state==="spent"){
+    if(value<lowAt){st.state="idle";st.base=value;st.seenLow=true}
+    return;
+  }
   st.peak=Math.max(st.peak,value);
-  /* 停留時間：在目標區（≥68% 門檻）連續停留多久 */
-  if(value>=hi*.68){if(!st.holdStart)st.holdStart=now()}
-  else if(value<hi*.5&&st.holdStart){
+  /* 停留時間：在目標區（≥五成門檻）連續停留多久 */
+  if(value>=hi*.50){if(!st.holdStart)st.holdStart=now()}
+  else if(value<hi*.38&&st.holdStart){
     st.holdMs=Math.max(st.holdMs,now()-st.holdStart);st.holdStart=0}
   const holdMs=Math.max(st.holdMs,st.holdStart?now()-st.holdStart:0);
   const doCount=()=>{
-    let perfect=st.peak>hi*1.75,peakRatio=st.peak/hi;
-    /* 舉手停留判定：舉高停滿 0.5 秒才 Perfect；Good 寬鬆不變，
+    let perfect=st.peak>hi*1.55,peakRatio=st.peak/hi;
+    /* 舉手停留判定：舉高停滿 0.3 秒就 Perfect；Good 寬鬆不變，
        峰值封頂避免 mgOnRep 又用幅度把 Perfect 加回來 */
-    if(perfect&&kind==="arm"&&cur()&&cur().type==="raise"&&holdMs<500){
+    if(perfect&&kind==="arm"&&cur()&&cur().type==="raise"&&holdMs<300){
       perfect=false;peakRatio=Math.min(peakRatio,1.6);
       showCueThrottled("舉高停一下，更完美");
     }
     countRep(perfect?"perfect":"good",peakRatio,null,kind,primary,0);
   };
   const dur=now()-st.t;
-  const returned=value<lo||(st.peak>=hi*.68&&value<st.peak*.55&&value<hi*.9);
+  const returned=value<lowAt||(st.peak>=hi*.50&&value<st.peak*.62&&value<hi*.75);
   if(returned){
-    st.state="idle";
-    if(dur<160)return; /* 太尖的亂晃尖峰不計，也不算漏判 */
-    if(st.peak>=hi*.68)doCount();
+    st.state="idle";st.base=value;st.seenLow=value<=lowAt;
+    if(dur<120)return; /* 太尖的亂晃尖峰不計，也不算漏判 */
+    if(st.peak>=hi*.50)doCount();
     else registerMiss();
-  }else if(dur>9000){
-    /* 保持姿勢很久也算完成一次，之後要回到起始位置才能再計（靜止不連續刷分） */
-    st.state="spent";
-    if(st.peak>=hi*.68)doCount();
+  }else if(dur>1800&&st.peak>=hi*.50&&value>=hi*.50){
+    /* 做到並停住也算完成一次，之後要回到起始位置才能再計（靜止不連續刷分） */
+    st.state="spent";doCount();
+  }else if(dur>4000){
+    /* 半路停住太久：放寬門檻、等回到低位再重新開始，不卡死 */
+    st.state="spent";registerMiss();
   }
 }
-/* 左右交替型動作（轉體/傾斜）：往目標邊做到門檻 68% 就計「很好」，
-   165% 以上「完美」；錯邊只提示方向，不扣 combo、不歸零、不給分。 */
+/* 左右交替型動作（轉體/傾斜/抬膝/武術）：往任一邊做到門檻五成就計
+   「很好」，150% 以上或側彎停滿 0.3 秒「完美」。錯邊也計，只輕提示
+   下次換邊。靜止不計：要先回過中間（或從另一邊換過來）才算新的一下；
+   開站就擺在目標姿勢不動，不會自己計次。 */
 function alternate(value,hi,primary,kind){
   ensureMG();
   const key=kind+"|"+primary;
   let st=DET.alts[key];
-  if(!st)st=DET.alts[key]={side:0,pending:false,peak:0,peakSign:0,t:0,holdStart:0,holdMs:0};
+  if(!st)st=DET.alts[key]={side:0,pending:false,peak:0,peakSign:0,t:0,holdStart:0,holdMs:0,seenCenter:false};
   const av=Math.abs(value), sign=value>0?1:value<0?-1:0;
+  if(av<=hi*.34)st.seenCenter=true;
   if(st.pending){
     if(sign===st.peakSign)st.peak=Math.max(st.peak,av);
-    if(sign===st.peakSign&&av>=hi*.68){if(!st.holdStart)st.holdStart=now()}
-    else if(av<hi*.5&&st.holdStart){
+    if(sign===st.peakSign&&av>=hi*.50){if(!st.holdStart)st.holdStart=now()}
+    else if(av<hi*.38&&st.holdStart){
       st.holdMs=Math.max(st.holdMs,now()-st.holdStart);st.holdStart=0}
     const dur=now()-st.t;
-    if(st.peak>=hi*.68&&(av<st.peak*.62||(sign&&sign!==st.peakSign)||dur>1500)){
+    if(st.peak>=hi*.50&&(av<st.peak*.70||(sign&&sign!==st.peakSign)||dur>1200)){
       const ps=st.peakSign,pk=st.peak;
       const holdMs=Math.max(st.holdMs,st.holdStart?now()-st.holdStart:0);
-      st.pending=false;st.side=ps;
-      if(dur>=160){
-        let perfect=pk>hi*1.65,peakRatio=pk/hi;
-        /* 側彎停留判定：傾過去停滿 0.5 秒才 Perfect，Good 寬鬆不變 */
-        if(perfect&&kind==="lean"&&holdMs<500){
+      st.pending=false;st.side=ps;st.seenCenter=av<=hi*.34;
+      if(dur>=120){
+        let perfect=pk>hi*1.50,peakRatio=pk/hi;
+        /* 側彎停留判定：傾過去停滿 0.3 秒就 Perfect，Good 寬鬆不變 */
+        if(perfect&&kind==="lean"&&holdMs<300){
           perfect=false;peakRatio=Math.min(peakRatio,1.55);
           showCueThrottled("傾過去停一下，更完美");
         }
         countRep(perfect?"perfect":"good",peakRatio,null,kind,primary,ps);
       }
-    }else if(st.peak<hi*.68&&av<hi*.3){
-      st.pending=false;
-      if(dur>=160)registerMiss(); /* 做到一半就回來：漏判，連續兩次自動放寬 */
+    }else if(st.peak<hi*.50&&(av<hi*.24||dur>2500)){
+      st.pending=false;st.side=dur>2500?st.peakSign:st.side;
+      st.seenCenter=av<=hi*.34;
+      if(dur>=120)registerMiss(); /* 做到一半就回來：漏判，立刻自動放寬 */
     }
   }
   if(!st.pending){
-    if(sign&&sign===MG.targetSide&&av>hi*.42&&st.side!==sign){
+    const canStart=st.seenCenter||(st.side!==0&&sign!==st.side);
+    if(sign&&av>=hi*.50&&st.side!==sign&&!canStart)
+      showCueThrottled("先回中間，再動一次");
+    if(sign&&av>hi*.30&&st.side!==sign&&canStart){
       st.pending=true;st.peak=av;st.peakSign=sign;st.t=now();
-      st.holdStart=av>=hi*.68?now():0;st.holdMs=0;
-    }else if(sign&&sign!==MG.targetSide&&av>hi*.68&&st.side!==sign){
-      st.side=sign; /* 錯邊：只提示，不扣 combo、不歸零 */
-      showCueThrottled(MG.targetSide>0?"往右邊 →":"← 往左邊");
+      st.holdStart=av>=hi*.50?now():0;st.holdMs=0;
+      if(sign!==MG.targetSide)
+        showCueThrottled("這邊也算，下次換"+(MG.targetSide>0?"右邊 →":"← 左邊"));
     }
   }
-  if(av<hi*.3&&!st.pending)st.side=0;
+  if(av<hi*.26&&!st.pending)st.side=0;
 }
 function detect(){
   if(G.screen!=="play"||G.paused||G.counting)return;
@@ -4513,26 +4603,25 @@ function detect(){
       }
       if(hasV&&now()-DET.lastVStepT>220){
         const sd=D.ankleSigned;
-        if(sd>thr(.065)&&DET.stepSide!==1){DET.stepSide=1;DET.lastVStepT=now();D.stepPhase^=1;
+        if(sd>thr(.05)&&DET.stepSide!==1){DET.stepSide=1;DET.lastVStepT=now();D.stepPhase^=1;
           countRep("good",1,200,"step","vision")}
-        else if(sd<-thr(.065)&&DET.stepSide!==-1){DET.stepSide=-1;DET.lastVStepT=now();D.stepPhase^=1;
+        else if(sd<-thr(.05)&&DET.stepSide!==-1){DET.stepSide=-1;DET.lastVStepT=now();D.stepPhase^=1;
           countRep("good",1,200,"step","vision")}
       }
       break}
     case "raise": case "breathe":{
       ensureMG();
       if(ex.type==="raise"){
-        /* 燈籠在畫面哪邊，就舉玩家那邊的手；舉錯邊只提示、不給分、不扣 combo。
-           體感分不出左右，雙手握手機舉起就點亮；但影像明確看到舉錯邊時不讓體感冒領。 */
-        let wrongArm=false;
+        /* 燈籠在畫面哪邊是建議：哪隻手舉起來都計次，舉錯邊只輕提示
+           下次換邊；雙手一起舉也算。體感分不出左右，舉起就點亮。 */
         if(hasV){
           const targetArm=MG.targetSide<0?D.armLeft:D.armRight;
           const otherArm=MG.targetSide<0?D.armRight:D.armLeft;
-          wrongArm=otherArm>thr(.42)&&targetArm<thr(.25);
-          if(wrongArm)showCueThrottled(MG.targetSide>0?"舉右邊的手 →":"← 舉左邊的手");
-          cycle(targetArm,thr(.42)*skillFactor("raise"),.02,"vision","arm");
+          if(otherArm>thr(.30)&&otherArm>targetArm*1.15)
+            showCueThrottled("這隻手也算，下次舉"+(MG.targetSide>0?"右邊 →":"← 左邊"));
+          cycle(Math.max(targetArm,otherArm),thr(.42)*skillFactor("raise"),.02,"vision","arm");
         }
-        if(hasM&&!wrongArm)cycle(-(D.mTilt||0),thr(.42)*skillFactor("raise"),.02,"motion","arm");
+        if(hasM)cycle(-(D.mTilt||0),thr(.42)*skillFactor("raise"),.02,"motion","arm");
       }else{
         if(hasV)cycle(D.armUp,thr(.35),.02,"vision","arm");
         if(hasM)cycle(-(D.mTilt||0),thr(.35),.02,"motion","arm");
@@ -4540,11 +4629,11 @@ function detect(){
       break}
     case "squat":{
       if(hasV){
-        /* 只擋點頭代償：髖幾乎沒下降（<4.5% 身高）不計次，
-           正常淺蹲門檻不變、維持寬鬆 */
-        const nod=D.hipDrop!=null&&D.hipDrop<.045*(G.easy?.75:1);
-        if(nod&&(D.headDrop||0)>.03)showCueThrottled("髖往後坐，蹲下去");
-        cycle(nod?Math.min(D.crouch,thr(.38)*.4):D.crouch,
+        /* 防代償只擋完全沒動：髖幾乎沒下降（<1.2% 身高）才不計，
+           淺蹲、扶椅蹲都照計——動起來比蹲多深重要 */
+        const nod=D.hipDrop!=null&&D.hipDrop<.012;
+        if(nod&&(D.headDrop||0)>.03)showCueThrottled("髖往後坐，蹲一點就好");
+        cycle(nod?Math.min(D.crouch,thr(.38)*.32):D.crouch,
           thr(.38)*skillFactor("squat"),.08,"vision","squat");
       }
       if(hasM&&D.squatRepT&&D.squatRepT!==DET.lastSquatRepT){
@@ -4559,8 +4648,8 @@ function detect(){
       if(hasM)alternate(D.mTwist||0,thr(.34)*skillFactor("twist"),"motion","twist");
       break}
     case "press":{
-      if(hasV)cycle(D.press,thr(.42)*skillFactor("press"),.06,"vision","press");
-      if(hasM)cycle(D.mTilt||0,thr(.42)*skillFactor("press"),.06,"motion","press");
+      if(hasV)cycle(D.press,thr(.36)*skillFactor("press"),.06,"vision","press");
+      if(hasM)cycle(D.mTilt||0,thr(.36)*skillFactor("press"),.06,"motion","press");
       break}
     case "lean":{
       if(hasV)alternate(D.lean,thr(.34)*skillFactor("lean"),"vision","lean");
@@ -4568,9 +4657,9 @@ function detect(){
       break}
     case "sumo":{
       if(hasV){
-        const nod=D.hipDrop!=null&&D.hipDrop<.045*(G.easy?.75:1);
-        if(nod&&(D.headDrop||0)>.03)showCueThrottled("髖往後坐，蹲下去採果");
-        cycle(nod?Math.min(D.sumo,thr(.38)*.4):D.sumo,
+        const nod=D.hipDrop!=null&&D.hipDrop<.012;
+        if(nod&&(D.headDrop||0)>.03)showCueThrottled("髖往後坐，蹲一點就好");
+        cycle(nod?Math.min(D.sumo,thr(.38)*.32):D.sumo,
           thr(.38)*skillFactor("sumo"),.08,"vision","squat");
       }
       if(hasM&&D.squatRepT&&D.squatRepT!==DET.lastSquatRepT){
@@ -4581,7 +4670,7 @@ function detect(){
       break}
     case "jack":{
       /* 影像：打開→收攏週期；體感：節奏衝擊（跳或左右踏都算），左右擺動加完美 */
-      if(hasV)cycle(D.jack,thr(.46)*skillFactor("jack"),.10,"vision","jack");
+      if(hasV)cycle(D.jack,thr(.42)*skillFactor("jack"),.10,"vision","jack");
       if(hasM){
         if(D.mag<9.8+0.8*placeFactor())DET.jackArm=true;
         if(DET.jackArm&&D.mag>9.8+thr(1.7)*placeFactor()&&now()-(DET.lastJackT||0)>400){
@@ -5231,8 +5320,10 @@ function animate(){
       :(hero.species==="cat"||hero.species==="fox")
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
-  /* 輪播鄰居：跟著拖曳視差移動，靠近的那隻放大變清晰 */
-  const nbShow=G.screen==="hero"||G.screen==="home";
+  /* 輪播鄰居：跟著拖曳視差移動，靠近的那隻放大變清晰。
+     手機寬度不顯示鄰居（只留主夥伴＋箭頭），避免鄰居在螢幕邊緣
+     被切一半露出來像漏圖。 */
+  const nbShow=(G.screen==="hero"||G.screen==="home")&&window.innerWidth>900;
   [["#heroPrev",-1],["#heroNext",1]].forEach(([sel,side])=>{
     const el=$(sel);if(!el)return;
     if(!nbShow){el.style.opacity=0;el.style.visibility="hidden";return}
@@ -5270,14 +5361,15 @@ function simAction(act){
   }
   const side=act==="left"?-1:act==="right"?1:0;
   if((["twist","lean","raise","lunge","clap","knees",...MARTIAL].includes(ex.type))&&side){
-    if(side!==MG.targetSide){showCue(MG.targetSide>0?"往右邊 →":"← 往左邊");return}
-    DET.side=act;countRep("perfect",1.7);return;
+    DET.side=act;
+    if(side!==MG.targetSide){countRep("good",1.1);showCueThrottled("這邊也算，下次換"+(MG.targetSide>0?"右邊 →":"← 左邊"));return}
+    countRep("perfect",1.7);return;
   }
   const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],sumo:["down"],
     jack:["up","step"],twist:[],press:["down"],lean:[],balance:[],lunge:[],clap:[],knees:[],punch:[],elbow:[],kneestrike:[],kick:[]}[ex.type]||[];
   if(match.includes(act)){
     countRep(ex.type==="squat"&&MG.golden?"perfect":"good",ex.type==="squat"?1.6:1.2,ex.type==="march"?240:380);
-  }else showCue("試試："+({march:"空白鍵踏步",raise:"← → 舉對邊的手",breathe:"↑ 上舉",squat:"↓ 下蹲",
+  }else showCue("試試："+({march:"空白鍵踏步",raise:"← → 舉手（哪邊都算）",breathe:"↑ 上舉",squat:"↓ 下蹲",
     sumo:"↓ 蹲下採果",jack:"↑ 或空白 打開像星星",lunge:"← → 前跨踩石頭",clap:"← → 抬腿拍拍",
     knees:"← → 抬膝登階",twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈",
     punch:"← → 出拳擊泡泡",elbow:"← → 肘擊木瓜",kneestrike:"← → 膝頂氣球",kick:"← → 低前踢落葉"}[ex.type]||""));
@@ -6029,8 +6121,8 @@ function restoreResume(){
   P.room=d.room;P.role=d.role;P.resume=d.resume;P.resumeExp=d.exp;
 }
 function phoneUI(html){$("#phone").innerHTML=html}
-function phoneScene(){
-  return `<div class="phone-scene" aria-hidden="true"><svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMax slice">
+function phoneScene(cls){
+  return `<div class="phone-scene${cls?" "+cls:""}" aria-hidden="true"><svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMax slice">
     <circle cx="428" cy="58" r="34" fill="#ffe3a3"/><circle cx="428" cy="58" r="62" fill="#ffe9b0" opacity=".4"/>
     <path d="M0 198 Q60 156 110 132 Q165 160 210 184 Q265 146 320 122 Q375 156 430 186 Q480 162 520 144 V300 H0Z" fill="#8fb39b" opacity=".6"/>
     <path d="M0 226 Q130 208 260 222 T520 218 V300 H0Z" fill="#5f9d8a"/>
@@ -6076,7 +6168,7 @@ function renderPhone(){
         <p><b>2</b>這台手機輸入房間碼，或掃電腦上的 QR</p>
         <p><b>3</b>允許相機／感測器，校準後看大畫面動</p>
       </div>
-      ${phoneScene()}`);
+      ${phoneScene("join")}`);
     return;
   }
   if(P.err){
@@ -6509,7 +6601,7 @@ function startPhoneCalib(keepTry){
     const iv=setInterval(()=>{
       if(!P.calibrating){clearInterval(iv);return}
       if(P.lastInFrame){frames++;if(!goodSince)goodSince=now();
-        if(now()-goodSince>600){clearInterval(iv);finishPhoneCalib({frames,stableMs:600})}}
+        if(now()-goodSince>450){clearInterval(iv);finishPhoneCalib({frames,stableMs:450})}}
       else goodSince=0;
     },200);
     setTimeout(()=>{if(P.calibrating){clearInterval(iv);
@@ -6754,7 +6846,7 @@ function startPoseInstance(){
     const base=POSE_CDNS[Math.min(P.modelRetry,POSE_CDNS.length-1)];
     P.pose=new Pose({locateFile:f=>base+f});
     P.pose.setOptions({modelComplexity:0,smoothLandmarks:true,
-      minDetectionConfidence:.2,minTrackingConfidence:.2});
+      minDetectionConfidence:.12,minTrackingConfidence:.12});
     P.pose.onResults(res=>{if(gen===poseGen)onPoseResults(res)});
   }catch(e){
     scheduleModelRestart("模型初始化失敗");
@@ -6829,16 +6921,17 @@ function onPoseResults(res){
   if(P.modelState!=="ready"){P.modelState="ready";P.modelRetry=0;P.modelErr="";setDiag("");
     setCamStage("偵測運作中 ✓");renderPhone();attachCamVideo()}
   const lm=res&&res.poseLandmarks; /* 預覽只留入鏡框，不畫關節點 */
-  if(!lm||!lm[11]||!lm[23]){
+  if(!lm||!(lm[11]||lm[12])||!(lm[23]||lm[24])){
     P.poseSeen=false;P.poseConf=0;P.lastInFrame=false;
     P.det="沒看到人：退後一點、光線亮一點";updateCamStatus();return;
   }
   P.poseSeen=true;P.lastPoseSeen=now();
-  P.poseConf=[11,12,23,24].reduce((a,i)=>a+(lm[i].visibility||0),0)/4;
+  const core=[11,12,23,24].filter(i=>lm[i]);
+  P.poseConf=core.reduce((a,i)=>a+(lm[i].visibility||0),0)/core.length;
   const idx=[0,11,12,13,14,15,16,23,24,25,26,27,28];
   const slim={};idx.forEach(i=>{const p=lm[i];if(p)slim[i]=[+p.x.toFixed(3),+p.y.toFixed(3),+(p.z||0).toFixed(2),+(p.visibility||0).toFixed(2)]});
-  P.lastInFrame=[11,12,23,24].every(i=>lm[i]&&lm[i].visibility>.22)&&
-    lm[27]&&lm[27].visibility>.12&&lm[28]&&lm[28].visibility>.12;
+  P.lastInFrame=[11,12,23,24].every(i=>lm[i]&&lm[i].visibility>.10)&&
+    lm[27]&&lm[27].visibility>.06&&lm[28]&&lm[28].visibility>.06;
   P.det=P.calibrating?(P.lastInFrame?"校準中，站好不動":"校準中，退後全身入鏡")
     :(P.lastInFrame?"看到你了 ✓ 揮揮手":"看到人了，退後一點全身入鏡");
   updateCamStatus();
