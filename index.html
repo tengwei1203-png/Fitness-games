@@ -785,6 +785,12 @@ body[data-screen="home"] .logo{display:none}
   body[data-screen="home"] .home-links{flex-wrap:nowrap;justify-content:center;gap:2px}
   body[data-screen="home"] .home-links .linkbtn{padding:8px 6px;font-size:14px;white-space:nowrap}
 }
+/* ===== 影像管線狀態（相機／模型／偵測／送出，雙端小字） ===== */
+.camstatus{text-align:center;font-weight:800;font-size:13.5px;color:var(--ink2);line-height:1.7;margin:10px 0 0}
+.camstatus .bad{color:var(--bad)}
+.camerr{text-align:center;color:var(--bad);font-weight:800;font-size:15px;line-height:1.65;margin:12px 0 0}
+.hostsig{text-align:center;color:var(--mut);font-size:12.5px;font-weight:700;line-height:1.65;margin:8px 0 0}
+.qrcard .releasebtn{padding:4px 10px;min-height:36px;font-size:12.5px;margin-top:2px}
 /* ===== 連線修復：掃碼被 deep link 吃參數時的備援路 ===== */
 .btn.joinbig{display:none}
 .roomcode{margin:4px 0 8px}
@@ -2805,7 +2811,7 @@ async function ecdhKey(priv,pub){
     {name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 
-let peerReady=false, peerDiag="", hostIncoming=0, lastSeen={vision:0,motion:0}, staleDegraded=false, roomCode="", roomTokens={vision:"",motion:""}, roomTokenExp={vision:0,motion:0}, roomTokenTimer={vision:null,motion:null}, conns={vision:null,motion:null}, connState={vision:"off",motion:"off"};
+let peerReady=false, peerDiag="", hostIncoming=0, camInfo=null, camInfoT=0, lastSeen={vision:0,motion:0}, staleDegraded=false, roomCode="", roomTokens={vision:"",motion:""}, roomTokenExp={vision:0,motion:0}, roomTokenTimer={vision:null,motion:null}, conns={vision:null,motion:null}, connState={vision:"off",motion:"off"};
 const TOKEN_TTL=10*60*1000; /* QR 一次性加入碼 10 分鐘到期，自動換新 */
 /* 重連憑證：核准連上後發給該手機，綁角色、20 分鐘、只能用一次，用過即換新。
    QR token 連上即輪替失效，手機重連改用此憑證，不重送舊 QR 碼。 */
@@ -2827,7 +2833,12 @@ function makeCode(){
    query 會被吃掉，hash 較有機會保留）；就算被吃掉，手機首頁也有
    大顆「手機加入遊戲」輸入房間碼的備援路。 */
 const JOIN_BASE="https://tengwei1203-png.github.io/Fitness-games/";
-function joinURL(role){return JOIN_BASE+"#join="+roomCode+"&role="+role+"&token="+roomTokens[role]+"&hero="+G.hero}
+function joinURL(role){
+  /* QR 帶上電腦目前已連上的 broker 位元遮罩：手機優先試那些，
+     不必依序等沒連上的 broker 逾時（最慢曾等 20 秒才輪到能通的那家） */
+  const mask=hostBrokers.map(b=>b.connected?"1":"0").join("");
+  return JOIN_BASE+"#join="+roomCode+"&role="+role+"&token="+roomTokens[role]+"&hero="+G.hero+"&b="+mask;
+}
 const hostKeys=new Map(); /* seg 雜湊 -> {key,exp}：QR 碼與重連憑證的解密金鑰 */
 async function registerSecret(secret,exp){
   if(!subtleOK||!secret)return;
@@ -2894,10 +2905,13 @@ function scheduleHostBroker(i){
   clearTimeout(b.timer);
   b.timer=setTimeout(()=>connectHostBroker(i),delay);
 }
+let lastBrokerMask="";
 function updatePeerReady(){
   const ready=hostBrokers.some(b=>b.connected);
   if(ready)peerDiag="";
-  if(ready!==peerReady){peerReady=ready;if(G.screen==="connect")renderPanel()}
+  const mask=hostBrokers.map(b=>b.connected?"1":"0").join("");
+  if(ready!==peerReady){peerReady=ready;lastBrokerMask=mask;if(G.screen==="connect")renderPanel()}
+  else if(mask!==lastBrokerMask){lastBrokerMask=mask;if(G.screen==="connect")drawQRs()} /* QR 的 broker 清單跟著更新 */
 }
 window.retryPeer=()=>{startHostPeer();renderPanel()};
 function stopHostPeerIfIdle(){
@@ -3041,8 +3055,8 @@ function slotBusy(role,deviceId){
   return !!(old&&old.open&&connState[role]==="on"&&now()-lastSeen[role]<7000&&
     G.degraded!==role&&!(deviceId&&old._deviceId===deviceId));
 }
-function acceptPhone(conn,role,viaToken,placement){
-  if(slotBusy(role,conn._deviceId)){
+function acceptPhone(conn,role,viaToken,placement,force){
+  if(!force&&slotBusy(role,conn._deviceId)){
     if(conn.open)conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
     log(roleName(role)+" 已有人，拒絕同角色新連線（不排擠）");
     return false;
@@ -3085,18 +3099,17 @@ function acceptPhone(conn,role,viaToken,placement){
 function renderJoinToast(){
   const box=$("#joinToast");if(!box)return;
   box.innerHTML=G.pendingJoins.map(j=>
-    `<div class="join-card"><span>${roleName(j.role)}想加入<small>手動輸入房間碼${j.conn._verify?" · 確認碼 "+j.conn._verify:""} · 60 秒內確認</small></span>
-     <button class="btn small" onclick="approveJoin(${j.id})">允許</button>
+    `<div class="join-card"><span>${roleName(j.role)}${j.takeover?"想接管（目前已有一台連著）":"想加入"}<small>${j.conn._verify?"確認碼 "+j.conn._verify+" · ":""}60 秒內確認</small></span>
+     <button class="btn small" onclick="approveJoin(${j.id})">${j.takeover?"允許接管":"允許"}</button>
      <button class="btn small ghost" onclick="rejectJoin(${j.id})">拒絕</button></div>`).join("");
 }
 const MAX_PENDING=4;
 function queueJoin(conn,role,placement){
-  if(G.pendingJoins.some(j=>j.conn===conn)){if(conn.open)conn.send({t:"queued",role});return}
-  if(slotBusy(role,conn._deviceId)){
-    if(conn.open)conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
-    log(roleName(role)+" 已有人，拒絕同角色加入請求（不排擠）");
-    return;
-  }
+  if(G.pendingJoins.some(j=>j.conn===conn)){if(conn.open)conn.send({t:"queued",role,takeover:!!G.pendingJoins.find(j=>j.conn===conn).takeover});return}
+  /* 槽位被舊裝置佔用（例如同支手機舊分頁還連著）：不直接拒絕，
+     排成「接管請求」等電腦端確認——電腦按允許才接管，不自動排擠，
+     使用者也不會卡在「已有人」死路。 */
+  const takeover=slotBusy(role,conn._deviceId);
   const dupIdx=G.pendingJoins.findIndex(j=>j.role===role);
   if(dupIdx>=0){
     const old=G.pendingJoins[dupIdx];
@@ -3114,7 +3127,7 @@ function queueJoin(conn,role,placement){
     return;
   }
   const id=++joinSeq;
-  const entry={id,conn,role,placement};
+  const entry={id,conn,role,placement,takeover};
   entry.timer=setTimeout(()=>{
     G.pendingJoins=G.pendingJoins.filter(j=>j.id!==id);
     if(conn.open)conn.send({t:"reject",code:"timeout",why:"電腦端逾時未確認，請重新連線"});
@@ -3123,7 +3136,7 @@ function queueJoin(conn,role,placement){
   },60000);
   G.pendingJoins.push(entry);
   G.pendingJoin=G.pendingJoins[0]||null;
-  if(conn.open)conn.send({t:"queued",role});
+  if(conn.open)conn.send({t:"queued",role,takeover});
   renderJoinToast();
 }
 window.approveJoin=id=>{
@@ -3131,11 +3144,7 @@ window.approveJoin=id=>{
   if(idx<0)return;
   const pj=G.pendingJoins.splice(idx,1)[0];clearTimeout(pj.timer);
   G.pendingJoin=G.pendingJoins[0]||null;renderJoinToast();
-  if(pj.conn.open&&slotBusy(pj.role,pj.conn._deviceId)){
-    pj.conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
-    log(roleName(pj.role)+" 已有人，核准取消（不排擠）");
-  }
-  else if(pj.conn.open)acceptPhone(pj.conn,pj.role,false,pj.placement);
+  if(pj.conn.open)acceptPhone(pj.conn,pj.role,false,pj.placement,true); /* 電腦親自按允許＝同意接管舊槽位 */
   renderPanel();
 };
 window.rejectJoin=id=>{
@@ -3146,7 +3155,7 @@ window.rejectJoin=id=>{
   if(pj.conn.open)pj.conn.send({t:"reject",code:"denied",why:"電腦端沒有允許加入"});
   renderPanel();
 };
-const PHONE_MSGS=["hello","pose","motion","calibDone","calibSkip","recalib","pause","stop","ping","placement"];
+const PHONE_MSGS=["hello","pose","motion","calibDone","calibSkip","recalib","pause","stop","ping","placement","cam"];
 function numOk(v,lo,hi){return typeof v==="number"&&isFinite(v)&&v>=lo&&v<=hi}
 function onPhoneData(conn,d){
   if(!d||typeof d!=="object"||!PHONE_MSGS.includes(d.t))return;
@@ -3158,16 +3167,12 @@ function onPhoneData(conn,d){
     if(typeof d.deviceId==="string"&&/^[A-Za-z0-9-]{4,40}$/.test(d.deviceId))conn._deviceId=d.deviceId;
     const rt=resumeTokens[role];
     if(typeof d.resume==="string"&&d.resume&&rt&&d.resume===rt.k&&Date.now()<rt.exp){
-      if(slotBusy(role,conn._deviceId)){
-        conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});return;
-      }
+      if(slotBusy(role,conn._deviceId)){queueJoin(conn,role,placement);if(G.screen==="connect")renderPanel();return}
       resumeTokens[role]=null; /* 一次性：用過即失效，acceptPhone 會發新的 */
       acceptPhone(conn,role,true,placement);return;
     }
     if(tokenValid(role,d.k)){
-      if(slotBusy(role,conn._deviceId)){
-        conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});return;
-      }
+      if(slotBusy(role,conn._deviceId)){queueJoin(conn,role,placement);if(G.screen==="connect")renderPanel();return}
       acceptPhone(conn,role,true,placement);return;
     }
     /* 帶著失效 QR 碼或失效重連憑證：一般情況回 expired 引導掃新 QR；
@@ -3227,6 +3232,13 @@ function onPhoneData(conn,d){
       if(G.screen==="calibrate")renderPanel();
     }
   }
+  else if(d.t==="cam"&&role==="vision"){
+    camInfo={stage:String(d.stage||"").slice(0,60),model:String(d.model||"").slice(0,20),
+      err:String(d.err||"").slice(0,80),seen:!!d.seen,
+      conf:Math.max(0,Math.min(1,Number(d.conf)||0)),
+      sent:Math.max(0,Math.min(999999,Number(d.sent)||0))};
+    camInfoT=now();updateHostSig();
+  }
   else if(d.t==="ping"){conn.send({t:"pong"})}
 }
 function onPhoneGone(conn){
@@ -3241,11 +3253,43 @@ function onPhoneGone(conn){
   renderPanel();sendStateToPhones();
 }
 function sendTo(role,msg){const c=conns[role];if(c&&c.open)c.send(msg)}
+window.releaseSlot=role=>{
+  const old=conns[role];if(!old)return;
+  old._role=null;try{old.close()}catch(e){}
+  conns[role]=null;connState[role]="off";G.calib[role]=false;
+  if(role==="vision"){camInfo=null;SIG.pose=null;SIG.poseT=0}
+  rotateToken(role);log(roleName(role)+" 槽位已釋放，等新手機掃碼");
+  updatePills();renderPanel();sendStateToPhones();
+};
+/* 電腦端影像訊號年齡＋手機回報的相機/模型階段（連線、校準頁小字，1 秒更新不重繪） */
+function hostSigText(){
+  if(connState.vision!=="on")return "";
+  const age=SIG.poseT?Math.max(0,(now()-SIG.poseT)/1000):null;
+  const sig=age===null?"影像訊號：還沒收到（手機按「開啟相機」）"
+    :age<2.5?"影像訊號："+age.toFixed(1)+" 秒前 ✓"
+    :"影像訊號："+Math.round(age)+" 秒前（偵測可能停了，看手機畫面）";
+  const cam=camInfo&&now()-camInfoT<8000
+    ?" · 手機："+(camInfo.err?camInfo.err:camInfo.stage||"已連線")
+      +(camInfo.model?" · 模型"+({ready:"✓",loading:"載入中",error:"失敗",idle:"未載入"}[camInfo.model]||camInfo.model):"")
+      +(camInfo.seen?" · 偵測到人 信心 "+camInfo.conf.toFixed(2):"")
+      +(camInfo.sent?" · 已送 "+camInfo.sent+" 次":""):"";
+  return sig+cam;
+}
+function updateHostSig(){
+  const el=document.querySelector("#hostSig");if(el)el.textContent=hostSigText();
+  ["vision","motion"].forEach(r=>{
+    const st=document.querySelector("#qr-status-"+r);if(!st)return;
+    if(connState[r]!=="on")return;
+    if(r==="vision"&&!SIG.poseT)st.textContent="✓ 已連線 · 等相機開啟";
+    else if(r==="vision")st.textContent="✓ 已連線 · 影像 "+Math.max(0,(now()-SIG.poseT)/1000).toFixed(1)+" 秒前";
+  });
+}
+setInterval(()=>{if(isPhone)return;updatePills();updateHostSig()},1000);
 /* 訊號中斷看門狗：連線還在但 7 秒沒任何訊息（手機鎖屏／切走／相機凍結）→ 暫停提示，
    訊息一回來自動繼續。手機每 2 秒送 ping，所以正常使用不會誤觸。 */
 setInterval(()=>{
   if(isPhone||G.paused||!["play","rest"].includes(G.screen)||G.mode==="sim")return;
-  const stale=neededRoles().find(r=>connState[r]==="on"&&lastSeen[r]&&now()-lastSeen[r]>7000);
+  const stale=neededRoles().find(r=>connState[r]==="on"&&lastSeen[r]&&now()-lastSeen[r]>10000);
   if(stale){staleDegraded=true;G.degraded=stale;G.paused=true;G.waitingReconnect=false;
     G.resumeCalib={screen:G.screen};
     showCue(roleName(stale)+"訊號中斷，已暫停");log(roleName(stale)+" 訊號中斷");
@@ -3310,7 +3354,10 @@ function updatePills(){
     dot.className="dot"+(connState[r]==="on"?(stale&&G.screen==="play"?" warn":" on"):"");
     el.style.color=connState[r]==="on"?"var(--ink)":"";
     const st=el.querySelector(".pillst");
-    if(st)st.textContent=connState[r]==="on"?(stale&&G.screen==="play"?"訊號弱":"已連線"):"未連線";
+    if(st){const t=r==="vision"?SIG.poseT:SIG.motionT;
+      st.textContent=connState[r]!=="on"?"未連線"
+        :!t?"已連線·等訊號"
+        :stale?"訊號 "+Math.round((now()-t)/1000)+" 秒前":"已連線"}
   });
 }
 
@@ -4905,17 +4952,18 @@ function renderPanel(){
       <p class="connstage ${peerReady?"":"warn"}" role="status">${stage}</p>
       ${!peerReady&&peerDiag?`<p class="diag">錯誤：${esc(peerDiag)} · 房間 ${esc(roomCode||"-")}</p>`:""}`;
     if(G.relayMsg)h+=`<div class="banner"><span>${G.relayMsg}</span></div>`;
-    G.pendingJoins.forEach(j=>{h+=`<div class="banner"><span>有${roleName(j.role)}想加入（手動輸入房間碼${j.conn._verify?"，確認碼 "+j.conn._verify:""}）</span>
-      <button class="btn small" onclick="approveJoin(${j.id})">允許</button>
+    G.pendingJoins.forEach(j=>{h+=`<div class="banner"><span>${roleName(j.role)}${j.takeover?"想接管（目前已有一台連著，可能是舊分頁）":"想加入"}${j.conn._verify?"（確認碼 "+j.conn._verify+"）":""}</span>
+      <button class="btn small" onclick="approveJoin(${j.id})">${j.takeover?"允許接管":"允許"}</button>
       <button class="btn small ghost" onclick="rejectJoin(${j.id})">拒絕</button></div>`});
     h+=`<div class="qrs ${roles.length===1?"one":""}">`;
     roles.forEach(r=>{const on=connState[r]==="on";
       h+=`<div class="qrcard ${r==="vision"?"v":"m"} ${on?"done":""}"><div class="qrbox" id="qr-${r}" role="img" aria-label="${roleName(r)}連線 QR code"></div>
       <b style="color:${roleColor(r)}">${r==="vision"?"影像手機":"體感手機"}</b>
       <span>${r==="vision"?"放電腦旁拍全身":"握在手上"}</span>
-      <span class="qr-status ${on?"on":""}">${on?"✓ 已連線":peerReady?"等待掃碼…":"伺服器未就緒"}</span>
-      ${on||!peerReady?"":`<button class="linkbtn copybtn" onclick="copyCode(joinURL('${r}'),this)">複製連結</button>`}</div>`});
-    h+=`</div><div class="roomcode">${peerReady||someOn?`或輸入房間碼<b class="num">${roomCode||"······"}</b>`:"房間碼就緒後顯示"}</div>
+      <span class="qr-status ${on?"on":""}" id="qr-status-${r}">${on?"✓ 已連線":peerReady?"等待掃碼…":"伺服器未就緒"}</span>
+      ${on?`<button class="linkbtn releasebtn" onclick="releaseSlot('${r}')">釋放這台（換手機掃碼）</button>`
+        :peerReady?`<button class="linkbtn copybtn" onclick="copyCode(joinURL('${r}'),this)">複製連結</button>`:""}</div>`});
+    h+=`</div><p class="hostsig" id="hostSig">${esc(hostSigText())}</p><div class="roomcode">${peerReady||someOn?`或輸入房間碼<b class="num">${roomCode||"······"}</b>`:"房間碼就緒後顯示"}</div>
       ${peerReady?`<p class="manual-line">掃碼若開到首頁：點「手機加入遊戲」輸入房間碼，電腦按允許。</p>`:""}`;
     h+=`<div class="spacer"></div>`;
     if(allOn)h+=`<button class="btn" onclick="goCalibrate()">開始校準</button>`;
@@ -4938,6 +4986,7 @@ function renderPanel(){
       ${G.calibMsg[r]?`<p class="safety" style="text-align:left;margin:0 0 10px;color:var(--bad);font-weight:700">${G.calibMsg[r]}</p>`:""}`});
     if(roles.includes("motion"))
       h+=`<p class="safety" style="text-align:left">體感放置：${placementName()}（門檻已依放置方式調整，可在手機上改）${G.placement==="pocket"?"。口袋模式無法按手機暫停／停止，運動中請用電腦畫面的暫停／停止；舉手／下壓的體感佐證依身體傾斜方向估算（舉手胸口打開、下壓身體微前傾），方向不明不計次。":""}</p>`;
+    if(roles.includes("vision"))h+=`<p class="hostsig" id="hostSig">${esc(hostSigText())}</p>`;
     const allCal=roles.every(r=>G.calib[r]&&connState[r]==="on");
     const waitingCal=roles.filter(r=>!(G.calib[r]&&connState[r]==="on")).map(r=>roleName(r)).join("、");
     h+=`<div class="spacer"></div>
@@ -5120,7 +5169,7 @@ function renderPanel(){
         <p class="setnote">疼痛、頭暈請立刻停止；本遊戲不是醫療診斷。平衡在單體感模式為估算。</p>`);
     h+=fold("connection","連線與授權",`
         <p class="setnote">連線經公開 MQTT broker 轉送（Mosquitto、HiveMQ、EMQX 的公開測試伺服器，電腦同時連三家、手機自動挑能通的）。訊息端到端加密（AES-GCM）：掃 QR 時金鑰由 QR 一次性加入碼衍生，訊息路徑（topic）只放加入碼的雜湊、連上後再換隨機路徑；手動輸入房間碼時用 ECDH 臨時金鑰交換加密，手機與電腦會顯示同一組確認碼，核對相同、電腦按「允許」後才開始傳感測資料。broker 會看到兩台裝置的 IP、連線時間與密文，看不到關節座標、感測值與影像。QR 含一次性加入碼，10 分鐘到期、連上後換新。手機的重連憑證（綁角色、20 分鐘、一次性）只存該分頁 sessionStorage，關閉分頁清除，不長期保存。電腦頁面重新載入後，房間碼與重連憑證表會消失，需重新掃碼連線。</p>
-        <p class="setnote">外部載入：影像手機從 jsDelivr CDN 載入 MediaPipe Pose（主程式有 SRI 完整性檢查，模型／WASM 檔無 SRI）與模型檔，CDN 會看到手機 IP。QR 元件內建於本頁，載入失敗時才改從 CDN 載入（有 SRI 檢查）。字體由 Google Fonts 載入（Noto Sans TC／Noto Serif TC），Google 會看到裝置 IP；載入失敗時自動改用系統字體。</p>`);
+        <p class="setnote">外部載入：影像手機從 jsDelivr CDN 載入 MediaPipe Pose（主程式有 SRI 完整性檢查，模型／WASM 檔無 SRI；jsDelivr 失敗時改從 unpkg 載入同一版本），CDN 會看到手機 IP。QR 元件內建於本頁，載入失敗時才改從 CDN 載入（有 SRI 檢查）。字體由 Google Fonts 載入（Noto Sans TC／Noto Serif TC），Google 會看到裝置 IP；載入失敗時自動改用系統字體。</p>`);
     h+=fold("license","開源授權",`
         <p class="setnote">qrcode-generator（MIT）<a class="liclink" href="https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>；MediaPipe Pose（Apache-2.0）<a class="liclink" href="https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>。</p>
         <p class="setnote">我的角色 4 款、陪練夥伴柑柑、阿福、棉棉、阿獺與解鎖夥伴，小島場景與音效皆為原創；角色與夥伴選擇跟進度一起保存在這台瀏覽器，也會寫進進度碼。舊版進度碼會自動對應到動物夥伴，並保留目前的角色選擇。</p>`);
@@ -5358,7 +5407,8 @@ function phoneDeviceId(){
 const P={role:params.get("role")==="vision"?"vision":"motion",room:roomParam.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6),k:params.get("k")||params.get("token")||"",resume:"",resumeExp:0,stopArm:false,calibWhy:"",
   conn:null,peer:null,connected:false,permitted:false,calibrating:false,calibDone:false,waiting:false,errCode:"",connSeq:0,
   hostState:null,hero:params.get("hero")||"gan",facing:"user",stream:null,pose:null,placement:"hand",err:"",errHint:"",
-  stage:"",autoRetry:0,retryToken:0,diag:"",retryStart:0,det:"",poseErrN:0,poseResultT:0,motionSeenT:0,motionOn:false,calibTry:0,hostRetry:0};
+  stage:"",autoRetry:0,retryToken:0,diag:"",retryStart:0,det:"",poseErrN:0,poseResultT:0,motionSeenT:0,motionOn:false,calibTry:0,hostRetry:0,
+  camStage:"",camErr:"",camErrName:"",modelState:"idle",modelErr:"",poseSent:0,poseConf:0,poseSeen:false,camSeq:0,modelRetry:0};
 /* 同分頁重載後恢復重連憑證：房間／角色與目前網址不符視為舊場次，清除不用 */
 function restoreResume(){
   const d=loadResume();if(!d)return;
@@ -5459,9 +5509,13 @@ function renderPhone(){
   if(!P.permitted){
     if(P.role==="vision"){
       phoneUI(`${roleHead()}<h1>開啟相機</h1>
-        <p class="sub">放電腦旁，退後 2–3 公尺全身入鏡。影像不離開手機，只傳關節座標。</p>
+        <p class="sub">✓ 已連上電腦。放電腦旁，退後 2–3 公尺全身入鏡。影像不離開手機，只傳關節座標。</p>
         <div class="bigstate"><div class="stateorb">${IC.vision}</div></div>
-        <button class="btn bigbtn" onclick="startCamera()">允許相機，開始偵測</button>
+        ${P.camErr?`<p class="camerr">${esc(P.camErr)}</p>`:""}
+        <p class="camstatus" id="camStatus">${esc(camStatusText())}</p>${diagHTML()}
+        <button class="btn bigbtn" id="camBtn" onclick="startCamera()">${P.camErr?"再試一次開啟相機":"允許相機，開始偵測"}</button>
+        ${EMBEDDED?`<p class="safety">在 app 裡相機常被擋：複製連結用 Safari 開，再輸入房間碼</p>
+        <button class="linkbtn" onclick="copyJoinLink(this)">複製公開連結</button>`:""}
         <button class="linkbtn" onclick="switchPhoneRole()">沒有相機？改用體感</button>
         ${phoneScene()}`);
     }else{
@@ -5488,7 +5542,10 @@ function renderPhone(){
   else if(screen==="calibrate"&&P.calibDone){title="校準完成";sub="等電腦開始";orb="✓"}
   const camHTML=P.role==="vision"?`<div id="camwrap"><video id="cam" playsinline muted autoplay></video>
     <canvas id="camoverlay" width="480" height="640"></canvas>
-    <div class="camhint" id="camhint">${P.det||"全身入鏡就好"}</div></div>
+    <div class="camhint" id="camhint">${esc(P.det||"全身入鏡就好")}</div></div>
+    <p class="camstatus" id="camStatus">${esc(camStatusText())}</p>${diagHTML()}
+    ${P.modelState==="error"?`<button class="btn" style="margin-top:10px" onclick="retryPoseModel()">重試載入偵測模型（相機不用重開）</button>`:""}
+    ${!P.stream?`<button class="btn" style="margin-top:10px" onclick="startCamera()">重新開啟相機</button>`:""}
     <button class="btn ghost" style="margin-top:12px" onclick="flipCamera()">切換前後鏡頭</button>`:
     `<div class="bigstate"><div class="stateorb ${cls} num" id="phoneOrb">${orb}</div>
      <h1 id="phoneTitle">${esc(title)}</h1><p class="sub" id="phoneSub">${esc(sub)}</p></div>`;
@@ -5510,8 +5567,7 @@ function renderPhone(){
     ${P.role==="motion"&&P.placement==="pocket"?`<p class="safety">口袋模式：暫停／停止請用電腦畫面操作</p>`:""}
     <button class="linkbtn" onclick="recalibratePhone()">重新校準</button>
     ${P.calibrating||(st&&st.screen==="calibrate")?`<button class="linkbtn" onclick="skipPhoneCalib()">跳過校準，直接玩</button>`:""}`);
-  if(P.role==="vision"&&P.stream){const v=$("#cam");
-    if(v&&v.srcObject!==P.stream){v.srcObject=P.stream;v.play().catch(()=>{})}}
+  if(P.role==="vision"&&P.stream)attachCamVideo();
 }
 /* 首頁「手機加入遊戲」：同頁切換不跳網址，app 內 webview 也能直接進加入流程 */
 window.goJoin=()=>{
@@ -5561,10 +5617,15 @@ window.switchPhoneRole=()=>{
 };
 function showPhoneErr(t,hint){P.err=t;P.errHint=hint;renderPhone()}
 function phoneSend(m){if(P.conn&&P.conn.open)P.conn.send(m)}
-setInterval(()=>{if(isPhone&&(P.connected||P.waiting))phoneSend({t:"ping"})},2000); /* 心跳：主機靠它分辨訊號中斷，手機靠 pong 分辨主機消失 */
+setInterval(()=>{if(!isPhone||!(P.connected||P.waiting))return;
+  phoneSend({t:"ping"});
+  if(P.connected&&P.role==="vision")phoneSend({t:"cam",stage:P.camStage||(P.permitted?"相機已開":"等開啟相機"),
+    model:P.modelState,err:P.camErrName?("相機錯誤 "+P.camErrName):(P.modelErr||""),
+    seen:!!P.poseSeen,conf:P.poseConf||0,sent:P.poseSent||0});
+},2000); /* 心跳＋影像管線狀態：主機靠它分辨訊號中斷與相機/模型卡在哪一步 */
 setInterval(()=>{
   if(!isPhone||!P.lastHostMsg)return;
-  if(P.connected&&Date.now()-P.lastHostMsg>9000)onPhoneLinkDown(P.connSeq,"host-silent");
+  if(P.connected&&Date.now()-P.lastHostMsg>(P.role==="vision"&&P.permitted?16000:9000))onPhoneLinkDown(P.connSeq,"host-silent"); /* 影像推論忙時放寬，不誤判斷線 */
   else if(P.waiting&&Date.now()-P.lastHostMsg>12000)onPhoneLinkDown(P.connSeq,"host-silent");
 },1000);
 window.skipPhoneCalib=()=>{
@@ -5644,7 +5705,16 @@ async function connectPhone(auto){
   P.connected=false;P.waiting=false;
   stopPhoneMqtt(true);
   const seq=++P.connSeq;
-  const broker=BROKERS[(P.brokerIdx||0)%BROKERS.length];
+  if(!P.brokerOrder){
+    const mask=params.get("b")||"";
+    let order=BROKERS.map((_,i)=>i).filter(i=>mask[i]==="1");
+    BROKERS.forEach((_,i)=>{if(!order.includes(i))order.push(i)});
+    try{const saved=Number(sessionStorage.getItem("dongqilai-broker"));
+      if(order.includes(saved))order=[saved,...order.filter(i=>i!==saved)]}catch(e){}
+    P.brokerOrder=order;
+  }
+  const brokerIdx=P.brokerOrder[(P.brokerIdx||0)%P.brokerOrder.length];
+  const broker=BROKERS[brokerIdx];
   P.brokerIdx=(P.brokerIdx||0)+1;
   /* 金鑰由 QR 碼／重連憑證衍生，topic 只放雜湊；手動加入用 ECDH */
   const secret=P.k||P.resume||"";
@@ -5689,7 +5759,7 @@ async function connectPhone(auto){
       helloTimer=setInterval(hello,2500); /* QoS 0 可能遺失，重送到有回應 */
       windowTimer=setTimeout(()=>failAttempt("找不到這個房間",
         "電腦要先開到掃碼頁並顯示「伺服器已就緒」；房間碼可能換新了，掃最新 QR 或重新輸入",
-        "no-host-"+broker.name),10000);
+        "no-host-"+broker.name),6500);
     },
     onMessage:(topic,payload)=>{
       if(seq!==P.connSeq)return;
@@ -5708,12 +5778,14 @@ async function connectPhone(auto){
       P.lastHostMsg=Date.now();
       if(d.t==="welcome"){
         settled=true;cleanupTimers();
+        try{sessionStorage.setItem("dongqilai-broker",String(brokerIdx))}catch(e){}
         P.connected=true;P.waiting=false;P.err="";P.errCode="";P.stage="";P.autoRetry=0;P.retryStart=0;P.hostRetry=0;setDiag("");
         if(d.resume){ /* 新憑證覆寫 sessionStorage 舊的：舊的已被一次性消耗 */
           P.resume=d.resume;P.resumeExp=Date.now()+RESUME_TTL-5000;
           saveResume(P.role,P.room,P.resume,P.resumeExp);
         }
         P.k=""; /* QR 碼已用掉，之後重連只用一次性重連憑證 */
+        if(P.role==="vision")preloadPoseScript(); /* 先載模型程式，相機仍等使用者按按鈕才開 */
         if(d.secret&&d.secret!==P.seg){
           /* 切到隨機 secret 路徑，感測訊息不走加入路徑 */
           P.seg=d.secret;
@@ -5722,7 +5794,8 @@ async function connectPhone(auto){
         }
         renderPhone();
       }
-      else if(d.t==="queued"){cleanupTimers();P.waiting=true;P.stage="在電腦畫面按「允許」就會連上";renderPhone()}
+      else if(d.t==="queued"){cleanupTimers();P.waiting=true;
+        P.stage=d.takeover?"影像已有一台連著（可能是舊分頁）：在電腦畫面按「允許接管」":"在電腦畫面按「允許」就會連上";renderPhone()}
       else if(d.t==="reject"){
         settled=true;cleanupTimers();stopPhoneMqtt(false);
         /* 被拒＝憑證失效或不可用：清除 sessionStorage 憑證，走 expired 出口
@@ -5780,9 +5853,18 @@ async function connectPhone(auto){
   const connObj={open:true,
     send(m){
       const topic=upTopic(P.room,P.seg,sid);
+      if(m.t==="ping"||m.t==="cam"){ /* 心跳不排在座標後面，推論忙也不誤判斷線 */
+        (async()=>{if(client.connected&&P._key)client.publish(topic,await encMsg(P._key,m))})().catch(()=>{});
+        return;
+      }
+      if((m.t==="pose"||m.t==="motion")&&(P._txPending||0)>3)return; /* 佇列塞車就丟舊座標，只送最新 */
+      P._txPending=(P._txPending||0)+1;
       P._txChain=(P._txChain||Promise.resolve()).then(async()=>{
-        if(!client.connected||!P._key)return;
-        client.publish(topic,await encMsg(P._key,m));
+        try{
+          if(!client.connected||!P._key)return;
+          client.publish(topic,await encMsg(P._key,m));
+          if(m.t==="pose")P.poseSent=(P.poseSent||0)+1;
+        }finally{P._txPending=Math.max(0,(P._txPending||1)-1)}
       }).catch(()=>{});
     },
     close(){
@@ -5794,7 +5876,7 @@ async function connectPhone(auto){
   P.conn=connObj;
   windowTimer=setTimeout(()=>failAttempt("連不上電腦",
     "確認電腦畫面開著、兩台都有網路。重掃 QR，或改輸入房間碼",
-    "broker-timeout-"+broker.name),10000);
+    "broker-timeout-"+broker.name),6500);
 }
 
 /* ---------- 手機校準 ---------- */
@@ -5888,95 +5970,277 @@ function updateSigUI(){
   if(line.textContent!==t)line.textContent=t;
 }
 
-/* ---------- 影像手機（MediaPipe Pose，本機處理） ---------- */
-function loadScript(src,sri){return new Promise((res,rej)=>{
-  const s=document.createElement("script");s.src=src;
-  if(sri){s.integrity=sri;s.crossOrigin="anonymous"}
-  s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-function failCamera(title,hint){stopCamera();P.permitted=false;showPhoneErr(title,hint)}
+/* ---------- 影像手機（MediaPipe Pose，本機處理） ----------
+   管線原則（真機症狀：相機打開一下後失敗、偵測無反應）：
+   1. 連線與相機/模型解耦：先連上、按按鈕才開相機（iOS 手勢），
+      相機預覽先出來，模型在背景載；模型失敗不關相機、不顯示連不上。
+   2. 相機 constraints 階梯降級，錯誤名稱顯示並對應提示。
+   3. 推論看門狗：send 卡住/連續錯誤/長時間無結果 → 自動重建模型
+      （lite 模型、低幀率），退避重試有上限，預覽與連線不中斷。
+   4. track ended/muted（來電、切 app、被其他 app 搶）→ 自動重開相機。
+   5. 手機即時顯示：相機/模型/偵測到人/信心/已送次數；同步回報電腦。 */
+const POSE_CDNS=[
+  "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/",
+  "https://unpkg.com/@mediapipe/pose@0.5.1675469404/"];
+const POSE_SRI="sha384-qcJQ+n/ZcF15Xu2EoRupB4Av+GEAGeW0Td1mp2A90u0NdNLzLYQVMUq1Ax1YAHqk";
+function loadScript(src,sri,timeoutMs){return new Promise((res,rej)=>{
+  const el=document.createElement("script");el.src=src;
+  if(sri){el.integrity=sri;el.crossOrigin="anonymous"}
+  const to=setTimeout(()=>{el.remove();rej(new Error("script-timeout"))},timeoutMs||20000);
+  el.onload=()=>{clearTimeout(to);res()};
+  el.onerror=()=>{clearTimeout(to);el.remove();rej(new Error("script-error"))};
+  document.head.appendChild(el)})}
+let poseScriptP=null;
+function preloadPoseScript(){
+  if(typeof Pose!=="undefined")return Promise.resolve(true);
+  if(poseScriptP)return poseScriptP;
+  poseScriptP=(async()=>{
+    for(const base of POSE_CDNS){
+      try{await loadScript(base+"pose.js",POSE_SRI,20000);return true}
+      catch(e){/* 換一家 CDN 再試 */}
+    }
+    poseScriptP=null;return false;
+  })();
+  return poseScriptP;
+}
+function camStatusText(){
+  const cam=P.stream?"相機 ✓":P.camStage&&P.camStage.includes("開啟")?"相機開啟中…":"相機未開";
+  const model={ready:"模型 ✓",loading:"模型載入中…",error:"模型失敗（可重試）",idle:"模型未載入"}[P.modelState]||P.modelState;
+  const person=P.poseSeen?"偵測到人 ✓ 信心 "+(P.poseConf||0).toFixed(2):"未偵測到人";
+  return "連線 ✓ · "+cam+" · "+model+" · "+person+" · 已送 "+(P.poseSent||0)+" 次";
+}
+function updateCamStatus(){
+  const el=$("#camStatus");if(el)el.textContent=camStatusText();
+  const h=$("#camhint");if(h&&P.det&&h.textContent!==P.det)h.textContent=P.det;
+}
+function setCamStage(t){P.camStage=t;P.det=t;updateCamStatus()}
+function attachCamVideo(){
+  const v=$("#cam");if(!v||!P.stream)return;
+  v.muted=true;v.playsInline=true;
+  v.setAttribute("playsinline","");v.setAttribute("muted","");v.setAttribute("autoplay","");
+  if(v.srcObject!==P.stream)v.srcObject=P.stream;
+  const pr=v.play();
+  if(pr&&pr.catch)pr.catch(e=>{
+    /* iOS 偶爾擋自動播放：預覽停住時給明確的點按出口，不靜默黑屏 */
+    if(e&&e.name==="NotAllowedError")setCamStage("點一下預覽畫面開始");
+    const wrap=$("#camwrap");
+    if(wrap&&!wrap._tapPlay){wrap._tapPlay=true;
+      wrap.addEventListener("click",()=>{const vv=$("#cam");if(vv)vv.play().catch(()=>{})})}
+  });
+}
+const CAM_ERR_HINT={
+  NotAllowedError:"相機權限被拒絕：Safari 網址列左邊「大小」→ 網站設定 → 相機改「允許」，再按再試一次",
+  SecurityError:"這個環境擋住相機：改用 Safari 開這頁，或改用體感",
+  NotFoundError:"找不到相機：確認沒有被其他 app 佔用，或改用體感",
+  NotReadableError:"相機被其他 app 或分頁佔用：關掉其他相機畫面，再按再試一次",
+  OverconstrainedError:"相機不支援要求的規格，已自動降級重試仍失敗：改用體感或切換鏡頭",
+  AbortError:"相機啟動被中斷：再按一次開啟相機",
+  NotSupportedError:"此瀏覽器不支援相機：改用 Safari 開這頁，或改用體感",
+  TypeError:"相機參數不被支援：改用 Safari 開這頁，或改用體感",
+};
+function camConstraints(level){
+  const f=P.facing;
+  if(level===0)return{video:{facingMode:{ideal:f},width:{ideal:480},height:{ideal:640},frameRate:{ideal:24,max:30}},audio:false};
+  if(level===1)return{video:{facingMode:{ideal:f},width:{ideal:320},height:{ideal:480}},audio:false};
+  if(level===2)return{video:{facingMode:{ideal:f}},audio:false};
+  return{video:true,audio:false};
+}
+let camReopenN=0;
 window.startCamera=async()=>{
-  stopCamera();P.det="開啟相機中…";
+  /* 必須由按鈕手勢直接觸發：第一個 getUserMedia 在同一個同步呼叫鏈裡發出，
+     不先 await 任何東西（iOS Safari 會擋非手勢的相機請求）。 */
+  stopCamera(true);
+  const seq=++P.camSeq;
+  P.camErr="";P.camErrName="";setDiag("");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    P.camErrName="NotSupportedError";
+    P.camErr="相機打不開（NotSupportedError）："+CAM_ERR_HINT.NotSupportedError;
+    setDiag("camera:NotSupportedError");renderPhone();return;
+  }
+  setCamStage("開啟相機中…請允許相機");
+  const btn=$("#camBtn");if(btn){btn.disabled=true;btn.textContent="開啟相機中…"}
+  let lastErr=null,stream=null;
+  for(let level=0;level<4&&!stream;level++){
+    try{
+      stream=await navigator.mediaDevices.getUserMedia(camConstraints(level));
+    }catch(e){
+      lastErr=e;const name=(e&&e.name)||"Error";
+      if(name==="NotAllowedError"||name==="SecurityError")break; /* 權限被拒不連環跳提示 */
+      if(level<3)setCamStage("相機規格降級重試中…（"+name+"）");
+      if(name==="NotReadableError")await new Promise(r=>setTimeout(r,700)); /* 等舊 track 釋放 */
+    }
+    if(seq!==P.camSeq){if(stream)stream.getTracks().forEach(t=>t.stop());return}
+  }
+  if(!stream){
+    const name=(lastErr&&lastErr.name)||"Error";
+    P.camErrName=name;P.permitted=false;
+    P.camErr="相機打不開（"+name+"）："+(CAM_ERR_HINT[name]||"改用體感，或用 Safari 開這頁再試")
+      +(EMBEDDED&&name==="NotAllowedError"?"。在 app 裡常被擋，建議複製連結用 Safari 開":"");
+    setDiag("camera:"+name);setCamStage("相機未開");
+    renderPhone();return;
+  }
+  P.stream=stream;P.permitted=true;P.camErr="";P.camErrName="";
+  P.poseResultT=0;P.poseErrN=0;P.poseSeen=false;
+  setCamStage("相機已開 ✓ 載入偵測模型中…");
+  renderPhone();keepAwake();attachCamVideo();
+  stream.getTracks().forEach(track=>{
+    track.addEventListener("ended",()=>{
+      if(P.stream!==stream)return;
+      P.stream=null;P.poseSeen=false;
+      setCamStage("相機被中斷，自動重開中…");setDiag("camera:track-ended");
+      renderPhone();
+      if(++camReopenN<=3)setTimeout(()=>{if(P.connected&&P.role==="vision"&&!P.stream)startCamera()},900*camReopenN);
+      else setCamStage("相機被中斷：按「重新開啟相機」");
+    });
+    track.addEventListener("mute",()=>{if(P.stream===stream)setCamStage("相機暫停中（來電或切換 app？）")});
+    track.addEventListener("unmute",()=>{if(P.stream===stream){attachCamVideo();setCamStage("相機已開 ✓")}});
+  });
+  /* 預覽先跑，模型背景載入/重啟，不擋畫面 */
+  loadPoseModel();
+  /* 黑屏看門狗：stream 在但一直沒有畫面幀（iOS 偶發）→ 自動重開一次 */
+  setTimeout(()=>{
+    if(P.stream!==stream||P.role!=="vision")return;
+    const v=$("#cam");
+    if(v&&v.videoWidth===0){
+      setDiag("camera:no-frames");setCamStage("預覽沒畫面，自動重開相機中…");
+      if(++camReopenN<=2)startCamera();
+      else{P.camErr="相機開了但沒畫面（no-frames）：關掉其他相機 app 後再試，或改用體感";
+        P.permitted=false;stopCamera(true);renderPhone()}
+    }
+  },6000);
+  if(P.hostState&&P.hostState.screen==="calibrate"&&(!P._manual||P.verifyOk))startPhoneCalib();
+};
+let poseGen=0,poseLoopOn=false,lastPoseInfer=0,modelRestartTimer=null;
+async function loadPoseModel(){
+  if(P.modelState==="ready"){poseLoop();return} /* 切鏡頭後模型還在，恢復推論迴圈 */
+  if(P.modelState==="loading"){poseLoop();return}
+  P.modelState="loading";P.modelErr="";updateCamStatus();
+  const ok=await preloadPoseScript();
+  if(!ok||typeof Pose==="undefined"){
+    P.modelState="error";P.modelErr="模型程式載入失敗（CDN）";
+    setDiag("pose:cdn-failed");setCamStage("相機已開 ✓ 模型載入失敗，按重試");
+    renderPhone();return;
+  }
+  startPoseInstance();
+}
+function startPoseInstance(){
+  const gen=++poseGen;
+  try{if(P.pose&&P.pose.close)P.pose.close()}catch(e){}
+  P.pose=null;P.poseErrN=0;
   try{
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:"NotSupportedError"};
-    P.stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:P.facing},width:{ideal:480},height:{ideal:640}},audio:false});
+    /* lite 模型（complexity 0）：iOS 上載入快、推論穩、記憶體小；
+       大動作判定不需要 full 模型。locateFile 走 jsDelivr，失敗換 unpkg。 */
+    const base=POSE_CDNS[Math.min(P.modelRetry,POSE_CDNS.length-1)];
+    P.pose=new Pose({locateFile:f=>base+f});
+    P.pose.setOptions({modelComplexity:0,smoothLandmarks:true,
+      minDetectionConfidence:.2,minTrackingConfidence:.2});
+    P.pose.onResults(res=>{if(gen===poseGen)onPoseResults(res)});
   }catch(e){
-    const denied=e&&(e.name==="NotAllowedError"||e.name==="SecurityError");
-    const missing=e&&(e.name==="NotFoundError"||e.name==="OverconstrainedError");
-    showPhoneErr("相機打不開",
-      missing?"找不到相機，改用體感模式"
-      :denied?(EMBEDDED?"相機被擋住了：改用體感，或用 Safari 開這頁再允許相機"
-        :"到瀏覽器設定允許相機，或改用體感模式")
-      :"改用體感模式，或用 Safari 開這頁再試");
+    scheduleModelRestart("模型初始化失敗");
     return;
   }
-  P.permitted=true;P.det="相機已開，載入偵測中…第一次較久";P.poseResultT=0;P.poseErrN=0;
-  renderPhone();keepAwake();
-  const v=$("#cam");if(v){v.srcObject=P.stream;await v.play().catch(()=>{})}
-  try{
-    if(typeof Pose==="undefined")
-      await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js",
-        "sha384-qcJQ+n/ZcF15Xu2EoRupB4Av+GEAGeW0Td1mp2A90u0NdNLzLYQVMUq1Ax1YAHqk");
-    if(!P.pose){
-      P.pose=new Pose({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f});
-      P.pose.setOptions({modelComplexity:1,smoothLandmarks:true,
-        minDetectionConfidence:.25,minTrackingConfidence:.25});
-      P.pose.onResults(onPoseResults);
-    }
-    poseLoop();
-    /* 模型／WASM 載入失敗時 send 會一直出錯或沒結果，舊版全吞掉＝「偵測不到」沒訊息。
-       15 秒還沒有任何偵測結果就明說，並給體感／Safari 出口。 */
-    setTimeout(()=>{
-      if(P.stream&&P.role==="vision"&&!P.poseResultT&&!P.err)
-        failCamera("偵測沒反應","改用體感，或用 Safari 開這頁再試");
-    },15000);
-  }catch(e){
-    failCamera("偵測載入失敗","檢查網路再試，或改用體感；也可以用 Safari 開這頁");
+  P.modelState="loading";P.poseResultT=0;
+  setCamStage("相機已開 ✓ 模型載入中…第一次較久");
+  poseLoop();
+  /* 無結果看門狗：wasm/model 卡住時 send 可能永遠不回或不觸發 onResults，
+     舊版等 15 秒後直接關相機＝「打開一下後失敗」。現在只重建模型、保留預覽。 */
+  clearTimeout(modelRestartTimer);
+  modelRestartTimer=setTimeout(()=>{
+    if(gen===poseGen&&P.stream&&!P.poseResultT)scheduleModelRestart("模型無反應");
+  },18000);
+}
+function scheduleModelRestart(why){
+  P.modelErr=why;P.modelState="error";setDiag("pose:"+why);
+  poseGen++; /* 舊實例的結果一律丟棄 */
+  try{if(P.pose&&P.pose.close)P.pose.close()}catch(e){}
+  P.pose=null;P.poseSeen=false;
+  if(P.modelRetry>=6){
+    setCamStage("相機已開 ✓ 偵測模型多次失敗，按重試或改用體感");
+    renderPhone();return;
   }
-  if(P.hostState&&P.hostState.screen==="calibrate"&&(!P._manual||P.verifyOk))startPhoneCalib();
+  P.modelRetry++;
+  const delay=Math.min(2000*Math.pow(2,P.modelRetry-1),30000);
+  setCamStage("相機已開 ✓ 偵測重啟中…（"+why+"，第 "+P.modelRetry+" 次）");
+  updateCamStatus();
+  clearTimeout(modelRestartTimer);
+  modelRestartTimer=setTimeout(()=>{
+    if(!P.stream||P.role!=="vision")return;
+    P.modelState="idle";loadPoseModel();
+  },delay);
+}
+window.retryPoseModel=()=>{
+  P.modelRetry=0;P.modelState="idle";P.modelErr="";setDiag("");
+  poseScriptP=null; /* CDN 失敗過就重新抓程式 */
+  loadPoseModel();renderPhone();
 };
 let poseBusy=false,lastPoseSend=0;
 async function poseLoop(){
-  const v=$("#cam");
-  if(v&&P.stream&&v.readyState>=2&&!poseBusy){
-    poseBusy=true;
-    try{await P.pose.send({image:v})}
-    catch(e){
-      if(++P.poseErrN>8&&P.stream&&!P.err)
-        failCamera("偵測沒反應","改用體感，或用 Safari 開這頁再試");
-    }
-    poseBusy=false;
-  }
-  if(P.stream)requestAnimationFrame(poseLoop);
+  if(poseLoopOn)return;poseLoopOn=true;
+  const step=async()=>{
+    try{
+      const v=$("#cam");
+      const t=now();
+      if(P.pose&&P.stream&&v&&v.readyState>=2&&v.videoWidth>0&&!v.paused&&!poseBusy&&t-lastPoseInfer>=80){
+        /* 約 12fps 推論：判定夠用，iOS 不過熱、主執行緒不卡心跳 */
+        lastPoseInfer=t;poseBusy=true;
+        const gen=poseGen;
+        try{
+          await Promise.race([
+            P.pose.send({image:v}),
+            new Promise((_,rej)=>setTimeout(()=>rej(new Error("send-timeout")),7000))]);
+          if(gen===poseGen)P.poseErrN=0;
+        }catch(e){
+          if(gen===poseGen&&P.stream){
+            if(e&&e.message==="send-timeout")scheduleModelRestart("推論卡住");
+            else if(++P.poseErrN>6)scheduleModelRestart("推論連續錯誤");
+          }
+        }
+        poseBusy=false;
+      }
+    }catch(e){poseBusy=false;/* 迴圈例外不許殺死管線 */}
+    if(P.stream||P.modelState==="loading")requestAnimationFrame(step);
+    else poseLoopOn=false;
+  };
+  requestAnimationFrame(step);
 }
 function onPoseResults(res){
-  const lm=res.poseLandmarks;
+  P.poseResultT=now();
+  if(P.modelState!=="ready"){P.modelState="ready";P.modelRetry=0;P.modelErr="";setDiag("");
+    setCamStage("偵測運作中 ✓");renderPhone();attachCamVideo()}
+  const lm=res&&res.poseLandmarks;
   const cv=$("#camoverlay");
   if(cv){const ctx=cv.getContext("2d");ctx.clearRect(0,0,480,640);
     if(lm){ctx.strokeStyle="#4e8fb5";ctx.lineWidth=5;ctx.lineCap="round";
       BONES.forEach(([a,b])=>{const p=lm[a],q=lm[b];
-        if(p.visibility>.15&&q.visibility>.15){ctx.beginPath();
+        if(p&&q&&p.visibility>.15&&q.visibility>.15){ctx.beginPath();
           ctx.moveTo((1-p.x)*480,p.y*640);ctx.lineTo((1-q.x)*480,q.y*640);ctx.stroke()}})}}
-  P.poseResultT=now();P.poseErrN=0;
-  if(!lm){P.lastInFrame=false;P.det="沒看到人：退後一點、光線亮一點";
-    const h0=$("#camhint");if(h0&&h0.textContent!==P.det)h0.textContent=P.det;return}
-  P.lastPoseSeen=now();
+  if(!lm||!lm[11]||!lm[23]){
+    P.poseSeen=false;P.poseConf=0;P.lastInFrame=false;
+    P.det="沒看到人：退後一點、光線亮一點";updateCamStatus();return;
+  }
+  P.poseSeen=true;P.lastPoseSeen=now();
+  P.poseConf=[11,12,23,24].reduce((a,i)=>a+(lm[i].visibility||0),0)/4;
   const idx=[0,11,12,13,14,15,16,23,24,25,26,27,28];
-  const slim={};idx.forEach(i=>{const p=lm[i];slim[i]=[+p.x.toFixed(3),+p.y.toFixed(3),+(p.z||0).toFixed(2),+(p.visibility||0).toFixed(2)]});
-  P.lastInFrame=[11,12,23,24].every(i=>lm[i].visibility>.22)&&lm[27].visibility>.12&&lm[28].visibility>.12;
+  const slim={};idx.forEach(i=>{const p=lm[i];if(p)slim[i]=[+p.x.toFixed(3),+p.y.toFixed(3),+(p.z||0).toFixed(2),+(p.visibility||0).toFixed(2)]});
+  P.lastInFrame=[11,12,23,24].every(i=>lm[i]&&lm[i].visibility>.22)&&
+    lm[27]&&lm[27].visibility>.12&&lm[28]&&lm[28].visibility>.12;
   P.det=P.calibrating?(P.lastInFrame?"校準中，站好不動":"校準中，退後全身入鏡")
     :(P.lastInFrame?"看到你了 ✓ 揮揮手":"看到人了，退後一點全身入鏡");
-  const hint=$("#camhint");
-  if(hint&&hint.textContent!==P.det)hint.textContent=P.det;
-  if(now()-lastPoseSend>66){lastPoseSend=now();
+  updateCamStatus();
+  if(now()-lastPoseSend>80){lastPoseSend=now();
     phoneSend({t:"pose",lm:slim,ts:Date.now()})}
 }
-window.flipCamera=async()=>{
+window.flipCamera=()=>{
   P.facing=P.facing==="user"?"environment":"user";
-  stopCamera();P.permitted=false;await startCamera();
+  camReopenN=0;
+  startCamera(); /* 同步呼叫鏈保留手勢脈絡 */
 };
-function stopCamera(){
+function stopCamera(keepModel){
+  P.camSeq++;
   if(P.stream){P.stream.getTracks().forEach(t=>t.stop());P.stream=null}
+  P.poseSeen=false;
+  if(!keepModel){poseGen++;try{if(P.pose&&P.pose.close)P.pose.close()}catch(e){}
+    P.pose=null;P.modelState="idle";clearTimeout(modelRestartTimer)}
 }
 
 /* ---------- 啟動 ---------- */
