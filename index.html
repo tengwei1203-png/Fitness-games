@@ -947,6 +947,81 @@ body[data-screen="hero"] .hero-side{display:block}
   body[data-screen="home"] .entry{min-height:52px;padding:11px 6px;font-size:17px;gap:8px}
   body[data-screen="home"] .entry svg{width:21px;height:21px}
 }
+
+/* ===== 選夥伴：角色是主角，介紹退成半透明小字窗（不遮下半身） ===== */
+body[data-screen="hero"] .panel{bottom:18px;width:min(840px,calc(100vw - 48px));
+  padding:13px 26px 8px;border-radius:26px;
+  background:rgba(255,250,240,.54);backdrop-filter:blur(24px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 18px 44px rgba(28,56,51,.16),inset 0 1px 0 rgba(255,255,255,.65)}
+.hero-sheet{grid-template-columns:188px 1fr 166px;gap:22px}
+.hero-id .hero-kicker{font-size:10.5px;letter-spacing:.3em;margin-bottom:1px}
+.hero-id .hero-name{font-size:30px;letter-spacing:.12em}
+.hero-persona{margin-top:4px;font-size:12.5px;line-height:1.45}
+.hero-fact{grid-template-columns:44px 1fr;gap:10px;padding:4px 0}
+.hero-fact b{font-size:10.5px;letter-spacing:.26em}
+.hero-fact span{font-size:13.5px;line-height:1.4}
+.hero-go .hero-confirm{min-height:48px;font-size:17px;padding:10px 20px;
+  box-shadow:0 10px 24px rgba(201,79,53,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.hero-go .hero-back{font-size:13px;padding:6px 10px;min-height:38px}
+.hero-dots{margin-top:3px}
+.hero-dot{width:22px;height:20px}
+.hero-dot i{width:7px;height:7px}
+.hero-dot.sel i{width:22px}
+.hero-side-arrow{width:46px;height:46px;background:rgba(255,250,240,.55);
+  backdrop-filter:blur(14px);border-color:rgba(255,255,255,.55);box-shadow:0 8px 22px rgba(28,56,51,.12)}
+.hero-side-arrow svg{width:20px;height:20px}
+@media (max-width:900px){
+  body[data-screen="hero"] .scene svg.world{height:64dvh;top:1dvh}
+  body[data-screen="hero"] .panel{left:12px;right:12px;padding:12px 18px 7px;border-radius:24px;
+    background:rgba(255,250,240,.62)}
+  .hero-sheet{grid-template-columns:112px 1fr;gap:8px 16px}
+  .hero-id{display:block}
+  .hero-id .hero-kicker{font-size:10px}
+  .hero-id .hero-name{font-size:26px}
+  .hero-persona{font-size:12px;margin-top:3px;min-width:0}
+  .hero-fact{grid-template-columns:40px 1fr;gap:8px;padding:3px 0}
+  .hero-fact b{font-size:10px}
+  .hero-fact span{font-size:12.5px}
+  .hero-go{grid-column:1/-1;flex-direction:row;align-items:center;gap:6px;margin-top:1px}
+  .hero-go .hero-confirm{flex:1;min-height:48px;font-size:16px}
+  .hero-go .hero-back{flex:none}
+  .hero-dots{margin-top:2px}
+  .hero-dot{height:18px}
+  .hero-side-arrow{width:42px;height:42px}
+}
+
+/* ===== 全站 UI 確認修正：白卡退一點、孤字不換行、手機首頁角色露出來 ===== */
+.panel{background:rgba(255,250,240,.94);backdrop-filter:blur(18px) saturate(1.12)}
+body[data-screen="home"] .panel{background:transparent;backdrop-filter:none}
+body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
+.row .btn{white-space:nowrap}
+@media (max-width:900px){
+  body[data-screen="hero"] .panel{background:rgba(255,250,240,.62)}
+  body[data-screen="hero"] .scene svg.world{height:70dvh}
+  .hero-sheet{grid-template-columns:104px 1fr}
+  .hero-id .hero-kicker{font-size:9.5px;letter-spacing:.16em;white-space:nowrap}
+  .hero-fact span{font-size:12px}
+  /* 手機首頁：半透明小窗＋壓縮，角色在上方全身可見 */
+  body[data-screen="home"] .scene svg.world{height:52dvh;top:0}
+  body[data-screen="home"] .panel{background:rgba(255,250,240,.66);backdrop-filter:blur(22px) saturate(1.2);
+    border:1px solid rgba(255,255,255,.6);border-radius:26px;padding:14px 18px 10px;
+    box-shadow:0 18px 44px rgba(28,56,51,.16)}
+  body[data-screen="home"] .brand{margin-bottom:4px}
+  body[data-screen="home"] .bl-home{font-size:21px}
+  body[data-screen="home"] .home-line{font-size:27px}
+  body[data-screen="home"] .home-line span{font-size:13px;margin-top:4px}
+  body[data-screen="home"] .btn.today{min-height:56px;font-size:21px;margin-top:10px;padding:0 24px}
+  body[data-screen="home"] .btn.today small{font-size:13px}
+  body[data-screen="home"] .entry{min-height:48px;font-size:16px}
+  body[data-screen="home"] .btn.joinbig{min-height:52px;font-size:17px;margin-top:10px}
+  body[data-screen="home"] .home-next{font-size:12.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body[data-screen="home"] .weekmap{margin-top:6px}
+  body[data-screen="home"] .home-links{margin-top:4px}
+  body[data-screen="home"] .home-links .linkbtn{font-size:13.5px;padding:7px 5px;min-height:40px}
+  body[data-screen="done"] .panel .sub{font-size:14px}
+  .row .btn{font-size:15px;padding-left:10px;padding-right:10px}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -4614,13 +4689,16 @@ function animate(){
     twist:clamp(demo.twist+u.twist*.4,-1,1),
     legL:demo.legL,legR:demo.legR,legLrot:demo.legLrot,legRrot:demo.legRrot,
     bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE*(window.innerWidth<=900?.54:1):0,
-    hs:G.screen==="hero"?(window.innerWidth<=900?.73:.90)
-      :window.innerWidth<=900&&G.screen==="home"?.62
+    hs:G.screen==="hero"?(window.innerWidth<=900?1.18:1.14)
+      :window.innerWidth<=900&&G.screen==="home"?.8
+      :window.innerWidth<=900&&(G.screen==="preview"||G.screen==="done"||G.screen==="rest")?.8
       :window.innerWidth<=900&&G.screen==="sense"?.8
       :G.screen==="home"?.8:(G.screen==="play"||G.screen==="rest")?.9:.86,
-    oy:G.screen==="hero"?(window.innerWidth<=900?-80:-66)
-      :window.innerWidth<=900&&G.screen==="home"?-168
+    oy:G.screen==="hero"?(window.innerWidth<=900?-24:-98)
+      :window.innerWidth<=900&&G.screen==="home"?-196
       :window.innerWidth<=900&&G.screen==="sense"?-52
+      :window.innerWidth<=900&&G.screen==="preview"?-122
+      :window.innerWidth<=900&&(G.screen==="done"||G.screen==="rest")?-100
       :G.screen==="home"?-10:-6,
     ox:window.innerWidth<=900?0:
        G.screen==="hero"?0:
@@ -4720,13 +4798,13 @@ function animate(){
     const el=$(sel);if(!el)return;
     if(!nbShow){el.style.opacity=0;el.style.visibility="hidden";return}
     const mobile=window.innerWidth<=900;
-    const gap=mobile?202:408, baseS=mobile?.54:.58, baseOy=mobile?-54:-80;
+    const gap=mobile?215:432, baseS=mobile?.72:.80, baseOy=mobile?-38:-102;
     const p=clamp(heroOffset/240,-1,1);
     const near=side<0?Math.max(p,0):Math.max(-p,0); /* 往哪邊拖，哪邊鄰居靠近 */
     const far=side<0?Math.max(-p,0):Math.max(p,0);
     const sc=baseS+near*.16-far*.05;
     const nbHero=heroNeighborAt(side);
-    const op=(heroUnlocked(nbHero)?.42:.11)+near*.38-far*.14;
+    const op=(heroUnlocked(nbHero)?.5:.13)+near*.35-far*.14;
     el.style.visibility="visible";
     el.style.opacity=clamp(op,.06,.85).toFixed(3);
     el.setAttribute("transform",
@@ -4849,7 +4927,7 @@ window.copyCode=(code,btn)=>{
 /* ---------- 電腦面板 ---------- */
 const SENSES=[
  {id:"vision",name:"影像",desc:"一台手機就選這個，放電腦旁拍全身"},
- {id:"dual",name:"雙手機",desc:"一台拍全身、一台握手上，任一台判定就計次"},
+ {id:"dual",name:"雙手機",desc:"一台拍全身、一台握手上，任一台判定"},
  {id:"motion",name:"體感",desc:"手機握手上，感應動作；平衡為估算"},
 ];
 function senseName(m){return {dual:"雙手機",vision:"影像",motion:"體感",sim:"鍵盤模擬"}[m]}
@@ -4958,7 +5036,7 @@ function renderPanel(){
     const play=PLAY[G.playMode];
     const meta={
       adventure:{line:"採果、升空、過河、鋼索、衝刺收集；完成度 60% 小島長大。"},
-      training:{line:"暖身、間歇主訓練（含武術站）、衝刺到緩和。武術留空間、不用全力、關節不鎖死。"},
+      training:{line:"暖身、間歇主訓練、衝刺到緩和。留空間、不用全力。"},
       battle:{line:"節奏、星星開合、氣球、鋼索、衝刺，比完美與連續。"},
       check:{line:"站姿、肩上舉、轉體、過頭蹲、單腳平衡，五站收集星星。不是醫療診斷，疼痛頭暈就停。"},
       desk:{line:"不用換衣服、不流汗，坐著版也能玩。完成也算今日進度。"},
