@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-4%20-4%20108%20108%22%3E%3Cstyle%3E.f%7Bfill%3A%233d6390%7D.a%7Bfill%3Anone%3Bstroke%3A%233d6390%3Bstroke-width%3A8%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%7D%3C%2Fstyle%3E%3Cpath%20class%3D%22f%22%20fill-rule%3D%22evenodd%22%20d%3D%22M12.5%2032.5L49%2032.5L48%2062L12%2062Z%20M19.5%2039L42.5%2039L42.2%2045L19.2%2045Z%20M19%2050.5L42%2050.5L41.7%2056.5L18.7%2056.5Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M13%2013L50%209L52%2017.5L15%2021.5Z%20M10%2022L51.5%2022L51%2030.5L9.5%2030.5Z%20M10.5%2064.5L46%2064.5L45.5%2071L10%2071Z%20M6.5%2073.5L41%2068L43%2067.5L37%2074.5L7%2080Z%20M29%2014.5L36.5%2013.5L34.5%2073L27%2073Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M50.5%2028L68%2028L56.5%2056.5L80%2071.5L54.5%2098L51%2093.5L63.5%2073.5L45%2063.5L57.5%2035L50%2035Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M48.5%2067.5L37.5%2084L1%2099L4%2092L31.5%2080.5L40.5%2070Z%22%2F%3E%3Cpath%20class%3D%22a%22%20d%3D%22M66.5%2040.5Q68.5%2050%2073%2051.5Q84.5%2045.5%2096.5%2031%22%2F%3E%3Ccircle%20class%3D%22f%22%20cx%3D%2268%22%20cy%3D%2213.5%22%20r%3D%2210%22%2F%3E%3C%2Fsvg%3E">
-<title>動起來！｜動了嗎？系列</title>
+<title>動了嗎？系列・動起來！</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -859,6 +859,108 @@ body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
   body[data-screen="done"] .done-score b{font-size:44px}
   body[data-screen="done"] .sub{margin-bottom:8px}
 }
+
+/* ===== 選夥伴：全屏滑動輪播 ===== */
+body[data-screen="hero"] .scene{cursor:grab}
+body[data-screen="hero"] .scene:active{cursor:grabbing}
+body[data-screen="hero"] .panel{left:50%;right:auto;top:auto;bottom:26px;transform:translateX(-50%);
+  width:min(880px,calc(100vw - 56px));padding:20px 30px 18px;overflow:visible;text-align:left;
+  background:rgba(255,250,240,.92);backdrop-filter:blur(18px) saturate(1.12);
+  border:1px solid rgba(255,255,255,.9);border-radius:30px;
+  box-shadow:0 30px 70px rgba(28,56,51,.22),0 6px 18px rgba(28,56,51,.10),inset 0 1px 0 #fff}
+.hero-sheet{display:grid;grid-template-columns:230px 1fr 196px;gap:28px;align-items:center}
+.hero-id .hero-kicker{margin:0 0 2px;text-align:left;text-indent:0;letter-spacing:.34em}
+.hero-id .hero-name{font-size:42px;letter-spacing:.14em;text-indent:0;line-height:1.1}
+.hero-persona{margin:7px 0 0;color:var(--ink2);font-size:14.5px;font-weight:600;line-height:1.55}
+.hero-facts{display:grid;gap:0}
+.hero-fact{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.hero-fact:first-child{border-top:0;padding-top:2px}
+.hero-fact:last-child{padding-bottom:2px}
+.hero-fact b{font-size:12px;font-weight:900;letter-spacing:.3em;color:var(--teal)}
+.hero-fact span{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.45}
+.hero-fact.spec span{color:var(--coral-d)}
+.hero-go{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.hero-go .hero-confirm{min-height:58px;font-size:20px}
+.hero-go .hero-back{align-self:center;margin-top:2px}
+.hero-dots{display:flex;justify-content:center;gap:2px;margin-top:10px}
+.hero-dot{width:26px;height:26px;display:grid;place-items:center;border-radius:999px}
+.hero-dot i{display:block;width:8px;height:8px;border-radius:99px;background:rgba(28,56,51,.22);transition:all .3s cubic-bezier(.22,1,.36,1)}
+.hero-dot:hover i{background:rgba(28,56,51,.45)}
+.hero-dot.sel i{width:26px;background:var(--coral)}
+.hero-dot.locked i{background:rgba(28,56,51,.13)}
+.hero-dot.locked.sel i{background:rgba(28,56,51,.55)}
+@keyframes heroInfoIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-info-anim{animation:heroInfoIn .38s cubic-bezier(.22,1,.36,1)}
+.hero-side{position:absolute;top:16dvh;height:52dvh;width:23vw;z-index:7;display:none;pointer-events:auto}
+body[data-screen="hero"] .hero-side{display:block}
+.hero-side.left{left:0}.hero-side.right{right:0}
+.hero-side-arrow{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink2);background:rgba(255,250,240,.88);
+  border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow-s);transition:all .18s}
+.hero-side.left .hero-side-arrow{left:26px}
+.hero-side.right .hero-side-arrow{right:26px}
+.hero-side:hover .hero-side-arrow{background:#fffaf0;transform:translateY(-50%) scale(1.07)}
+.hero-side:active .hero-side-arrow{transform:translateY(-50%) scale(.95)}
+.hero-side-arrow svg{width:23px;height:23px}
+.hero-neighbor{pointer-events:none}
+@media (max-width:900px){
+  body[data-screen="hero"] .scene svg.world{height:58dvh;top:2dvh}
+  body[data-screen="hero"] .panel{left:14px;right:14px;transform:none;width:auto;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:16px 20px 12px;border-radius:26px}
+  .hero-sheet{grid-template-columns:1fr;gap:10px}
+  .hero-id{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hero-id .hero-kicker{width:100%;margin-bottom:0}
+  .hero-id .hero-name{font-size:34px}
+  .hero-persona{flex:1;min-width:170px;margin-top:0;font-size:14px}
+  .hero-fact{grid-template-columns:48px 1fr;padding:5px 0}
+  .hero-fact span{font-size:14.5px}
+  .hero-go{flex-direction:row;align-items:center;gap:8px;margin-top:2px}
+  .hero-go .hero-confirm{flex:1;min-height:54px;font-size:19px}
+  .hero-go .hero-back{flex:none}
+  .hero-dots{margin-top:6px}
+  .hero-side{top:12dvh;height:44dvh;width:26vw}
+  .hero-side-arrow{width:46px;height:46px}
+  .hero-side.left .hero-side-arrow{left:12px}
+  .hero-side.right .hero-side-arrow{right:12px}
+}
+
+/* ===== 品牌鎖定：動了嗎？系列 ｜ 動起來！（全頁一致）＋主標層級 ===== */
+.brand{align-items:center;gap:14px;margin-bottom:24px}
+.brand-series{font-size:13px;font-weight:800;color:#3d6390;letter-spacing:.3em;margin-left:-9px;
+  align-self:flex-end;padding-bottom:8px;white-space:nowrap}
+.brand-div{height:40px;align-self:center}
+.brand-word{font-size:32px;font-weight:900;letter-spacing:.06em}
+.logo{gap:10px}
+.logo .series{margin-left:-5px;align-self:flex-end;padding-bottom:5px;letter-spacing:.26em}
+.logo-div{width:1px;height:30px;flex:none;align-self:center;
+  background:linear-gradient(180deg,transparent,rgba(61,99,144,.45),transparent)}
+.logo-title{font-size:20px;letter-spacing:.06em}
+.phone-brand{gap:10px}
+.phone-brand .brand-div{height:32px}
+.phone-brand .brand-series{font-size:12px;padding-bottom:6px}
+.pb-word{font-size:20px;letter-spacing:.06em}
+.home-line{font-weight:700;letter-spacing:.05em;line-height:1.3}
+.home-line span{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:.1em;margin-top:12px}
+@media (min-width:901px){.home-line{font-size:clamp(36px,3.3vw,46px)}}
+@media (max-width:900px){
+  .logo-title{display:block;font-size:17px}
+  .brand{gap:11px;margin-bottom:14px}
+  .brand-word{font-size:27px}
+  .brand-div{height:34px}
+  .brand-series{font-size:12px;padding-bottom:6px}
+  body[data-screen="home"] .home-line{font-size:29px}
+  .home-line span{font-size:13.5px;margin-top:8px}
+  .hero-side-arrow{top:70%}
+  .hero-side.left .hero-side-arrow{left:8px}
+  .hero-side.right .hero-side-arrow{right:8px}
+}
+
+@media (max-width:900px){
+  #heroHit{top:72px;right:14px;left:auto;transform:none}
+  #heroHit:hover{transform:translateY(-2px)}
+  #heroHit:active{transform:scale(.97)}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -866,7 +968,7 @@ body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
 <!-- ================= 電腦主畫面 ================= -->
 <div id="host">
   <div class="topbar">
-    <div class="logo"><span class="dlm dlm-top" role="img" aria-label="動了嗎？"><span class="dlm-row" aria-hidden="true"><span class="dlm-dong"><svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg></span><span>了</span><span>嗎</span><span class="q">？</span></span></span><span class="series">系列</span><span class="logo-title">動起來！</span></div>
+    <div class="logo"><span class="dlm dlm-top" role="img" aria-label="動了嗎？"><span class="dlm-row" aria-hidden="true"><span class="dlm-dong"><svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg></span><span>了</span><span>嗎</span><span class="q">？</span></span></span><span class="series">系列</span><span class="logo-div" aria-hidden="true"></span><span class="logo-title">動起來！</span></div>
     <div class="pills">
       <div class="pill" id="pillV"><span class="dot"></span>影像<span class="pillst">未連線</span></div>
       <div class="pill" id="pillM"><span class="dot"></span>體感<span class="pillst">未連線</span></div>
@@ -1140,6 +1242,10 @@ body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
           </g>
         </g>
 
+        <!-- 選夥伴輪播：左右鄰居（半透明露出，點按或滑動切換） -->
+        <g id="heroPrev" class="hero-neighbor" aria-hidden="true"></g>
+        <g id="heroNext" class="hero-neighbor" aria-hidden="true"></g>
+
         <!-- 動物夥伴示範版（JS 依選擇生成；沒影像時帶動作，影像進來淡出換鏡像版） -->
         <g id="avatar"></g>
 
@@ -1205,6 +1311,8 @@ body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
       <div id="countdown" class="hidden"><div class="cd" id="cdBox"><b id="cdNum">3</b><span id="cdLabel"></span></div></div>
     </div>
     <div class="panel" id="panel"></div>
+    <button class="hero-side left" id="heroPrevHit" onclick="heroNav(-1)" aria-label="上一隻夥伴"><span class="hero-side-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></span></button>
+    <button class="hero-side right" id="heroNextHit" onclick="heroNav(1)" aria-label="下一隻夥伴"><span class="hero-side-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></span></button>
     <button id="heroHit" onclick="openHero()" aria-label="換陪練夥伴"><span id="heroChip">柑柑</span> <small>換夥伴</small></button>
     <div id="scrollFade" aria-hidden="true"></div>
     <div id="joinToast" aria-live="polite"></div>
@@ -1481,44 +1589,54 @@ const PLAY={
    約 2.1 頭身、頭大身體圓、短手短腳；只換耳朵、口鼻、尾巴、花紋與領巾／背心。 */
 const HEROES=[
  {id:"gan",name:"柑柑",species:"cat",trait:"動態伸展 · 慢慢打開",
+  persona:"慢熱但很黏人，伸展時會呼嚕。",likes:"曬太陽、橘子、窗邊發呆",fit:"久坐僵硬，想溫和暖身時",
   fur:"#df8a52",shade:"#c96f3e",cream:"#fff1dc",cloth:"#24584c",clothD:"#1b463d",
   accent:"#e4664a",inner:"#f4cdb2",mark:"#b85f34",dark:"#39423e",
   outfit:"default",earL:[548,262],earR:[654,262],tailPivot:[668,512],thumbScale:.36,thumbY:54,bustScale:.56},
  {id:"fu",name:"阿福",species:"dog",trait:"有氧體能 · 汪教練接班人",
+  persona:"精力旺盛的汪教練，節奏感滿分。",likes:"晨跑、撿球、被誇好乖",fit:"想流汗，把心肺拉起來時",
   fur:"#e7c298",shade:"#cfa06f",cream:"#fff4e2",cloth:"#7fa3b5",clothD:"#64879a",
   accent:"#7fa3b5",inner:"#d9a878",mark:"#b97f52",dark:"#39423e",
   outfit:"default",earL:[552,258],earR:[650,258],tailPivot:[672,508],thumbScale:.34,thumbY:56,bustScale:.56},
  {id:"mian",name:"棉棉",species:"rabbit",trait:"下肢力量 · 穩穩蹲下去",
+  persona:"軟綿綿但腿很有力，蹲得穩穩的。",likes:"胡蘿蔔蛋糕、草地、午睡",fit:"想練腿力，站得更穩時",
   fur:"#f3e6d2",shade:"#dcc7ab",cream:"#fffaf0",cloth:"#8fae94",clothD:"#74967c",
   accent:"#d98a9a",inner:"#f3cdd4",mark:"#cbb894",dark:"#39423e",
   outfit:"default",earL:[558,264],earR:[644,264],tailPivot:[690,512],thumbScale:.26,thumbY:58,bustScale:.50},
  {id:"ta",name:"阿獺",species:"otter",trait:"核心平衡 · 穩住每一步",
+  persona:"沉穩可靠，平衡感像水面一樣靜。",likes:"溪邊石頭、扇貝、漂浮",fit:"核心不穩，想練平衡時",
   fur:"#7d5a43",shade:"#5f4230",cream:"#f3e2c8",cloth:"#5b8699",clothD:"#476c7d",
   accent:"#5b8699",inner:"#c9a586",mark:"#5f4230",dark:"#3d2c22",
   outfit:"default",earL:[534,266],earR:[668,266],tailPivot:[664,512],thumbScale:.40,thumbY:54,bustScale:.58},
  {id:"fox",name:"小橘",species:"fox",trait:"靈活武術 · 拳肘膝連招",
+  persona:"身手俐落，出拳快、收招也快。",likes:"秋天落葉、木瓜、連招挑戰",fit:"想打拳踢腿，釋放壓力時",
   fur:"#e07840",shade:"#c25e2e",cream:"#fff1dc",cloth:"#3d5a80",clothD:"#2f4356",
   accent:"#e07840",inner:"#f6cdb0",mark:"#5a4034",dark:"#4a3428",
   outfit:"default",earL:[548,258],earR:[654,258],tailPivot:[668,500],thumbScale:.34,thumbY:56,bustScale:.54},
  {id:"bear",name:"布布",species:"bear",trait:"力量訓練 · 穩穩推拉",
+  persona:"溫柔的大力士，推拉都穩穩來。",likes:"蜂蜜吐司、森林散步、舉木頭",fit:"想把全身力量練紮實時",
   fur:"#c99a68",shade:"#a97c50",cream:"#fff1dc",cloth:"#8a5a7d",clothD:"#6d4563",
   accent:"#c99a68",inner:"#eec9a8",mark:"#8a5f3d",dark:"#4a3428",
   outfit:"default",earL:[545,260],earR:[657,260],tailPivot:[672,515],thumbScale:.36,thumbY:54,bustScale:.56},
  {id:"penguin",name:"波波",species:"penguin",trait:"平衡滑步 · 左右穩住",
+  persona:"圓滾滾的滑步高手，左右都穩。",likes:"冰面滑行、圍巾、節奏搖擺",fit:"想練協調與左右平衡時",
   fur:"#41546b",shade:"#31435a",cream:"#fffaf0",cloth:"#41546b",clothD:"#31435a",
   accent:"#f08a2e",inner:"#dbe7ee",mark:"#31435a",dark:"#26332f",
   outfit:"default",earL:[560,255],earR:[642,255],tailPivot:[660,520],thumbScale:.36,thumbY:56,bustScale:.56},
  {id:"deer",name:"斑斑",species:"deer",trait:"有氧跳躍 · 輕盈彈跳",
+  persona:"輕盈愛跳，落地像踩在雲上。",likes:"晨霧草原、花圈、小跳步",fit:"想輕快跳躍，心情放晴時",
   fur:"#d9a878",shade:"#bd8a5c",cream:"#fff4e2",cloth:"#d98a9a",clothD:"#c4738a",
   accent:"#d98a9a",inner:"#f3cdd4",mark:"#a9744a",dark:"#4a3428",
   outfit:"default",earL:[525,285],earR:[677,285],tailPivot:[668,505],thumbScale:.30,thumbY:56,bustScale:.52},
 ];
 /* 解鎖預備：卡卡 14 天（冥想放鬆）、阿撥 28 天（上肢力量）。累計完成天數，休息日也算、缺席不扣 */
 HEROES.push({id:"kaka",name:"卡卡",species:"capybara",trait:"冥想放鬆 · 靜靜呼吸",
+  persona:"島上最放鬆的存在，呼吸很慢。",likes:"溫泉、柑橘、靜靜泡著",fit:"想冥想放鬆，睡前緩和時",
   fur:"#b08968",shade:"#8f6b4a",cream:"#f3e2c8",cloth:"#8a7fa8",clothD:"#6f6390",
   accent:"#8a7fa8",inner:"#d9b48f",mark:"#8f6b4a",dark:"#3d2c22",unlockDays:14,
   outfit:"shawl",earL:[540,258],earR:[662,258],tailPivot:[601,520],thumbScale:.38,thumbY:54,bustScale:.56});
 HEROES.push({id:"bo",name:"阿撥",species:"marmot",trait:"上肢力量 · 挖土推拉",
+  persona:"挖土小工頭，手臂越練越有力。",likes:"山丘、鏟子、囤堅果",fit:"想專攻手臂與上肢時",
   fur:"#a39074",shade:"#7f6f57",cream:"#f6ecd8",cloth:"#c98a3d",clothD:"#a96f2c",
   accent:"#c98a3d",inner:"#d8bfa3",mark:"#7f6f57",dark:"#3d332a",unlockDays:28,
   outfit:"workvest",earL:[538,258],earR:[664,258],tailPivot:[680,522],thumbScale:.38,thumbY:54,bustScale:.56});
@@ -1902,27 +2020,55 @@ function applyHero(id){
 }
 window.openHero=()=>{
   heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===heroById(G.hero).id));
+  heroOffset=0;
   applyHero(HEROES[heroPreviewIdx].id);
   sfx.click();setScreen("hero");
 };
-function syncHeroPanel(){
+/* 輪播鄰居：同一套動物繪圖的靜態版（去 id，避免與主角重複） */
+function heroStaticSVG(h){
+  return (tailSVG(h,false)+legsSVG(h)+bodySVG(h)+headSVG(h,false)+outfitSVG(h,false)+armsSVG(h,false))
+    .replace(/ id="[^"]*"/g,"");
+}
+let heroOffset=0, heroDragging=false; /* 滑動位移（px）：拖曳跟手、放開吸附、切換滑入 */
+function heroNeighborAt(d){return HEROES[(heroPreviewIdx+d+HEROES.length)%HEROES.length]}
+function renderHeroNeighbors(){
+  const set=(sel,h)=>{const el=$(sel);if(!el)return;
+    el.innerHTML=heroStaticSVG(h);
+    el.style.filter=heroUnlocked(h)?"":"brightness(0)";};
+  set("#heroPrev",heroNeighborAt(-1));set("#heroNext",heroNeighborAt(1));
+  const pv=$("#heroPrevHit"),nx=$("#heroNextHit");
+  if(pv)pv.setAttribute("aria-label","上一隻夥伴："+(heroUnlocked(heroNeighborAt(-1))?heroNeighborAt(-1).name:"未解鎖"));
+  if(nx)nx.setAttribute("aria-label","下一隻夥伴："+(heroUnlocked(heroNeighborAt(1))?heroNeighborAt(1).name:"未解鎖"));
+}
+function syncHeroPanel(anim){
   const hh=HEROES[heroPreviewIdx];
-  const name=$("#heroName"),trait=$("#heroTrait");
-  if(!name||!trait){renderPanel();return}
+  const name=$("#heroName");
+  if(!name){renderPanel();return}
   const locked=!heroUnlocked(hh);
   name.textContent=locked?"？？？":hh.name;
-  trait.textContent=locked?lockedTrait(hh):hh.trait;
+  $("#heroPersona").textContent=locked?"還在島的另一頭，等你走近。":hh.persona;
+  $("#heroLikes").textContent=locked?"？？？":hh.likes;
+  $("#heroSpecialty").textContent=hh.trait;
+  $("#heroFit").textContent=locked?lockedTrait(hh):hh.fit;
   syncConfirmBtn();
-  document.querySelectorAll(".hero-thumb").forEach((el,i)=>{
+  renderHeroNeighbors();
+  document.querySelectorAll(".hero-dot").forEach((el,i)=>{
     el.classList.toggle("sel",i===heroPreviewIdx);
     el.setAttribute("aria-pressed",String(i===heroPreviewIdx));
   });
+  if(anim&&!G.reduceMotion){
+    const info=$("#heroInfo");
+    if(info){info.classList.remove("hero-info-anim");void info.offsetWidth;info.classList.add("hero-info-anim")}
+  }
 }
-window.heroNav=d=>{
-  heroPreviewIdx=(heroPreviewIdx+d+HEROES.length)%HEROES.length;
-  applyHero(HEROES[heroPreviewIdx].id);syncHeroPanel();sfx.click();
-};
-window.heroPick=i=>{heroPreviewIdx=i;applyHero(HEROES[i].id);syncHeroPanel();sfx.click()};
+function heroGo(i,dir){
+  heroPreviewIdx=(i+HEROES.length)%HEROES.length;
+  applyHero(HEROES[heroPreviewIdx].id);
+  if(!heroDragging)heroOffset=dir*(window.innerWidth<=900?110:170); /* 新夥伴從滑動方向滑入吸附 */
+  syncHeroPanel(true);sfx.click();
+}
+window.heroNav=d=>heroGo(heroPreviewIdx+d,d);
+window.heroPick=i=>{if(i!==heroPreviewIdx)heroGo(i,i>heroPreviewIdx?1:-1)};
 window.confirmHero=()=>{
   const hh=HEROES[heroPreviewIdx];
   if(!heroUnlocked(hh)){showCue(lockedTrait(hh));return}
@@ -4481,19 +4627,20 @@ function animate(){
     twist:clamp(demo.twist+u.twist*.4,-1,1),
     legL:demo.legL,legR:demo.legR,legLrot:demo.legLrot,legRrot:demo.legRrot,
     bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE*(window.innerWidth<=900?.54:1):0,
-    hs:G.screen==="hero"?(window.innerWidth<=900?.66:.92)
+    hs:G.screen==="hero"?(window.innerWidth<=900?.73:.90)
       :window.innerWidth<=900&&G.screen==="home"?.62
       :window.innerWidth<=900&&G.screen==="sense"?.8
       :G.screen==="home"?.8:(G.screen==="play"||G.screen==="rest")?.9:.86,
-    oy:G.screen==="hero"?(window.innerWidth<=900?-84:-18)
+    oy:G.screen==="hero"?(window.innerWidth<=900?-80:-66)
       :window.innerWidth<=900&&G.screen==="home"?-168
       :window.innerWidth<=900&&G.screen==="sense"?-52
       :G.screen==="home"?-10:-6,
     ox:window.innerWidth<=900?0:
-       G.screen==="hero"?-200:
+       G.screen==="hero"?0:
        G.screen==="home"?175:
        ["preview","sense","connect","calibrate","done","about","howto"].includes(G.screen)?-195:0,
   };
+  if(G.screen==="hero"&&!heroDragging)heroOffset+=(0-heroOffset)*(G.reduceMotion?.5:.16); /* 吸附回正 */
   const k=G.reduceMotion?.35:.18,a=avatarState;
   if(G.screen==="hero"||G.screen==="home"||G.screen==="sense"){a.ox=target.ox;a.hs=target.hs;a.oy=target.oy} /* 選角定位即時到位，不與面板轉場錯位 */
   Object.keys(target).forEach(key=>{a[key]+=(target[key]-a[key])*(key==="ox"?.08:key==="bx"?.5:k)});
@@ -4508,8 +4655,9 @@ function animate(){
   const lockedPrev=G.screen==="hero"&&!heroUnlocked(hero);
   avEl.style.opacity=((lockedPrev?.32:1)*(1-MIR.w)).toFixed(3);
   avEl.style.visibility=MIR.w>=.999?"hidden":"visible";
+  const heroShift=G.screen==="hero"?heroOffset*(window.innerWidth<=900?1.15:.82):0;
   avEl.setAttribute("transform",
-    `translate(${a.ox+a.bx+a.lean*40} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
+    `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
   $("#armL").setAttribute("transform",`rotate(${a.armL*115-a.twist*18} 532 422)`);
   $("#armR").setAttribute("transform",`rotate(${-a.armR*115-a.twist*18} 670 422)`);
   $("#legL").setAttribute("transform",`rotate(${a.legLrot} 565 505) translate(0 ${-a.legL*34})`);
@@ -4567,10 +4715,10 @@ function animate(){
   ringEl.setAttribute("rx",188*(1-ringSqueeze*.6));
   ringEl.setAttribute("ry",188*(1+ringSqueeze*.35));
   $("#ringG").setAttribute("transform",
-    `translate(${a.ox+a.bx*.96+a.lean*30} ${a.crouch*24-a.bounce*.7-armAvg*24+idle*.6+a.oy}) translate(601 410) scale(${a.hs}) translate(-601 -410) rotate(${a.lean*6} 601 410)`);
+    `translate(${a.ox+a.bx*.96+a.lean*30+heroShift} ${a.crouch*24-a.bounce*.7-armAvg*24+idle*.6+a.oy}) translate(601 410) scale(${a.hs}) translate(-601 -410) rotate(${a.lean*6} 601 410)`);
   const sh=$("#charShadow");
   if(sh){const lift=clamp(a.bounce,0,30);
-    sh.setAttribute("transform",`translate(${a.ox+a.bx+a.lean*24} ${a.oy-12*(1-a.hs)})`);
+    sh.setAttribute("transform",`translate(${a.ox+a.bx+a.lean*24+heroShift} ${a.oy-12*(1-a.hs)})`);
     sh.setAttribute("rx",(122-lift*1.4)*a.hs);
     sh.setAttribute("opacity",((.32-lift*.005)*(1-MIR.w)).toFixed(3));}
   const mouth=$("#mouth");
@@ -4579,6 +4727,24 @@ function animate(){
       :(hero.species==="cat"||hero.species==="fox")
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
+  /* 輪播鄰居：跟著拖曳視差移動，靠近的那隻放大變清晰 */
+  const nbShow=G.screen==="hero";
+  [["#heroPrev",-1],["#heroNext",1]].forEach(([sel,side])=>{
+    const el=$(sel);if(!el)return;
+    if(!nbShow){el.style.opacity=0;el.style.visibility="hidden";return}
+    const mobile=window.innerWidth<=900;
+    const gap=mobile?202:408, baseS=mobile?.54:.58, baseOy=mobile?-54:-80;
+    const p=clamp(heroOffset/240,-1,1);
+    const near=side<0?Math.max(p,0):Math.max(-p,0); /* 往哪邊拖，哪邊鄰居靠近 */
+    const far=side<0?Math.max(-p,0):Math.max(p,0);
+    const sc=baseS+near*.16-far*.05;
+    const nbHero=heroNeighborAt(side);
+    const op=(heroUnlocked(nbHero)?.42:.11)+near*.38-far*.14;
+    el.style.visibility="visible";
+    el.style.opacity=clamp(op,.06,.85).toFixed(3);
+    el.setAttribute("transform",
+      `translate(${601+side*gap+heroShift*.55} ${572+baseOy+idle*.5}) scale(${sc}) translate(-601 -572)`);
+  });
   syncBalanceUI(a);
   syncMirrorChar(a,t);
   syncMiniGame(a,t);
@@ -4745,8 +4911,7 @@ function renderPanel(){
         :restedToday?`今天休息也算前進 · 明天解鎖${nextItem}`
         :`今天完成，小島長出${nextItem} · ${G.islandStep}/6`)
       :`小島蓋滿了 · 明天季節裝飾 Lv.${(G.islandLevel|0)+1}`;
-    h+=`<div class="brand">${DLM_LOGO("dlm-home")}<span class="brand-div" aria-hidden="true"></span>
-        <span class="brand-word">動起來！<small>系列</small></span></div>
+    h+=`<div class="brand">${DLM_LOGO("dlm-home")}<span class="brand-series">系列</span><span class="brand-div" aria-hidden="true"></span><span class="brand-word">動起來！</span></div>
       <p class="home-line">今天也前進一格<span>${islandLine} · ${dailySet().kind}日</span></p>
       <button class="btn today" onclick="pickPlay('daily')"><span>今日任務</span><small>${doneToday?"已完成 · 再練":"約 "+estMinutes(dailySet().course)+" 分鐘"}</small><span class="arr">→</span></button>
       <div class="home-entries">
@@ -4767,18 +4932,26 @@ function renderPanel(){
   }
   else if(G.screen==="hero"){
     const hh=HEROES[heroPreviewIdx], hhLocked=!heroUnlocked(hh);
-    h+=`<p class="hero-kicker">陪練夥伴 · 專長決定課表</p>
-      <div class="hero-row">
-        <button class="hero-arrow" onclick="heroNav(-1)" aria-label="上一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
-        <div><p class="hero-name" id="heroName">${hhLocked?"？？？":hh.name}</p><p class="hero-trait" id="heroTrait">${hhLocked?lockedTrait(hh):hh.trait}</p></div>
-        <button class="hero-arrow" onclick="heroNav(1)" aria-label="下一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+    h+=`<div class="hero-sheet" id="heroInfo">
+      <div class="hero-id">
+        <p class="hero-kicker">陪練夥伴 · 左右滑動</p>
+        <p class="hero-name" id="heroName">${hhLocked?"？？？":hh.name}</p>
+        <p class="hero-persona" id="heroPersona">${hhLocked?"還在島的另一頭，等你走近。":hh.persona}</p>
       </div>
-      <div class="hero-thumbs" role="group" aria-label="陪練夥伴列表">
-        ${HEROES.map((x,i)=>`<button class="hero-thumb ${i===heroPreviewIdx?"sel":""} ${heroUnlocked(x)?"":"locked"}" aria-pressed="${i===heroPreviewIdx}" aria-label="${heroUnlocked(x)?x.name+"，專長"+x.trait:"未解鎖夥伴，"+lockedTrait(x)}" onclick="heroPick(${i})">${heroThumb(x)}</button>`).join("")}
+      <div class="hero-facts">
+        <div class="hero-fact"><b>喜好</b><span id="heroLikes">${hhLocked?"？？？":hh.likes}</span></div>
+        <div class="hero-fact spec"><b>專長</b><span id="heroSpecialty">${hh.trait}</span></div>
+        <div class="hero-fact"><b>適合</b><span id="heroFit">${hhLocked?lockedTrait(hh):hh.fit}</span></div>
       </div>
-      <p class="safety" style="margin:0 0 10px">遊戲中夥伴會跟著你的動作一起動</p>
-      <div class="hero-actions"><button class="btn hero-confirm" ${hhLocked?"disabled":""} onclick="confirmHero()">${hhLocked?"還沒解鎖":"就這樣出發"}</button>
-      <button class="linkbtn hero-back" onclick="closeHero()">回首頁</button></div>`;
+      <div class="hero-go">
+        <button class="btn hero-confirm" ${hhLocked?"disabled":""} onclick="confirmHero()">${hhLocked?"還沒解鎖":"就這樣出發"}</button>
+        <button class="linkbtn hero-back" onclick="closeHero()">回首頁</button>
+      </div>
+    </div>
+    <div class="hero-dots" role="group" aria-label="夥伴位置">
+      ${HEROES.map((x,i)=>`<button class="hero-dot ${i===heroPreviewIdx?"sel":""} ${heroUnlocked(x)?"":"locked"}" aria-pressed="${i===heroPreviewIdx}" aria-label="${heroUnlocked(x)?"選"+x.name:"未解鎖夥伴，"+lockedTrait(x)}" onclick="heroPick(${i})"><i></i></button>`).join("")}
+    </div>`;
+    requestAnimationFrame(()=>renderHeroNeighbors());
   }
   else if(G.screen==="howto"){
     h+=`<h1>怎麼玩</h1><p class="sub">30 秒開始，三步就好。</p>
@@ -5046,7 +5219,7 @@ function renderPanel(){
   else if(G.screen==="about"){
     const fold=(id,title,body)=>`<details class="setfold" data-fold="${id}" ontoggle="foldToggled(this)" ${openFolds.has(id)?"open":""}>
       <summary>${title}</summary>${body}</details>`;
-    h+=`<h1>設定</h1><p class="sub">動起來！· 動了嗎？系列 v1.1</p>
+    h+=`<h1>設定</h1><p class="sub">動了嗎？系列・動起來！ v1.1</p>
       <button class="btn ghost" style="margin-bottom:10px" onclick="setScreen('home')">回首頁</button>
       <button class="btn ghost" style="margin-bottom:10px" onclick="openHero()">夥伴 · ${heroById(G.hero).name}（換一隻）</button>
       <button class="btn ghost" style="margin-bottom:16px" onclick="pickPlay('check')">身體檢查 · 每週一次</button>
@@ -5362,7 +5535,7 @@ function diagHTML(){
   return P.diag?`<p class="diag" id="phoneDiag">錯誤：${esc(P.diag)} · 房間 ${esc(P.room||"-")}</p>`:`<p class="diag" id="phoneDiag"></p>`;
 }
 function roleHead(){
-  return `<div class="phone-brand">${DLM_LOGO("dlm-phone")}<span class="pb-word">動起來！<small>系列</small></span><span class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</span></div>`;
+  return `<div class="phone-brand">${DLM_LOGO("dlm-phone")}<span class="brand-series">系列</span><span class="brand-div" aria-hidden="true"></span><span class="pb-word">動起來！</span><span class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</span></div>`;
 }
 function renderPhone(){
   if(!isPhone)return;
@@ -6187,15 +6360,39 @@ if(isPhone){
   loadSave();
   applyHero(G.hero);
   document.body.classList.toggle("reduce",G.reduceMotion);
-  /* 選夥伴：左右滑動切換 */
-  let swipeX=null;
-  const sceneEl=$("#scene");
-  sceneEl.addEventListener("pointerdown",e=>{if(G.screen==="hero")swipeX=e.clientX});
-  sceneEl.addEventListener("pointerup",e=>{
-    if(G.screen!=="hero"||swipeX===null)return;
-    const dx=e.clientX-swipeX;swipeX=null;
-    if(dx<=-42)heroNav(1);else if(dx>=42)heroNav(-1);
+  /* 選夥伴輪播：拖曳跟手＋慣性，超過門檻吸附到下一隻，否則彈回 */
+  let drag=null, dragMoved=false;
+  const hostEl=$("#host");
+  hostEl.addEventListener("pointerdown",e=>{
+    if(G.screen!=="hero")return;
+    if(e.target.closest(".panel"))return; /* 資訊區按鈕照常點 */
+    drag={x:e.clientX,dx:0,vx:0,t:performance.now(),id:e.pointerId};
+    dragMoved=false;heroDragging=true;
   });
+  hostEl.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.x, t=performance.now();
+    if(t>drag.t)drag.vx=.75*drag.vx+.25*((dx-drag.dx)/(t-drag.t)); /* px/ms */
+    drag.dx=dx;drag.t=t;
+    if(Math.abs(dx)>7)dragMoved=true;
+    heroOffset=clamp(dx,-320,320);
+  });
+  const endDrag=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const projected=drag.dx+drag.vx*170; /* 慣性投影 */
+    const go=Math.abs(projected)>86||Math.abs(drag.dx)>130;
+    const dir=projected<0?1:-1;
+    drag=null;heroDragging=false;
+    if(go&&dragMoved){heroOffset=clamp(heroOffset,-260,260);heroGo(heroPreviewIdx+dir,dir)}
+    /* 未達門檻：heroOffset 由 animate 吸附回 0 */
+  };
+  hostEl.addEventListener("pointerup",endDrag);
+  hostEl.addEventListener("pointercancel",endDrag);
+  hostEl.addEventListener("click",e=>{
+    if(G.screen==="hero"&&dragMoved&&e.target.closest(".hero-side")){
+      e.preventDefault();e.stopPropagation();dragMoved=false;
+    }
+  },true);
   refreshIsland();
   $("#panel").addEventListener("scroll",updateScrollFade,{passive:true});
   window.addEventListener("resize",updateScrollFade);
