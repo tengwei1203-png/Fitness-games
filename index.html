@@ -935,6 +935,18 @@ body[data-screen="hero"] .hero-side{display:block}
   #heroHit:hover{transform:translateY(-2px)}
   #heroHit:active{transform:scale(.97)}
 }
+
+/* ===== 首頁只留冒險／訓練：兩顆等寬入口與今日任務同寬對齊 ===== */
+.home-entries{gap:12px;margin-top:12px}
+.entry{flex-direction:row;justify-content:center;gap:10px;min-height:60px;padding:14px 10px;
+  border-radius:999px;font-size:18px;letter-spacing:.08em;
+  background:rgba(255,250,240,.88);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-s)}
+.entry svg{width:24px;height:24px}
+@media (max-width:900px){
+  body[data-screen="home"] .home-entries{gap:10px;margin-top:10px}
+  body[data-screen="home"] .entry{min-height:52px;padding:11px 6px;font-size:17px;gap:8px}
+  body[data-screen="home"] .entry svg{width:21px;height:21px}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -4892,7 +4904,6 @@ function renderPanel(){
       <div class="home-entries">
         <button class="entry e-adv" onclick="pickPlay('adventure')">${IC.island}冒險<small>一起蓋島</small></button>
         <button class="entry e-train" onclick="pickPlay('training')">${IC.train}訓練<small>完整一堂</small></button>
-        <button class="entry e-battle" onclick="pickPlay('battle')">${IC.battle}對戰<small>輪流比</small></button>
       </div>
       <button class="btn joinbig" onclick="goJoin()">${IC.phone}<span>手機加入遊戲</span><small>輸入房間碼</small></button>
       <p class="home-next">${nextLine}${(()=>{const nl=nextLockedHero();return nl?" · 新夥伴 "+unlockProgress(nl)+"/"+nl.unlockDays+" 天":""})()}</p>
@@ -4932,7 +4943,7 @@ function renderPanel(){
     h+=`<h1>怎麼玩</h1><p class="sub">30 秒開始，三步就好。</p>
       <div class="modes">
         <div class="mode" style="cursor:default"><span class="ic dual">${IC.island}</span>
-          <span><b>1 · 選玩法</b><span class="d">今日任務、冒險、訓練或對戰</span></span></div>
+          <span><b>1 · 選玩法</b><span class="d">今日任務、冒險或訓練</span></span></div>
         <div class="mode" style="cursor:default"><span class="ic vision">${IC.phone}</span>
           <span><b>2 · 手機加入</b><span class="d">掃 QR，或手機開同一個遊戲輸入房間碼</span></span></div>
         <div class="mode" style="cursor:default"><span class="ic motion">${IC.motion}</span>
@@ -5167,9 +5178,6 @@ function renderPanel(){
     if((G.playMode==="daily"||G.playMode==="adventure")&&G.recorded&&!zeroDone&&!G.simSession)
       h+=`<div class="codebox" style="margin-top:14px"><span>接力碼</span><b class="num">${relayCode()}</b>
         <button class="btn small ghost" onclick="copyCode('${relayCode()}',this)">複製給朋友</button></div>`;
-    if(G.playMode==="battle"&&G.recorded&&!G.simSession)
-      h+=`<div class="codebox" style="margin-top:14px"><span>挑戰碼</span><b class="num">${battleCode(G.score)}</b>
-        <button class="btn small ghost" onclick="copyCode('${battleCode(G.score)}',this)">複製給朋友</button></div>`;
     if(!zeroDone)h+=`<button class="linkbtn" onclick="setScreen('home')">回首頁</button>`;
     let detail=`<div class="stats">
         <div class="stat"><b class="num">${G.totalReps}</b><span>總次數</span></div>
@@ -5179,8 +5187,6 @@ function renderPanel(){
       <p class="sub" style="text-align:center">${timeText} · 最長連續 ${G.bestCombo} 次${G.skipped?" · 跳過 "+G.skipped+" 個":""}${!G.simSession&&G.bestScore?" · 最高 "+G.bestScore+" 分":""}</p>`;
     if((G.playMode==="daily"||G.playMode==="adventure")&&G.recorded&&!zeroDone&&!G.simSession)
       detail+=`<p class="sub" style="text-align:center;font-size:14px">接力碼給朋友輸入，他的小島就接上這一步。本機代碼，非雲端同步。</p>`;
-    if(G.playMode==="battle"&&G.recorded&&!G.simSession)
-      detail+=`<p class="sub" style="text-align:center;font-size:14px">挑戰碼是本機代碼，非雲端成績，無法防偽造。</p>`;
     if(G.playMode==="check"&&!G.stopped){
       const ratio=MG.perfects+MG.goods?MG.perfects/(MG.perfects+MG.goods):0;
       const focus=ratio>=.5?"下週重點：維持節奏，挑戰完美判定":"下週重點：多練平衡與轉體，慢慢來";
@@ -5301,8 +5307,8 @@ setInterval(()=>{if(advOpen&&!isPhone)renderAdv()},700);
 
 /* 面板動作 */
 window.pickPlay=m=>{
+  if(m==="battle")return; /* 對戰先不上線：入口已拿掉，程式保留 */
   G.playMode=m;sfx.click();
-  if(m==="battle"){G.battle={round:1,scores:[],target:0};G.showBattle=false}
   if(m==="adventure"){G.relayFrom=false;G.relayMsg="";G.showRelay=false}
   G.course=buildCourse();
   if(m==="daily")startHostPeer(); /* 提前向連線伺服器註冊，進掃碼頁時 QR 已就緒 */
