@@ -65,7 +65,8 @@ body[data-screen="done"] #sunGlow{opacity:1}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 
-/* 即時影像小窗「你」：夥伴示範旁邊比對自己的畫面，圓角、標籤、即時點 */
+/* 即時影像小窗「你」：夥伴示範旁邊比對自己的畫面，圓角、標籤、即時點；
+   影像上疊關節點＋骨架連線（夥伴本身不鏡像、不變形） */
 #liveView{position:absolute;left:28px;bottom:46px;width:min(216px,22vw);aspect-ratio:3/4;z-index:7;
   border-radius:26px;overflow:hidden;background:#203b34;pointer-events:none;
   border:2px solid rgba(255,250,240,.92);
@@ -74,6 +75,7 @@ body[data-screen="done"] #sunGlow{opacity:1}
   transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1),visibility .35s}
 #liveView.show{opacity:1;transform:none;visibility:visible}
 #liveView img{width:100%;height:100%;object-fit:cover;display:block}
+#livePose{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #liveView::after{content:"";position:absolute;inset:auto 0 0 0;height:44px;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(18,46,39,.34))}
 .live-tag{position:absolute;top:10px;left:10px;z-index:1;display:flex;align-items:center;gap:7px;
@@ -1371,7 +1373,8 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
         <div class="score"><b class="num" id="hudScore">0</b><span id="hudCombo">分數</span><span id="hudCollect"></span></div>
       </div>
       <div class="cue hidden" id="cue"></div>
-      <div id="liveView" role="img" aria-label="你的即時影像"><img id="liveImg" alt="">
+      <div id="liveView" role="img" aria-label="你的即時影像與關節點"><img id="liveImg" alt="">
+        <canvas id="livePose" aria-hidden="true"></canvas>
         <span class="live-tag"><span class="live-dot"></span>你</span><span class="live-cap">即時影像</span></div>
       <div class="sr-only" id="live" aria-live="polite"></div>
       <div class="bigcount hidden" id="bigcount" aria-hidden="true"><b class="num" id="countNow">0</b><span id="countGoal"></span></div>
@@ -2045,7 +2048,7 @@ function headSVG(h,ids){
     ${extra}</g>`;
 }
 function heroAvatarSVG(h){
-  return `${tailSVG(h)}${legsSVG(h)}${bodySVG(h)}${headSVG(h,true)}${outfitSVG(h,true)}${armsSVG(h,true)}
+  return `${tailSVG(h)}${legsSVG(h)}<g id="bodyG">${bodySVG(h)}</g>${headSVG(h,true)}${outfitSVG(h,true)}${armsSVG(h,true)}
   <g id="bottle" opacity="0" style="transition:opacity .35s">
     <path d="M606 448 L624 424" stroke="#e4664a" stroke-width="8" stroke-linecap="round"/>
     <rect x="589" y="442" width="24" height="24" rx="7" fill="#24584c"/>
@@ -2446,6 +2449,9 @@ function mgOnRep(ex,quality,peak,countAfter){
   if(MG.repTimes.length>24)MG.repTimes.shift();
   MG.lastRepAt=t;
   MG.targetSide=["lunge","clap","knees",...MARTIAL].includes(ex.type)?-MG.targetSide:mgTargetFor(countAfter,G.exIdx);
+  /* 示範跟計次同步：目標換邊（或同邊再來一次）就從起始姿勢重新示範，
+     不會出現提示往右、夥伴卻在做左邊；踏步／開合／抬膝是連續節奏不重置 */
+  if(["raise","lean","twist","lunge","clap",...MARTIAL].includes(ex.type))demoClock=0;
   MG.golden=ex.type==="squat"&&(countAfter+1)%4===0;
   const bonus=(G.combo>=10?10:G.combo>=5?5:0)+(MG.sprintActive?10:0)+(MG.comboBonus||0);
   MG.comboBonus=0;
@@ -3320,6 +3326,9 @@ function onPhoneData(conn,d){
   if(d.t==="frame"){
     if(role!=="vision"||typeof d.img!=="string"||d.img.length>70000||
        d.img.slice(0,4)!=="/9j/"||!/^[A-Za-z0-9+/=]+$/.test(d.img))return;
+    /* map 是影像幀的裁切範圍＋是否鏡像，關節點靠它對齊畫面；
+       格式不對就只丟 map、幀照常顯示（舊版手機沒送 map 也能看） */
+    if(d.map!==undefined&&!validLiveMap(d.map))d.map=undefined;
   }
   if(d.t==="motion"){
     if(role!=="motion")return;
@@ -3330,7 +3339,7 @@ function onPhoneData(conn,d){
     staleDegraded=false;G.degraded="";G.paused=false;G.resumeCalib=null;
     showCue(roleName(role)+"訊號回來了，繼續");renderPanel();sendStateToPhones();
   }
-  if(d.t==="frame"){onLiveFrame(d.img)}
+  if(d.t==="frame"){onLiveFrame(d.img,d.map)}
   else if(d.t==="pose"){SIG.pose=d.lm;SIG.poseT=now();derivePose()}
   else if(d.t==="motion"){if(d.placement==="hand"||d.placement==="pocket")G.placement=d.placement;SIG.motion=d;SIG.motionT=now();deriveMotion()}
   else if(d.t==="calibDone"){finishHostCalib(role,d.q)}
@@ -3365,13 +3374,41 @@ function onPhoneData(conn,d){
   else if(d.t==="ping"){conn.send({t:"pong"})}
 }
 /* ---------- 即時影像小窗（你） ----------
-   夥伴只示範；你的畫面在旁邊小窗即時比對。幀只顯示、不儲存，
-   訊號停 2.5 秒就淡出並清掉畫面，無影像時只剩夥伴示範。 */
-const LIVE={t:0};
+   夥伴只示範、不變形；你的畫面在旁邊小窗即時比對，影像上疊
+   關節點＋骨架連線（肩肘腕髖膝踝）。幀只顯示、不儲存，訊號停
+   2.5 秒就淡出並清掉畫面，無影像時只剩夥伴示範。校準／遊戲／
+   休息共用同一個小窗，三處都有關節點。 */
+const LIVE={t:0,map:null,disp:null,fade:0,raf:0,lastDraw:0};
 function liveFresh(){return LIVE.t&&now()-LIVE.t<2500}
-function onLiveFrame(img){
+/* map=[裁切左,裁切上,裁切寬,裁切高,鏡像1/0]，皆為原始影像的比例。
+   手機抓幀時中心裁成 3:4、前鏡頭左右翻轉；關節座標是原始影像的，
+   必須先扣掉裁切、再依鏡像翻 x，點才會落在影像幀的正確位置。 */
+function validLiveMap(m){
+  return Array.isArray(m)&&m.length===5&&
+    m.slice(0,4).every(v=>numOk(v,0,1))&&(m[4]===0||m[4]===1)&&
+    m[2]>.2&&m[3]>.2&&m[0]+m[2]<=1.001&&m[1]+m[3]<=1.001;
+}
+const LIVE_JOINTS=[11,12,13,14,15,16,23,24,25,26,27,28]; /* 肩肘腕髖膝踝 */
+const LIVE_BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],
+  [11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+function livePoint(p){
+  if(!Array.isArray(p)||!isFinite(p[0])||!isFinite(p[1]))return null;
+  const m=LIVE.map||[0,0,1,1,1]; /* 舊版手機沒送 map：假設全幅＋前鏡頭鏡像 */
+  let u=(p[0]-m[0])/m[2];const v=(p[1]-m[1])/m[3];
+  if(m[4])u=1-u;
+  /* 信心（visibility）低就變淡：.2 約四成、.5 約七成、.8 以上全亮 */
+  const vis=clamp(isFinite(p[3])?p[3]:0,0,1);
+  const a=vis<=.03?0:.16+.84*Math.pow(clamp((vis-.03)/.77,0,1),.8);
+  return[u,v,a];
+}
+function onLiveFrame(img,map){
   if(!["calibrate","play","rest"].includes(G.screen))return;
   LIVE.t=now();
+  if(map){ /* 裁切或鏡像變了（切鏡頭／解析度變）就重對齊，不拖影 */
+    const old=LIVE.map;
+    if(old&&map.some((v,i)=>Math.abs(v-old[i])>.01))LIVE.disp=null;
+    LIVE.map=map;
+  }
   const el=$("#liveImg");if(el)el.src="data:image/jpeg;base64,"+img;
   updateLiveView();
 }
@@ -3380,13 +3417,86 @@ function updateLiveView(){
   const show=["calibrate","play","rest"].includes(G.screen)&&
     connState.vision==="on"&&G.mode!=="motion"&&G.mode!=="sim"&&liveFresh();
   box.classList.toggle("show",!!show);
+  if(show)startLivePoseLoop();
+  else stopLivePose();
   if(!show&&!liveFresh()){
     const el=$("#liveImg");
     if(el&&el.getAttribute("src"))el.removeAttribute("src"); /* 不留最後一幀 */
   }
 }
 setInterval(()=>{if(!isPhone)updateLiveView()},600);
-function clearLive(){LIVE.t=0;updateLiveView()}
+function clearLive(){LIVE.t=0;LIVE.map=null;updateLiveView()}
+/* 關節點繪製：座標約 12fps、影像幀約 5fps，顯示位置輕平滑跟上
+   最新座標（不拖慢判定）；人離開畫面（座標停送）就淡出，不凍結
+   一副骨架在影像上。 */
+function startLivePoseLoop(){
+  if(LIVE.raf)return;
+  LIVE.lastDraw=now();
+  const step=()=>{
+    LIVE.raf=0;
+    const box=$("#liveView");
+    if(!box||!box.classList.contains("show"))return;
+    drawLivePose();
+    LIVE.raf=requestAnimationFrame(step);
+  };
+  LIVE.raf=requestAnimationFrame(step);
+}
+function stopLivePose(){
+  if(LIVE.raf)cancelAnimationFrame(LIVE.raf);
+  LIVE.raf=0;LIVE.disp=null;LIVE.fade=0;
+  const cv=$("#livePose");
+  if(cv&&cv.width)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
+}
+function drawLivePose(){
+  const cv=$("#livePose"),box=$("#liveView");if(!cv||!box)return;
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  }
+  const ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const t=now(),dt=Math.min(100,t-LIVE.lastDraw);LIVE.lastDraw=t;
+  const poseFresh=SIG.pose&&t-SIG.poseT<800;
+  LIVE.fade=clamp(LIVE.fade+(poseFresh?dt/160:-dt/220),0,1);
+  if(LIVE.fade<=0){LIVE.disp=null;return}
+  if(poseFresh){
+    const k=1-Math.exp(-dt/70); /* 約 70ms 時間常數：跟手但不抖 */
+    if(!LIVE.disp)LIVE.disp={};
+    for(const i of LIVE_JOINTS){
+      const target=livePoint(SIG.pose[i]),cur=LIVE.disp[i];
+      if(!target){if(cur)cur[2]*=1-k;continue}
+      if(!cur)LIVE.disp[i]=target; /* 新出現的點直接定位，不飛入 */
+      else{cur[0]+=(target[0]-cur[0])*k;cur[1]+=(target[1]-cur[1])*k;
+        cur[2]+=(target[2]-cur[2])*k}
+    }
+  }
+  if(!LIVE.disp)return;
+  const fade=LIVE.fade,lw=clamp(W*.013,1.5,3),r=clamp(W*.021,2.4,4.6);
+  const px=p=>[clamp(p[0],-.1,1.1)*W,clamp(p[1],-.1,1.1)*H];
+  ctx.lineCap="round";ctx.lineJoin="round";
+  for(const pass of[0,1]){ /* 先深色襯底、再亮色骨架，任何背景都看得清 */
+    ctx.lineWidth=pass?lw:lw+2.4;
+    for(const[a,b]of LIVE_BONES){
+      const pa=LIVE.disp[a],pb=LIVE.disp[b];if(!pa||!pb)continue;
+      const alpha=Math.min(pa[2],pb[2])*fade;if(alpha<.04)continue;
+      const[x1,y1]=px(pa),[x2,y2]=px(pb);
+      ctx.strokeStyle=pass?`rgba(125,220,182,${(.95*alpha).toFixed(3)})`
+        :`rgba(16,42,36,${(.42*alpha).toFixed(3)})`;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+  }
+  for(const i of LIVE_JOINTS){
+    const p=LIVE.disp[i];if(!p)continue;
+    const alpha=p[2]*fade;if(alpha<.04)continue;
+    if(p[0]<-.04||p[0]>1.04||p[1]<-.04||p[1]>1.04)continue; /* 畫面外的點不畫 */
+    ctx.beginPath();ctx.arc(p[0]*W,p[1]*H,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,250,240,${alpha.toFixed(3)})`;ctx.fill();
+    ctx.lineWidth=clamp(W*.007,1,1.6);
+    ctx.strokeStyle=`rgba(16,42,36,${(.75*alpha).toFixed(3)})`;ctx.stroke();
+  }
+}
 function onPhoneGone(conn){
   const role=conn._role; if(!role||conns[role]!==conn)return;
   conns[role]=null;connState[role]="off";G.calib[role]=false;
@@ -3786,7 +3896,7 @@ function initBalance(){
   BAL.tol=balanceTol(0,goalOf(cur()));BAL.error=0;BAL.inZone=false;BAL.outT=0;
   BAL.lastSec=0;BAL.dir=G.exIdx%2?-1:1;BAL.finished=false;BAL.valid=true;
   BAL.agree=true;BAL.cueText="";BAL.warnedEnd=false;
-  BAL.keys.left=BAL.keys.right=false;
+  BAL.keys.left=BAL.keys.right=false;BAL._standSide=-1;
 }
 function balanceInput(hasV,hasM){
   if(G.mode==="sim")return{valid:true,raw:BAL.simPos,agree:true,lifted:true};
@@ -4238,7 +4348,7 @@ function runCountdown(n){
       tone(1047,.3,"triangle",.12);
       clearInterval(cdTimer);
       setTimeout(()=>{box.classList.add("hidden");G.counting=false;
-        ensureMG();MG.beatStart=now();MG.lastBeat=0;MG.lastRepAt=now();updateHUD()},620);
+        ensureMG();MG.beatStart=now();MG.lastBeat=0;MG.lastRepAt=now();demoClock=0;updateHUD()},620);
     }
     inner.classList.remove("tick");void inner.offsetWidth;inner.classList.add("tick");
   };
@@ -4351,115 +4461,143 @@ function updateHUD(){
   $("#progBar").style.width=(G.screen==="done"?100:clamp(done/total*100,0,100))+"%";
   updateLiveView();
 }
-let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0};
+let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0,
+  armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0};
 let demoClock=0,lastFrameT=0;
 function cyc(t,period){return (Math.sin(t/period*Math.PI*2-Math.PI/2)+1)/2}
 function smooth(k){return k*k*(3-2*k)}
-/* 角色示範姿勢：每個動作有可辨識的腳步/手臂/重心差異 */
+/* 角色示範姿勢：與判定動作同邊、同節奏，動作峰值一眼可讀。
+   左右以畫面為準（targetSide +1＝畫面右＝玩家右手／右腳，夥伴
+   面向玩家，畫面右邊的肢體就是示範邊）。交替型示範只做目標邊，
+   計次後目標換邊、示範相位重置，跟著計次走；踏步／開合／抬膝
+   的步頻對齊節拍（見 animate 的 demoClock 速度）。
+   肢體自由度：手臂旋轉＋縮放（收折護身／伸直出拳）、腿旋轉＋
+   上抬＋左右移＋縮放（前跨／前踢往鏡頭靠近），抬起的腿移到
+   身體前層，膝蓋不被肚子遮住。 */
+function strikeK(t,period){ /* 快出、短停、收回：武術／交替型的節奏 */
+  const p=((t%period)+period)%period/period;
+  return p<.34?smooth(p/.34):p<.5?1:1-smooth((p-.5)/.5);
+}
 function demoPose(type,t){
-  const d={crouch:0,lean:0,armL:.05,armR:.05,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0};
+  const d={crouch:0,lean:0,armL:.05,armR:.05,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,
+    bounce:0,squeeze:0,armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0};
   if(G.reduceMotion)t=t*.35;
+  const side=MG.targetSide<0?-1:1; /* 示範邊＝目標提示邊，永遠一致 */
+  const stance=(front,back)=>{ /* 武術／弓箭步站姿：前腳往目標邊跨、後腳撐 */
+    if(side>0){d.legRrot=-front;d.legRx=front*1.1;d.legLrot=back;d.legLx=-back*.9}
+    else{d.legLrot=front;d.legLx=-front*1.1;d.legRrot=-back;d.legRx=back*.9}
+  };
   switch(type){
-    case "march":{
-      const w=t/175,sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
-      d.legL=sl;d.legR=sr;d.legLrot=-sl*20;d.legRrot=sr*20;
-      d.armL=-.08+sr*.62;d.armR=-.08+sl*.62;
-      d.bounce=Math.abs(Math.sin(w))*7;d.lean=Math.sin(w)*.07;d.crouch=.06;
+    case "march":{ /* 原地踏步：左右腳交替抬、對側手擺，步頻對齊節拍 */
+      const w=t/175+Math.PI/2,sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
+      d.legL=sl*.95;d.legR=sr*.95;d.legLrot=sl*16;d.legRrot=-sr*16;
+      d.armL=-.22+sr*.44;d.armR=-.22+sl*.44;d.armLs=d.armRs=.92;
+      d.bounce=Math.abs(Math.sin(w))*6;d.lean=Math.sin(w)*.05;d.crouch=.05;
       break}
-    case "squat":{
-      const k=smooth(cyc(t,2400));
-      d.crouch=.88*k;d.armL=d.armR=-.05+.3*k;d.lean=.1*k;
-      d.legLrot=-k*7;d.legRrot=k*7;d.squeeze=.1*k;
+    case "knees":{ /* 抬膝到腰：第一下就抬目標邊的膝，之後左右交替登階 */
+      const w=t/160+(side>0?Math.PI*1.5:Math.PI/2);
+      const sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
+      d.legL=sl*1.05;d.legR=sr*1.05;d.legLrot=sl*20;d.legRrot=-sr*20;
+      d.legLs=1+sl*.06;d.legRs=1+sr*.06;
+      d.armL=-.35+sr*.55;d.armR=-.35+sl*.55;d.armLs=d.armRs=.85;
+      d.bounce=Math.abs(Math.sin(w))*10;d.crouch=.08;d.lean=Math.sin(w)*.07;
       break}
-    case "raise":{
-      const k=smooth(cyc(t,2600));
-      /* 示範舉目標那邊的手，另一隻只抬一半 */
-      if(MG.targetSide<0){d.armL=k*1.08;d.armR=k*.32}
-      else{d.armR=k*1.08;d.armL=k*.32}
-      d.crouch=.1*(1-k);d.bounce=k*4;d.squeeze=-.06*k;
-      break}
-    case "breathe":{
-      const k=smooth(cyc(t,4400));
-      d.armL=d.armR=.08+.88*k;d.crouch=.05*(1-k);d.squeeze=-.1*k;
-      break}
-    case "lean":{
-      const v=Math.sin(t/2800*Math.PI*2);
-      d.lean=v*.78;d.armL=clamp(.45-v*.62,-.1,1);d.armR=clamp(.45+v*.62,-.1,1);
-      d.crouch=.08;d.legLrot=v*4;d.legRrot=v*4;
-      break}
-    case "twist":{
-      const v=Math.sin(t/2400*Math.PI*2);
-      d.twist=v*.95;d.lean=v*.16;d.armL=.38+v*.28;d.armR=.38-v*.28;d.crouch=.1;
-      break}
-    case "press":{
+    case "squat":{ /* 深蹲：髖往後坐、膝往外開、雙手往前伸平衡，站起跳 */
       const k=smooth(cyc(t,2000));
-      d.armL=d.armR=.45-1.0*k;d.crouch=.3*k;d.squeeze=.3*k;d.lean=.06*k;
+      d.crouch=.95*k;d.legLrot=11*k;d.legRrot=-11*k;d.legLx=-12*k;d.legRx=12*k;
+      d.armL=d.armR=-.05-.5*k;d.armLs=d.armRs=.92;
+      d.lean=.04*k;d.squeeze=.08*k;
       break}
-    case "sumo":{
-      const k=smooth(cyc(t,2800));
-      d.crouch=.9*k;d.legLrot=-(13+7*k);d.legRrot=13+7*k;
-      d.armL=d.armR=-.78*k+.92*(1-k);d.squeeze=.12*k;d.lean=.05*k;
+    case "sumo":{ /* 相撲蹲：寬站距全程打開，蹲下雙手往下採果、站起舉高放籃 */
+      const k=smooth(cyc(t,2400));
+      d.crouch=.92*k;d.legLrot=16+9*k;d.legRrot=-(16+9*k);
+      d.legLx=-16-8*k;d.legRx=16+8*k;
+      d.armL=d.armR=.95-1.5*k;d.squeeze=.1*k;d.lean=.03*k;
       break}
-    case "jack":{
-      const k=smooth(cyc(t,1150));
-      d.armL=d.armR=-.12+1.12*k;d.legLrot=-24*k;d.legRrot=24*k;
-      d.bounce=k*24;d.crouch=.14*(1-k);d.squeeze=-.05*k;
+    case "jack":{ /* 開合：手腳同步打開像星星、收攏落地微蹲，週期對齊節拍 */
+      const k=smooth(cyc(t,1000));
+      d.armL=d.armR=-.15+1.18*k;
+      d.legLrot=26*k;d.legRrot=-26*k;d.legLx=-15*k;d.legRx=15*k;
+      d.bounce=26*k;d.crouch=.16*(1-k);d.squeeze=-.05*k;
       break}
-    case "lunge":{
-      const side=Math.floor(t/1700)%2?1:-1;
-      const k=smooth(cyc(t,1700));
-      d.crouch=.58*k;d.lean=side*.20*k;
-      if(side>0){d.legR=.42*k;d.legRrot=27*k;d.legLrot=9*k;d.armL=.5*k;d.armR=-.35*k}
-      else{d.legL=.42*k;d.legLrot=-27*k;d.legRrot=-9*k;d.armR=.5*k;d.armL=-.35*k}
-      d.squeeze=.1*k;
+    case "raise":{ /* 舉手過頭：只舉目標邊的手，另一隻放下 */
+      const k=smooth(cyc(t,2000));
+      if(side<0){d.armL=1.12*k;d.armLs=1+.14*k;d.armR=-.12+.08*k}
+      else{d.armR=1.12*k;d.armRs=1+.14*k;d.armL=-.12+.08*k}
+      d.crouch=.08*(1-k);d.bounce=3*k;d.lean=side*.08*k;d.squeeze=-.05*k;
       break}
-    case "clap":{
-      const side=Math.floor(t/1400)%2?1:-1;
-      const k=smooth(cyc(t,1400));
-      d.crouch=.20*k;d.armL=d.armR=.1-.95*k;d.lean=side*.13*k;
-      if(side>0){d.legR=.98*k;d.legRrot=-30*k}
-      else{d.legL=.98*k;d.legLrot=30*k}
-      d.bounce=k*5;
+    case "breathe":{ /* 呼吸：吸氣雙手慢慢舉高、吐氣放下，與光圈同相位 */
+      const k=smooth(cyc(t,4400));
+      d.armL=d.armR=.02+.98*k;d.armLs=d.armRs=1+.12*k;d.crouch=.04*(1-k);d.squeeze=-.1*k;
       break}
-    case "knees":{
-      const w=t/150,sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
-      d.legL=sl*1.02;d.legR=sr*1.02;d.legLrot=-sl*26;d.legRrot=sr*26;
-      d.armL=-.05+sr*.8;d.armR=-.05+sl*.8;
-      d.bounce=Math.abs(Math.sin(w))*11;d.crouch=.1;d.lean=Math.sin(w)*.06;
+    case "lean":{ /* 側傾摘星：往目標邊傾、那邊的手伸向星星，回正再來 */
+      const k=smooth(cyc(t,1800));
+      d.lean=side*.82*k;d.crouch=.1*k;
+      d.legLrot=6;d.legRrot=-6;d.legLx=-8;d.legRx=8;
+      if(side>0){d.armR=.25+.75*k;d.armL=-.15-.25*k}
+      else{d.armL=.25+.75*k;d.armR=-.15-.25*k}
       break}
-    case "punch":{
-      const side=Math.floor(t/1500)%2?1:-1,k=smooth(cyc(t,1500));
-      d.twist=side*.55*k;d.lean=side*.14*k;d.crouch=.12;
-      if(side>0){d.armR=.18+.5*k;d.armL=.3-.12*k}
-      else{d.armL=.18+.5*k;d.armR=.3-.12*k}
-      d.bounce=k*4;d.legLrot=-8;d.legRrot=8;
+    case "twist":{ /* 轉體：骨盆不動、上半身轉向目標邊，雙手收在胸前跟著轉 */
+      const k=smooth(cyc(t,1800));
+      d.twist=side*.95*k;d.lean=side*.18*k;d.crouch=.12;
+      d.legLrot=7;d.legRrot=-7;d.legLx=-9;d.legRx=9;
+      d.armLs=d.armRs=.72;
+      if(side>0){d.armR=.1-.65*k;d.armL=.05+.34*k}
+      else{d.armL=.1-.65*k;d.armR=.05+.34*k}
       break}
-    case "elbow":{
-      const side=Math.floor(t/1600)%2?1:-1,k=smooth(cyc(t,1600));
-      d.twist=side*.85*k;d.lean=side*.22*k;d.crouch=.16;
-      if(side>0){d.armR=.25+.62*k;d.armL=.32}
-      else{d.armL=.25+.62*k;d.armR=.32}
-      d.bounce=k*4;d.legLrot=-9;d.legRrot=9;
+    case "press":{ /* 下壓：雙手先收胸前，再往下壓到髖部，身體跟著微蹲 */
+      const k=smooth(cyc(t,1800));
+      d.armL=d.armR=-.55+.05*k;d.armLs=d.armRs=.6+.4*k;
+      d.crouch=.3*k;d.squeeze=.25*k;d.lean=.05*k;
+      d.legLrot=6;d.legRrot=-6;
       break}
-    case "kneestrike":{
-      const side=Math.floor(t/1500)%2?1:-1,k=smooth(cyc(t,1500));
-      d.armL=d.armR=.62-1.05*k; /* 雙手下拉 */
-      d.crouch=.22*k;d.lean=.1*k;
-      if(side>0){d.legR=.98*k;d.legRrot=-26*k}
-      else{d.legL=.98*k;d.legLrot=26*k}
-      d.bounce=k*5;
+    case "lunge":{ /* 弓箭步：目標邊的腳往前跨（放大＝靠近鏡頭）、後腳伸直撐，身體下沉 */
+      const k=strikeK(t,1700);
+      d.crouch=.62*k;d.lean=side*.22*k;d.squeeze=.08*k;
+      stance(20*k,14*k);
+      if(side>0){d.legR=.22*k;d.legRs=1+.22*k;d.legRx=36*k;d.armL=.35*k;d.armR=-.3*k}
+      else{d.legL=.22*k;d.legLs=1+.22*k;d.legLx=-36*k;d.armR=.35*k;d.armL=-.3*k}
+      d.armLs=d.armRs=.85;
       break}
-    case "kick":{
-      const side=Math.floor(t/1600)%2?1:-1,k=smooth(cyc(t,1600));
-      d.armL=d.armR=.34;d.lean=-.1*k;d.crouch=.08;
-      if(side>0){d.legR=.72*k;d.legRrot=20*k}
-      else{d.legL=.72*k;d.legLrot=-20*k}
-      d.bounce=k*4;
+    case "clap":{ /* 腿下拍手：抬目標邊的腿，雙手往大腿下拍 */
+      const k=strikeK(t,1500);
+      d.crouch=.18*k;d.lean=side*.1*k;d.bounce=4*k;
+      d.armL=d.armR=.02-.58*k;d.armLs=d.armRs=.92;
+      if(side>0){d.legR=1.05*k;d.legRrot=-24*k;d.legRs=1+.06*k;d.legLrot=6}
+      else{d.legL=1.05*k;d.legLrot=24*k;d.legLs=1+.06*k;d.legRrot=-6}
       break}
-    case "balance":{
+    case "punch":{ /* 直拳：護身收拳→目標邊手臂伸直擊向泡泡，轉腰送拳 */
+      const k=strikeK(t,1400);
+      d.twist=side*.6*k;d.lean=side*.16*k;d.crouch=.14;d.bounce=3*k;
+      stance(12,10);
+      if(side>0){d.armR=-.45+1.09*k;d.armRs=.65+.42*k;d.armL=-.5;d.armLs=.65}
+      else{d.armL=-.45+1.09*k;d.armLs=.65+.42*k;d.armR=-.5;d.armRs=.65}
+      break}
+    case "elbow":{ /* 橫肘：前臂收折、肘尖往目標邊橫擊，轉身帶肘 */
+      const k=strikeK(t,1500);
+      d.twist=side*.9*k;d.lean=side*.24*k;d.crouch=.16;d.bounce=3*k;
+      stance(12,10);
+      if(side>0){d.armR=-.45+.83*k;d.armRs=.65+.07*k;d.armL=-.5;d.armLs=.65}
+      else{d.armL=-.45+.83*k;d.armLs=.65+.07*k;d.armR=-.5;d.armRs=.65}
+      break}
+    case "kneestrike":{ /* 膝撞：雙手先舉高護頭，下拉同時抬目標邊的膝頂上去 */
+      const k=strikeK(t,1500);
+      d.armL=d.armR=.8-1.3*k;d.armLs=d.armRs=.85+.1*k;
+      d.crouch=.2*k;d.lean=side*.08*k;d.bounce=4*k;
+      if(side>0){d.legR=1.08*k;d.legRrot=-26*k;d.legRs=1+.1*k;d.legLrot=6}
+      else{d.legL=1.08*k;d.legLrot=26*k;d.legLs=1+.1*k;d.legRrot=-6}
+      break}
+    case "kick":{ /* 低前踢：目標邊的腳往前低踢（放大＝往鏡頭），身體微後仰、雙手護身 */
+      const k=strikeK(t,1600);
+      d.armL=d.armR=.18-.12*k;d.armLs=d.armRs=.8;
+      d.lean=-side*.14*k;d.crouch=.1;d.bounce=3*k;
+      if(side>0){d.legR=.62*k;d.legRrot=-14*k;d.legRx=10*k;d.legRs=1+.22*k;d.legLrot=8}
+      else{d.legL=.62*k;d.legLrot=14*k;d.legLx=-10*k;d.legLs=1+.22*k;d.legRrot=-8}
+      break}
+    case "balance":{ /* 單腳平衡：右腳抬起、雙臂打開（animate 依重心換腳與修正） */
       const v=Math.sin(t/1500);
-      d.legR=.9;d.legRrot=-34;d.armL=d.armR=.62;
-      d.lean=v*.16;d.bounce=Math.abs(v)*2;
+      d.legR=.95;d.legRrot=-30;d.legRs=1.05;d.legLrot=4;d.legLx=-6;
+      d.armL=d.armR=.68;d.lean=v*.16;d.bounce=Math.abs(v)*2;d.crouch=.07;
       break}
     default:{
       d.armL=-.14+Math.sin(t/1600)*.06;d.armR=-.14+Math.sin(t/1600+1.2)*.06;
@@ -4472,7 +4610,14 @@ function animate(){
   requestAnimationFrame(animate);
   detect();
   const t=now(), dt=Math.min(80,t-(lastFrameT||t)); lastFrameT=t;
-  if(!(G.screen==="play"&&G.paused))demoClock+=dt;
+  if(!(G.screen==="play"&&G.paused)){
+    /* 踏步／開合／抬膝的示範步頻對齊節拍：暖身慢、衝刺快，
+       示範落點與節拍音、計次節奏同一拍 */
+    let speed=1;const exNow=G.screen==="play"?cur():null;
+    if(exNow&&exNow.type==="march")speed=550/mgBeatInterval(exNow);
+    else if(exNow&&(exNow.type==="jack"||exNow.type==="knees"))speed=500/mgBeatInterval(exNow);
+    demoClock+=dt*speed;
+  }
   mgTick(dt);
   const hasV=SIG.pose&&now()-SIG.poseT<2500, hasM=SIG.motion&&now()-SIG.motionT<2500;
   /* 夥伴只做示範動畫（正常比例），不被你的座標拉變形；
@@ -4491,6 +4636,10 @@ function animate(){
     demo.armL=clamp(.66-BAL.error*.55+wob*2.2,-.1,1.05);
     demo.armR=clamp(.66+BAL.error*.55-wob*2.2,-.1,1.05);
     demo.crouch=.07;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/520))*2.2;
+    /* 重心偏哪邊就用哪隻腳站、另一隻抬起（遲滯避免左右抖換） */
+    if(BAL.player>.28)BAL._standSide=1;else if(BAL.player<-.28)BAL._standSide=-1;
+    if(BAL._standSide===1){demo.legL=.95;demo.legLrot=30;demo.legLs=1.05;
+      demo.legR=0;demo.legRrot=-4;demo.legRs=1;demo.legRx=6;demo.legLx=0}
     u.lean=0;u.arm*=.25; /* 重心已由 BAL.player 表達，不再疊加傾斜輸入 */
   }
   else if(G.screen==="play"&&cur()){demo=demoPose(cur().type,demoClock);
@@ -4524,6 +4673,8 @@ function animate(){
     armR:clamp(demo.armR+u.arm*.35,-1,1),
     twist:clamp(demo.twist+u.twist*.4,-1,1),
     legL:demo.legL,legR:demo.legR,legLrot:demo.legLrot,legRrot:demo.legRrot,
+    armLs:demo.armLs,armRs:demo.armRs,legLs:demo.legLs,legRs:demo.legRs,
+    legLx:demo.legLx,legRx:demo.legRx,
     bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE*(window.innerWidth<=900?.54:1):0,
     hs:G.screen==="hero"?(window.innerWidth<=900?1.18:1.14)
       :window.innerWidth<=900&&G.screen==="home"?.8
@@ -4558,11 +4709,27 @@ function animate(){
   avEl.style.visibility="visible";
   const heroShift=G.screen==="hero"?heroOffset*(window.innerWidth<=900?1.15:.82):0;
   avEl.setAttribute("transform",
-    `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
-  $("#armL").setAttribute("transform",`rotate(${a.armL*115-a.twist*18} 532 422)`);
-  $("#armR").setAttribute("transform",`rotate(${-a.armR*115-a.twist*18} 670 422)`);
-  $("#legL").setAttribute("transform",`rotate(${a.legLrot} 565 505) translate(0 ${-a.legL*34})`);
-  $("#legR").setAttribute("transform",`rotate(${a.legRrot} 637 505) translate(0 ${-a.legR*34})`);
+    `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572)`);
+  /* 手臂：旋轉＋以肩為中心的縮放（收折護身縮短、伸直出拳拉長） */
+  $("#armL").setAttribute("transform",
+    `translate(532 422) rotate(${a.armL*115-a.twist*18}) scale(${a.armLs}) translate(-532 -422)`);
+  $("#armR").setAttribute("transform",
+    `translate(670 422) rotate(${-a.armR*115-a.twist*18}) scale(${a.armRs}) translate(-670 -422)`);
+  /* 腿：左右移＋上抬＋以髖為中心的旋轉／縮放（前跨前踢往鏡頭靠近） */
+  const legLEl=$("#legL"),legREl=$("#legR");
+  legLEl.setAttribute("transform",
+    `translate(${a.legLx} ${-a.legL*56}) rotate(${a.legLrot} 565 505) translate(565 505) scale(${a.legLs}) translate(-565 -505)`);
+  legREl.setAttribute("transform",
+    `translate(${a.legRx} ${-a.legR*56}) rotate(${a.legRrot} 637 505) translate(637 505) scale(${a.legRs}) translate(-637 -505)`);
+  /* 抬起／前跨的腿移到身體前層，膝蓋與腳不被肚子遮住；放下就回原層 */
+  [[legLEl,a.legL,a.legLs],[legREl,a.legR,a.legRs]].forEach(([el,lift,sc])=>{
+    if(!el||!el.parentNode)return;
+    const front=el.dataset.front==="1";
+    if(!front&&(lift>.28||sc>1.08)){el.dataset.front="1";
+      const bottle=$("#bottle");if(bottle)avEl.insertBefore(el,bottle);else avEl.appendChild(el)}
+    else if(front&&lift<.18&&sc<=1.04){el.dataset.front="";
+      const bodyG=$("#bodyG");if(bodyG)avEl.insertBefore(el,bodyG)}
+  });
   /* 頭跟著轉體、耳朵滯後擺動、尾巴反向修正 */
   const headG=$("#headG");
   if(headG)headG.setAttribute("transform",`translate(${a.twist*16} 0) rotate(${a.twist*9-a.lean*4} 601 385)`);
@@ -6228,7 +6395,8 @@ function onPoseResults(res){
 /* ---------- 即時影像小窗幀 ----------
    校準／遊戲／休息時，低解析 JPEG 幀加密傳到自己電腦的「你」小窗比對，
    不儲存。180×240、約 5fps（公開 broker 實測：再大再快就掉幀，
-   小幀有效幀率反而高）；前鏡頭左右翻轉成照鏡子方向。
+   小幀有效幀率反而高）；前鏡頭左右翻轉成照鏡子方向。幀附帶裁切
+   範圍＋鏡像旗標（map），電腦靠它把關節點精確疊回影像幀上。
    抓幀失敗或塞車就跳過這一幀，判定座標照常送、永遠優先。 */
 const frameCanvas=document.createElement("canvas");
 frameCanvas.width=180;frameCanvas.height=240;
@@ -6250,13 +6418,16 @@ setInterval(()=>{
     if(P.facing==="user"){ctx.translate(180,0);ctx.scale(-1,1)}
     ctx.drawImage(v,sx,sy,sw,sh,0,0,180,240);
     ctx.restore();
+    /* 裁切範圍（原始影像比例）＋是否鏡像：電腦疊關節點時對齊用 */
+    const map=[+(sx/vw).toFixed(4),+(sy/vh).toFixed(4),
+      +(sw/vw).toFixed(4),+(sh/vh).toFixed(4),P.facing==="user"?1:0];
     const done=url=>{
       frameCaptureBusy=false;
       if(!url)return;
       /* 品質自適應：幀太大就降品質、太小就升回，維持小窗清楚又不塞通道 */
       if(url.length>20000)P._frameQ=Math.max(.3,(P._frameQ||.45)-.07);
       else if(url.length<10000)P._frameQ=Math.min(.55,(P._frameQ||.45)+.03);
-      if(url.length<60000)phoneSend({t:"frame",img:url.slice(url.indexOf(",")+1)});
+      if(url.length<60000)phoneSend({t:"frame",img:url.slice(url.indexOf(",")+1),map});
     };
     if(frameCanvas.toBlob){
       frameCanvas.toBlob(b=>{
