@@ -65,8 +65,25 @@ body[data-screen="done"] #sunGlow{opacity:1}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 
-#skeleton{position:absolute;left:22px;bottom:22px;width:118px;height:157px;border-radius:20px;z-index:6;
-  background:rgba(251,246,234,.68);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(10px);box-shadow:var(--shadow-s)}
+/* 即時影像小窗「你」：夥伴示範旁邊比對自己的畫面，圓角、標籤、即時點 */
+#liveView{position:absolute;left:28px;bottom:46px;width:min(216px,22vw);aspect-ratio:3/4;z-index:7;
+  border-radius:26px;overflow:hidden;background:#203b34;pointer-events:none;
+  border:2px solid rgba(255,250,240,.92);
+  box-shadow:0 24px 54px rgba(18,46,39,.30),0 4px 14px rgba(18,46,39,.16);
+  opacity:0;transform:translateY(12px) scale(.98);visibility:hidden;
+  transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1),visibility .35s}
+#liveView.show{opacity:1;transform:none;visibility:visible}
+#liveView img{width:100%;height:100%;object-fit:cover;display:block}
+#liveView::after{content:"";position:absolute;inset:auto 0 0 0;height:44px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(18,46,39,.34))}
+.live-tag{position:absolute;top:10px;left:10px;z-index:1;display:flex;align-items:center;gap:7px;
+  background:rgba(23,53,46,.74);color:#fffaf0;font-weight:900;font-size:13.5px;letter-spacing:.22em;
+  padding:5px 13px 5px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#ff7a5c;flex:none;
+  box-shadow:0 0 0 3px rgba(255,122,92,.28);animation:livepulse 1.6s ease-in-out infinite}
+@keyframes livepulse{50%{opacity:.4}}
+.live-cap{position:absolute;left:0;right:0;bottom:9px;z-index:1;text-align:center;color:rgba(255,250,240,.94);
+  font-size:12px;font-weight:800;letter-spacing:.3em;text-indent:.3em;text-shadow:0 1px 8px rgba(18,46,39,.6)}
 
 /* 頂欄 */
 .topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:14px;
@@ -382,7 +399,9 @@ body[data-screen="play"] .panel .sub{margin-bottom:12px;font-size:16px;color:var
 #camwrap{position:relative;border-radius:30px;overflow:hidden;background:#cfe3d6;aspect-ratio:3/4;
   max-height:52dvh;margin:0 auto;width:100%;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
 #cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#camoverlay{position:absolute;inset:0;width:100%;height:100%}
+/* 手機預覽入鏡框：虛線框幫忙站進畫面，不畫關節點 */
+#camwrap::after{content:"";position:absolute;inset:20px;border:2px dashed rgba(255,250,240,.72);
+  border-radius:22px;pointer-events:none}
 .camhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(23,53,46,.85);
   color:#f7efdc;padding:9px 20px;border-radius:99px;font-weight:800;white-space:nowrap;font-size:15px}
 input.code{width:100%;background:rgba(255,253,247,.9);border:1.5px solid var(--line);border-radius:20px;color:var(--ink);
@@ -426,7 +445,6 @@ input.code{width:100%;background:rgba(255,253,247,.9);border:1.5px solid var(--l
   .qrcard{padding:12px}
   .mode{min-height:72px;padding:13px 16px}
   .panel h1{font-size:30px}.panel .sub{margin-bottom:16px}
-  #skeleton{width:84px;height:112px;left:14px;bottom:auto;top:150px}
   .bigcount{top:146px;padding:2px 22px 6px}.bigcount b{font-size:40px}.bigcount span{font-size:14px}
   .cue{top:150px;left:20px;font-size:14.5px;padding:8px 16px;max-width:calc(100vw - 40px)}
   body[data-screen="play"] .panel,body[data-screen="rest"] .panel{left:14px;right:14px;bottom:14px;width:auto}
@@ -618,7 +636,6 @@ input.codein,input.code{background:#fffdf6}
 .hud .phase{background:rgba(28,56,51,.85)}
 .bigcount{background:rgba(28,56,51,.88);backdrop-filter:none}
 .cue{background:rgba(28,56,51,.92);backdrop-filter:none}
-#skeleton{background:rgba(255,250,240,.9);backdrop-filter:none}
 #phone{background:linear-gradient(180deg,#fbe3ba 0%,#f7ecd2 46%,#dcead9 100%)}
 .stateorb{background:radial-gradient(circle at 34% 30%,#fffdf6,#f6ecd4);border-width:8px}
 body[data-screen="hero"] .hud,body[data-screen="hero"] .progress{display:none}
@@ -690,7 +707,7 @@ body[data-screen="hero"] .panel{animation:none;width:min(430px,calc(100vw - 48px
 .hero-thumbs{margin:10px 0 12px;gap:10px}.hero-thumb{width:50px;height:50px}
 .hero-actions{display:flex;gap:10px;align-items:center}
 .hero-actions .hero-confirm{flex:1}.hero-actions .hero-back{flex:none;padding:10px 6px}
-/* 選夥伴一區：動物池 10 隻，選一隻陪練（專長決定課表、本人鏡像你的動作） */
+/* 選夥伴一區：動物池 10 隻，選一隻陪練示範（專長決定課表） */
 body[data-screen="hero"] .hero-thumbs{margin:8px 0 12px}
 body[data-screen="hero"] .hero-kicker{margin-top:2px}
 .entry{box-shadow:none;background:rgba(255,250,240,.72);font-size:16px;padding:10px 6px 8px}
@@ -832,7 +849,6 @@ body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
   #heroHit{left:auto;right:14px;transform:none}
   #heroHit:hover{transform:translateY(-2px)}
   #heroHit:active{transform:scale(.97)}
-  #skeleton{top:auto;bottom:14px;left:14px}
   body[data-screen="done"] .panel{max-height:calc(100dvh - 76px);padding-top:14px;padding-bottom:12px}
   body[data-screen="done"] .stars{font-size:34px;letter-spacing:8px}
   body[data-screen="done"] .collect-row{margin:8px 0 2px}
@@ -1021,6 +1037,23 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
   body[data-screen="home"] .home-links .linkbtn{font-size:13.5px;padding:7px 5px;min-height:40px}
   body[data-screen="done"] .panel .sub{font-size:14px}
   .row .btn{font-size:15px;padding-left:10px;padding-right:10px}
+}
+/* ===== 即時影像小窗：校準三欄（夥伴｜你｜面板）、手機小窗 ===== */
+@media (min-width:901px){
+  body[data-screen="calibrate"] #liveView{left:auto;right:466px;bottom:40px}
+}
+@media (min-width:901px) and (max-width:1180px){
+  body[data-screen="calibrate"] #liveView{right:452px;width:180px}
+  #liveView{width:min(190px,22vw)}
+}
+@media (max-width:900px){
+  #liveView{left:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:112px;border-radius:20px;border-width:1.5px}
+  .live-tag{top:7px;left:7px;font-size:12px;padding:3px 10px 3px 8px}
+  .live-cap{display:none}
+  /* 校準手機：小窗在面板右上，面板內容讓出右側不被遮 */
+  body[data-screen="calibrate"] #liveView{left:auto;right:14px;bottom:auto;top:64px;width:92px;z-index:9}
+  body[data-screen="calibrate"] .panel{padding-right:118px}
 }
 </style>
 </head>
@@ -1307,34 +1340,8 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
         <g id="heroPrev" class="hero-neighbor" aria-hidden="true"></g>
         <g id="heroNext" class="hero-neighbor" aria-hidden="true"></g>
 
-        <!-- 動物夥伴示範版（JS 依選擇生成；沒影像時帶動作，影像進來淡出換鏡像版） -->
+        <!-- 動物夥伴示範（JS 依選擇生成；正常比例示範動作，你的即時影像在旁邊小窗比對） -->
         <g id="avatar"></g>
-
-        <!-- 陪練夥伴鏡像版：同一隻夥伴，影像座標即時驅動、關節點標在身上（頭／尾巴由 JS 依物種生成） -->
-        <g id="mirrorChar" opacity="0" transform="translate(-500 -500)" style="visibility:hidden" aria-hidden="true">
-          <ellipse id="mcShadow" cx="0" cy="4" rx="86" ry="13" fill="#2e6b4a" opacity=".26"/>
-          <g id="mcTail"></g>
-          <path id="mcUpperL" d="M0 0 L0 0" stroke="#7fa3b5" stroke-width="37" fill="none" stroke-linecap="round"/>
-          <path id="mcUpperR" d="M0 0 L0 0" stroke="#87aec2" stroke-width="37" fill="none" stroke-linecap="round"/>
-          <path id="mcTorso" d="M0 0 L0 0" stroke="#87aec2" stroke-width="88" fill="none" stroke-linecap="round"/>
-          <ellipse id="mcBelly" cx="0" cy="0" rx="22" ry="34" fill="#eaf2f4" opacity=".55"/>
-          <path id="mcShorts" d="M0 0 L0 0" stroke="#4a6b84" stroke-width="46" fill="none" stroke-linecap="round"/>
-          <path id="mcLegL" d="M0 0 L0 0 L0 0" stroke="#5b7d99" stroke-width="39" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <path id="mcLegR" d="M0 0 L0 0 L0 0" stroke="#6d90ab" stroke-width="39" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <ellipse id="mcShoeL" cx="0" cy="0" rx="25" ry="11" fill="#e4664a"/>
-          <ellipse id="mcShoeR" cx="0" cy="0" rx="25" ry="11" fill="#e4664a"/>
-          <path id="mcForeL" d="M0 0 L0 0" stroke="#eebd93" stroke-width="27" fill="none" stroke-linecap="round"/>
-          <path id="mcForeR" d="M0 0 L0 0" stroke="#f2c49b" stroke-width="27" fill="none" stroke-linecap="round"/>
-          <circle id="mcHandL" cx="0" cy="0" r="16" fill="#eebd93"/>
-          <circle id="mcHandR" cx="0" cy="0" r="16" fill="#f2c49b"/>
-          <g id="mcHead"></g>
-          <g id="mcDots" fill="#fffaf0" stroke="#2e7d68" stroke-width="2.5">
-            <circle data-j="11" r="6"/><circle data-j="13" r="6"/><circle data-j="15" r="6"/>
-            <circle data-j="12" r="6"/><circle data-j="14" r="6"/><circle data-j="16" r="6"/>
-            <circle data-j="23" r="6"/><circle data-j="25" r="6"/><circle data-j="27" r="6"/>
-            <circle data-j="24" r="6"/><circle data-j="26" r="6"/><circle data-j="28" r="6"/>
-          </g>
-        </g>
 
         <!-- 小遊戲目標（前層）：箭頭、星星、金色目標、衝刺線 -->
         <g id="miniFront" aria-hidden="true">
@@ -1364,7 +1371,8 @@ body[data-screen="hero"] .panel{background:rgba(255,250,240,.54)}
         <div class="score"><b class="num" id="hudScore">0</b><span id="hudCombo">分數</span><span id="hudCollect"></span></div>
       </div>
       <div class="cue hidden" id="cue"></div>
-      <canvas id="skeleton" class="hidden" width="300" height="400"></canvas>
+      <div id="liveView" role="img" aria-label="你的即時影像"><img id="liveImg" alt="">
+        <span class="live-tag"><span class="live-dot"></span>你</span><span class="live-cap">即時影像</span></div>
       <div class="sr-only" id="live" aria-live="polite"></div>
       <div class="bigcount hidden" id="bigcount" aria-hidden="true"><b class="num" id="countNow">0</b><span id="countGoal"></span></div>
       <div id="simHint" class="hidden">鍵盤模擬 · 空白踏步/開合 · ←→ 對目標 · ↓蹲壓 · ↑開合（不計入紀錄）</div>
@@ -1702,7 +1710,7 @@ HEROES.push({id:"bo",name:"阿撥",species:"marmot",trait:"上肢力量 · 挖�
   fur:"#a39074",shade:"#7f6f57",cream:"#f6ecd8",cloth:"#c98a3d",clothD:"#a96f2c",
   accent:"#c98a3d",inner:"#d8bfa3",mark:"#7f6f57",dark:"#3d332a",unlockDays:28,
   outfit:"workvest",earL:[538,258],earR:[664,258],tailPivot:[680,522],thumbScale:.38,thumbY:54,bustScale:.56});
-/* 夥伴池 10 隻：選一隻陪練，專長決定課表；遊戲中夥伴本人鏡像你的動作 */
+/* 夥伴池 10 隻：選一隻陪練，專長決定課表；遊戲中夥伴示範動作，你的影像在旁邊小窗比對 */
 function heroUnlocked(h){return !h.unlockDays||((typeof G!=="undefined"&&G.doneDates)||[]).length>=h.unlockDays}
 function unlockProgress(h){const need=(h&&h.unlockDays)||14;
   return Math.min(need,((typeof G!=="undefined"&&G.doneDates)||[]).length)}
@@ -2078,7 +2086,6 @@ function applyHero(id){
   if(ring)ring.setAttribute("stroke",h.accent);
   const chip=$("#heroChip"); if(chip)chip.textContent=h.name;
   document.body.dataset.hero=h.id;
-  applyMirrorStyle(h); /* 鏡像版跟著換成同一隻夥伴 */
 }
 window.openHero=()=>{
   heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===heroById(G.hero).id));
@@ -2140,53 +2147,6 @@ window.confirmHero=()=>{
 };
 window.closeHero=()=>{applyHero(G.hero);sfx.click();setScreen("home")};
 
-/* ================= 陪練鏡像骨架造型 =================
-   沒有玩家角色：陪練夥伴本人即時鏡像你的動作（關節點標在夥伴身上）。
-   同一隻夥伴兩套身體：示範版（#avatar，沒影像時帶動作）與鏡像版
-   （#mirrorChar，影像進來時接手）；同物種、同服裝，交叉淡入淡出是同一隻。 */
-let curMirror=null; /* 目前鏡像夥伴（applyMirrorStyle 設定，鏡像繪製讀比例） */
-/* 鏡像版比例：頭縮放、軀幹／肢體粗細、腳掌大小（物種剪影區分） */
-const MIRROR_PROP={
- cat:{head:.62,torsoW:86,legW:38,upperW:37,foreW:27,footRx:25,footRy:11,handR:16,bellyRx:24,bellyRy:34},
- dog:{head:.62,torsoW:86,legW:38,upperW:37,foreW:27,footRx:25,footRy:11,handR:16,bellyRx:24,bellyRy:34},
- rabbit:{head:.52,torsoW:82,legW:37,upperW:36,foreW:26,footRx:30,footRy:12,handR:15,bellyRx:23,bellyRy:33},
- otter:{head:.62,torsoW:90,legW:39,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
- fox:{head:.58,torsoW:84,legW:37,upperW:36,foreW:26,footRx:24,footRy:11,handR:15,bellyRx:23,bellyRy:34},
- bear:{head:.62,torsoW:96,legW:42,upperW:40,foreW:30,footRx:30,footRy:13,handR:18,bellyRx:27,bellyRy:36},
- penguin:{head:.62,torsoW:94,legW:36,upperW:34,foreW:29,footRx:33,footRy:12,handR:14,bellyRx:30,bellyRy:40},
- deer:{head:.58,torsoW:76,legW:31,upperW:33,foreW:24,footRx:19,footRy:10,handR:13,bellyRx:20,bellyRy:32},
- capybara:{head:.60,torsoW:94,legW:40,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
- marmot:{head:.62,torsoW:92,legW:40,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
-};
-function applyMirrorStyle(h){
-  const s=h;curMirror=s;
-  const prop=MIRROR_PROP[s.species]||MIRROR_PROP.cat;
-  const cloth=s.cloth, clothD=s.clothD;
-  const foot=s.species==="penguin"?"#f08a2e":s.species==="otter"?s.shade:
-    (s.species==="fox"||s.species==="deer")?s.mark:s.cream;
-  const paw=(s.species==="otter"||s.species==="penguin")?s.shade:s.species==="fox"?s.mark:s.cream;
-  const set=(sel,attr,val)=>{const el=$(sel);if(el)el.setAttribute(attr,val)};
-  set("#mcLegL","stroke",s.shade);set("#mcLegR","stroke",s.fur);
-  set("#mcLegL","stroke-width",prop.legW);set("#mcLegR","stroke-width",prop.legW);
-  set("#mcShoeL","fill",foot);set("#mcShoeR","fill",foot);
-  set("#mcShoeL","rx",prop.footRx);set("#mcShoeR","rx",prop.footRx);
-  set("#mcShoeL","ry",prop.footRy);set("#mcShoeR","ry",prop.footRy);
-  set("#mcUpperL","stroke",clothD);set("#mcUpperR","stroke",cloth);
-  set("#mcUpperL","stroke-width",prop.upperW);set("#mcUpperR","stroke-width",prop.upperW);
-  set("#mcTorso","stroke",cloth);set("#mcShorts","stroke",clothD);
-  set("#mcShorts","stroke-width",Math.round(prop.torsoW*.55));
-  set("#mcBelly","fill",s.cream);set("#mcBelly","rx",prop.bellyRx);set("#mcBelly","ry",prop.bellyRy);
-  set("#mcBelly","opacity",s.species==="penguin"?1:.92);
-  set("#mcForeL","stroke",s.shade);set("#mcForeR","stroke",s.fur);
-  set("#mcForeL","stroke-width",prop.foreW);set("#mcForeR","stroke-width",prop.foreW);
-  set("#mcHandL","fill",paw);set("#mcHandR","fill",paw);
-  set("#mcHandL","r",prop.handR);set("#mcHandR","r",prop.handR);
-  /* 頭＝示範版同一套動物繪圖縮小（同畫風同配件） */
-  const head=$("#mcHead");
-  if(head)head.innerHTML=`<g id="mcFace"><g transform="scale(${prop.head}) translate(-601 -322)">${headSVG(s,false)}${outfitSVG(s,false)}</g></g>`;
-  const tail=$("#mcTail");
-  if(tail)tail.innerHTML=tailSVG(s,false);
-}
 function syncConfirmBtn(){
   const btn=document.querySelector(".hero-confirm");if(!btn)return;
   const heroLocked=!heroUnlocked(HEROES[heroPreviewIdx]);
@@ -2809,6 +2769,9 @@ document.addEventListener("pointerdown",()=>{if(!isPhone)audio()},{once:true});
    訊息端到端加密（AES-GCM）：QR 一次性碼／重連憑證衍生金鑰，
    topic 只放其雜湊；手動房間碼用 ECDH 臨時金鑰交換。broker
    與 topic 訂閱者只能看到密文、IP 與時間，看不到內容。
+   即時影像小窗：影像手機在校準／遊戲／休息時送低解析 JPEG 幀
+   （180×240、約 5fps、同樣端到端加密），電腦只即時顯示在
+   「你」小窗比對、不儲存；幀塞車就丟幀，座標判定不受影響。
 ============================================================ */
 /* mqtt-client:start */
 function mqttClient(url,opts){
@@ -2822,6 +2785,7 @@ function mqttClient(url,opts){
   function send(u8){if(ws&&ws.readyState===1)ws.send(u8)}
   var api={
     get connected(){return connected},
+    buffered:function(){return ws?ws.bufferedAmount:0},
     publish:function(topic,payload){
       if(!connected)return false;
       send(packet(0x30,field(topic).concat(Array.from(enc.encode(payload)))));
@@ -3308,7 +3272,7 @@ window.rejectJoin=id=>{
   if(pj.conn.open)pj.conn.send({t:"reject",code:"denied",why:"電腦端沒有允許加入"});
   renderPanel();
 };
-const PHONE_MSGS=["hello","pose","motion","calibDone","calibSkip","recalib","pause","stop","ping","placement","cam"];
+const PHONE_MSGS=["hello","pose","motion","frame","calibDone","calibSkip","recalib","pause","stop","ping","placement","cam"];
 function numOk(v,lo,hi){return typeof v==="number"&&isFinite(v)&&v>=lo&&v<=hi}
 function onPhoneData(conn,d){
   if(!d||typeof d!=="object"||!PHONE_MSGS.includes(d.t))return;
@@ -3353,6 +3317,10 @@ function onPhoneData(conn,d){
     for(const i of [11,12,23,24]){const p=d.lm[i];
       if(!Array.isArray(p)||!numOk(p[0],-0.5,1.5)||!numOk(p[1],-0.5,1.5))return}
   }
+  if(d.t==="frame"){
+    if(role!=="vision"||typeof d.img!=="string"||d.img.length>70000||
+       d.img.slice(0,4)!=="/9j/"||!/^[A-Za-z0-9+/=]+$/.test(d.img))return;
+  }
   if(d.t==="motion"){
     if(role!=="motion")return;
     if(!["ax","ay","az","alpha","beta","gamma"].every(k=>numOk(d[k]||0,-60,400)))return;
@@ -3362,7 +3330,8 @@ function onPhoneData(conn,d){
     staleDegraded=false;G.degraded="";G.paused=false;G.resumeCalib=null;
     showCue(roleName(role)+"訊號回來了，繼續");renderPanel();sendStateToPhones();
   }
-  if(d.t==="pose"){SIG.pose=d.lm;SIG.poseT=now();derivePose()}
+  if(d.t==="frame"){onLiveFrame(d.img)}
+  else if(d.t==="pose"){SIG.pose=d.lm;SIG.poseT=now();derivePose()}
   else if(d.t==="motion"){if(d.placement==="hand"||d.placement==="pocket")G.placement=d.placement;SIG.motion=d;SIG.motionT=now();deriveMotion()}
   else if(d.t==="calibDone"){finishHostCalib(role,d.q)}
   else if(d.t==="calibSkip"){skipCalibRole(role)}
@@ -3389,14 +3358,39 @@ function onPhoneData(conn,d){
     camInfo={stage:String(d.stage||"").slice(0,60),model:String(d.model||"").slice(0,20),
       err:String(d.err||"").slice(0,80),seen:!!d.seen,
       conf:Math.max(0,Math.min(1,Number(d.conf)||0)),
-      sent:Math.max(0,Math.min(999999,Number(d.sent)||0))};
+      sent:Math.max(0,Math.min(999999,Number(d.sent)||0)),
+      frames:Math.max(0,Math.min(999999,Number(d.frames)||0))};
     camInfoT=now();updateHostSig();
   }
   else if(d.t==="ping"){conn.send({t:"pong"})}
 }
+/* ---------- 即時影像小窗（你） ----------
+   夥伴只示範；你的畫面在旁邊小窗即時比對。幀只顯示、不儲存，
+   訊號停 2.5 秒就淡出並清掉畫面，無影像時只剩夥伴示範。 */
+const LIVE={t:0};
+function liveFresh(){return LIVE.t&&now()-LIVE.t<2500}
+function onLiveFrame(img){
+  if(!["calibrate","play","rest"].includes(G.screen))return;
+  LIVE.t=now();
+  const el=$("#liveImg");if(el)el.src="data:image/jpeg;base64,"+img;
+  updateLiveView();
+}
+function updateLiveView(){
+  const box=$("#liveView");if(!box)return;
+  const show=["calibrate","play","rest"].includes(G.screen)&&
+    connState.vision==="on"&&G.mode!=="motion"&&G.mode!=="sim"&&liveFresh();
+  box.classList.toggle("show",!!show);
+  if(!show&&!liveFresh()){
+    const el=$("#liveImg");
+    if(el&&el.getAttribute("src"))el.removeAttribute("src"); /* 不留最後一幀 */
+  }
+}
+setInterval(()=>{if(!isPhone)updateLiveView()},600);
+function clearLive(){LIVE.t=0;updateLiveView()}
 function onPhoneGone(conn){
   const role=conn._role; if(!role||conns[role]!==conn)return;
   conns[role]=null;connState[role]="off";G.calib[role]=false;
+  if(role==="vision")clearLive();
   log(roleName(role)+" 斷線");updatePills();
   if(G.screen==="play"||G.screen==="rest"){
     G.degraded=role;G.paused=true;G.waitingReconnect=false;
@@ -3410,7 +3404,7 @@ window.releaseSlot=role=>{
   const old=conns[role];if(!old)return;
   old._role=null;try{old.close()}catch(e){}
   conns[role]=null;connState[role]="off";G.calib[role]=false;
-  if(role==="vision"){camInfo=null;SIG.pose=null;SIG.poseT=0}
+  if(role==="vision"){camInfo=null;SIG.pose=null;SIG.poseT=0;clearLive()}
   rotateToken(role);log(roleName(role)+" 槽位已釋放，等新手機掃碼");
   updatePills();renderPanel();sendStateToPhones();
 };
@@ -3425,7 +3419,8 @@ function hostSigText(){
     ?" · 手機："+(camInfo.err?camInfo.err:camInfo.stage||"已連線")
       +(camInfo.model?" · 模型"+({ready:"✓",loading:"載入中",error:"失敗",idle:"未載入"}[camInfo.model]||camInfo.model):"")
       +(camInfo.seen?" · 偵測到人 信心 "+camInfo.conf.toFixed(2):"")
-      +(camInfo.sent?" · 已送 "+camInfo.sent+" 次":""):"";
+      +(camInfo.sent?" · 已送 "+camInfo.sent+" 次":"")
+      +(camInfo.frames?" · 小窗 "+camInfo.frames+" 幀":""):"";
   return sig+cam;
 }
 function updateHostSig(){
@@ -3665,7 +3660,6 @@ function derivePose(){
   D._hipY=hipY;D._bodyH=bodyH;
   SIG.bufPose.push({hipY,hipX,inFrame:D.inFrame,t:now()});
   if(SIG.bufPose.length>60)SIG.bufPose.shift();
-  drawSkeleton();
 }
 function deriveMotion(){
   const m=SIG.motion;if(!m)return;
@@ -3756,16 +3750,7 @@ function deriveMotion(){
   cand.sort((a,b)=>b[2]-a[2]);
   if(cand.length)SIG.evidence.motion[cand[0][0]]={t,sign:cand[0][1]||0};
 }
-const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
-function drawSkeleton(){
-  const cv=$("#skeleton");if(cv.classList.contains("hidden")||!SIG.pose)return;
-  const ctx=cv.getContext("2d");ctx.clearRect(0,0,300,400);
-  ctx.strokeStyle="#4e8fb5";ctx.lineWidth=5;ctx.lineCap="round";
-  BONES.forEach(([a,b])=>{const p=lm(a),q=lm(b);if(!p||!q||p[3]<.2||q[3]<.2)return;
-    ctx.beginPath();ctx.moveTo((1-p[0])*300,p[1]*400);ctx.lineTo((1-q[0])*300,q[1]*400);ctx.stroke()});
-  ctx.fillStyle="#2f9e86";
-  [0,11,12,15,16,23,24,27,28].forEach(i=>{const p=lm(i);if(p&&p[3]>.2){ctx.beginPath();ctx.arc((1-p[0])*300,p[1]*400,6,0,7);ctx.fill()}});
-}
+
 
 
 /* ---------- 動態平衡：光圈左右移動，重心跟著走 ----------
@@ -4364,7 +4349,7 @@ function updateHUD(){
   const total=G.course.reduce((a,e)=>a+goalOf(e),0);
   const done=G.course.slice(0,G.exIdx).reduce((a,e)=>a+goalOf(e),0)+G.count;
   $("#progBar").style.width=(G.screen==="done"?100:clamp(done/total*100,0,100))+"%";
-  $("#skeleton").classList.toggle("hidden",!((G.screen==="play"||G.screen==="rest")&&connState.vision==="on"&&G.mode!=="motion"&&G.mode!=="sim"&&SIG.pose&&now()-SIG.poseT<2500));
+  updateLiveView();
 }
 let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0};
 let demoClock=0,lastFrameT=0;
@@ -4483,166 +4468,17 @@ function demoPose(type,t){
   }
   return d;
 }
-/* ================= 陪練夥伴即時鏡像 =================
-   沒有玩家角色：陪練夥伴本人由影像手機 landmarks（只傳座標、影像不離開手機）
-   即時驅動，肩肘腕髖膝踝映射到夥伴關節、關節點標在夥伴身上，
-   鏡像方向與照鏡子一致（你舉右手，夥伴同側舉手）。
-   座標以髖中心為原點、身高正規化，EMA 平滑防抖；
-   信心低的關節保持上一姿勢、鏡像版整體淡出，漸回示範版帶動作；
-   肢段長度夾限，不穿模不折斷。雙手機時影像負責鏡像、體感負責判定加分。 */
-const MIR_REST={0:[0,-.54],11:[-.11,-.38],12:[.11,-.38],13:[-.17,-.18],14:[.17,-.18],
-  15:[-.19,.02],16:[.19,.02],23:[-.07,0],24:[.07,0],25:[-.09,.31],26:[.09,.31],
-  27:[-.10,.62],28:[.10,.62]};
-const MIR={w:0,conf:0,center:0,twist:0,bounce:0,joints:{},vis:{}};
-Object.keys(MIR_REST).forEach(i=>{MIR.joints[i]=MIR_REST[i].slice();MIR.vis[i]=0});
-function mirClampSeg(p,parent,minL,maxL){
-  let dx=p[0]-parent[0],dy=p[1]-parent[1];
-  const len=Math.hypot(dx,dy)||.0001,cl=clamp(len,minL,maxL);
-  return[parent[0]+dx/len*cl,parent[1]+dy/len*cl];
-}
-function updateMirror(dt){
-  const age=SIG.pose?now()-SIG.poseT:1e9;
-  const screenOk=["connect","calibrate","play"].includes(G.screen);
-  const active=screenOk&&G.mode!=="sim"&&G.mode!=="motion"&&SIG.pose&&age<1400;
-  let confT=0;
-  if(active){
-    const P=SIG.pose,visOf=i=>{const p=P[i];return p&&typeof p[3]==="number"?p[3]:0};
-    const ls=P[11],rs=P[12],lh=P[23],rh=P[24];
-    if(ls&&rs&&lh&&rh){
-      const hipX=(lh[0]+rh[0])/2,hipY=(lh[1]+rh[1])/2,shY=(ls[1]+rs[1])/2;
-      const la=P[27],ra=P[28];
-      const bodyH=Math.max(.15,((la?la[1]:hipY+.3)+(ra?ra[1]:hipY+.3))/2-shY,(hipY-shY)*2.45);
-      /* 正規化鏡像座標：X 正＝畫面右（玩家右手在右），Y 正＝往下，單位＝身高 */
-      const norm=i=>{const p=P[i];if(!p)return null;
-        return[clamp((hipX-p[0])/bodyH,-.78,.78),clamp((p[1]-hipY)/bodyH,-1.08,.74)]};
-      const tgt={};
-      Object.keys(MIR_REST).forEach(i=>{tgt[i]=norm(+i)||MIR.joints[i].slice()});
-      /* 肢段長度夾限：短手短腳比例自然，追蹤跳點不折斷肢體 */
-      tgt[13]=mirClampSeg(tgt[13],tgt[11],.09,.30);tgt[15]=mirClampSeg(tgt[15],tgt[13],.09,.30);
-      tgt[14]=mirClampSeg(tgt[14],tgt[12],.09,.30);tgt[16]=mirClampSeg(tgt[16],tgt[14],.09,.30);
-      tgt[25]=mirClampSeg(tgt[25],tgt[23],.12,.40);tgt[27]=mirClampSeg(tgt[27],tgt[25],.12,.40);
-      tgt[26]=mirClampSeg(tgt[26],tgt[24],.12,.40);tgt[28]=mirClampSeg(tgt[28],tgt[26],.12,.40);
-      const baseA=1-Math.exp(-dt/112); /* 60fps 插值平滑，landmark 約 15fps 傳輸 */
-      Object.keys(MIR_REST).forEach(i=>{
-        const v=visOf(+i);
-        MIR.vis[i]+=(v-MIR.vis[i])*(1-Math.exp(-dt/160));
-        if(v<.12)return; /* 信心太低：保持上一姿勢，不亂跳 */
-        const a=baseA*clamp(v*1.7,0,1),j=MIR.joints[i];
-        j[0]+=(tgt[i][0]-j[0])*a;j[1]+=(tgt[i][1]-j[1])*a;
-      });
-      confT=clamp((visOf(11)+visOf(12)+visOf(23)+visOf(24))/4*1.5,0,1);
-      const centerT=SIG.poseBase?D.center:clamp((.5-hipX)/bodyH*1.1,-1,1);
-      MIR.center+=(centerT-MIR.center)*(1-Math.exp(-dt/130));
-      const shW=Math.max(.05,Math.abs(ls[0]-rs[0]));
-      const headTurn=P[0]?clamp((hipX-P[0][0])/shW*.55,-1,1):0;
-      const twistT=clamp(((rs[2]||0)-(ls[2]||0))*2.6+headTurn*.5,-1,1);
-      MIR.twist+=(twistT-MIR.twist)*(1-Math.exp(-dt/150));
-      const rise=SIG.poseBase?clamp((SIG.poseBase.hipY-hipY)/bodyH*1.5,0,1):0;
-      const liftL=clamp((.62-MIR.joints[27][1])/.4,0,1),liftR=clamp((.62-MIR.joints[28][1])/.4,0,1);
-      const bounceT=clamp(rise*38+Math.min(liftL,liftR)*15,0,44);
-      MIR.bounce+=(bounceT-MIR.bounce)*(1-Math.exp(-dt/95));
-    }
-  }else{
-    Object.keys(MIR.vis).forEach(i=>{MIR.vis[i]+=(0-MIR.vis[i])*(1-Math.exp(-dt/300))});
-  }
-  MIR.conf+=(confT-MIR.conf)*(1-Math.exp(-dt/220));
-  const wT=active&&confT>.12?1:0;
-  MIR.w+=(wT-MIR.w)*(1-Math.exp(-dt/(wT>MIR.w?190:680))); /* 淡入快、淡出慢漸回示範 */
-  if(MIR.w<.004)MIR.w=0;
-}
-function syncMirrorChar(a,t){
-  const g=$("#mirrorChar");if(!g)return;
-  /* 只在影像進來時出現（連線／校準／遊戲中）；首頁／選角只有示範版一隻夥伴 */
-  if(MIR.w<=0){g.setAttribute("opacity",0);g.style.visibility="hidden";return}
-  g.style.visibility="visible";
-  const J=MIR.joints,bounce=MIR.bounce,center=MIR.center,twist=MIR.twist;
-  /* 本地座標：髖中心 (0,-150)，X 單位 265、Y 單位 250（圓潤短比例） */
-  const pt=i=>[J[i][0]*265,-150+J[i][1]*250];
-  const P={};Object.keys(MIR_REST).forEach(i=>{P[i]=pt(+i)});
-  /* 腳踏實地：較低的腳踝貼地面（蹲下身體跟著降、抬膝另一腳站穩），跳起再離地 */
-  const shiftY=-Math.max(P[27][1],P[28][1])-bounce;
-  Object.keys(P).forEach(i=>{P[i][1]+=shiftY});
-  const hipC=[(P[23][0]+P[24][0])/2,(P[23][1]+P[24][1])/2];
-  const shC=[(P[11][0]+P[12][0])/2,(P[11][1]+P[12][1])/2];
-  const torsoLen=Math.max(40,Math.hypot(shC[0]-hipC[0],shC[1]-hipC[1]));
-  const dir=[(shC[0]-hipC[0])/torsoLen,(shC[1]-hipC[1])/torsoLen];
-  const torsoDeg=Math.atan2(dir[0],-dir[1])*180/Math.PI;
-  const f=n=>n.toFixed(1),seg=(p,q)=>"M"+f(p[0])+" "+f(p[1])+" L"+f(q[0])+" "+f(q[1]);
-  const set=(id,d)=>{const el=$(id);if(el)el.setAttribute("d",d)};
-  set("#mcLegL",seg(P[23],P[25])+" L"+f(P[27][0])+" "+f(P[27][1]));
-  set("#mcLegR",seg(P[24],P[26])+" L"+f(P[28][0])+" "+f(P[28][1]));
-  set("#mcUpperL",seg(P[11],P[13]));set("#mcUpperR",seg(P[12],P[14]));
-  set("#mcForeL",seg(P[13],P[15]));set("#mcForeR",seg(P[14],P[16]));
-  set("#mcTorso",seg([hipC[0]+dir[0]*26,hipC[1]+dir[1]*26],shC));
-  set("#mcShorts",seg(P[23],P[24]));
-  /* 轉體時肩寬變窄，軀幹跟著收窄，讀得出轉向 */
-  const prop=MIRROR_PROP[curMirror?curMirror.species:"cat"]||MIRROR_PROP.cat;
-  const shWidth=clamp(Math.hypot(P[12][0]-P[11][0],P[12][1]-P[11][1])/62,.66,1.06);
-  $("#mcTorso").setAttribute("stroke-width",(prop.torsoW*shWidth).toFixed(1));
-  /* 尾巴跟著髖部擺：轉體反甩、傾斜修正，物種剪影一眼可辨 */
-  const tailEl=$("#mcTail");
-  if(tailEl&&curMirror){
-    const sway=clamp(-twist*16+torsoDeg*.55+(G.reduceMotion?0:Math.sin(t/640)*4),-30,30);
-    const ts=curMirror.species==="fox"?.5:curMirror.species==="rabbit"?.55:.6;
-    tailEl.setAttribute("transform","translate("+f(hipC[0]+12)+" "+f(hipC[1]-4)+") rotate("+f(sway)+
-      ") scale("+ts+") translate("+(-curMirror.tailPivot[0])+" "+(-curMirror.tailPivot[1])+")");
-  }
-  const belly=$("#mcBelly");
-  belly.setAttribute("cx",f(hipC[0]+dir[0]*torsoLen*.42));
-  belly.setAttribute("cy",f(hipC[1]+dir[1]*torsoLen*.42));
-  belly.setAttribute("transform","rotate("+f(torsoDeg)+" "+f(hipC[0]+dir[0]*torsoLen*.42)+" "+f(hipC[1]+dir[1]*torsoLen*.42)+")");
-  [[ "#mcHandL",15],["#mcHandR",16]].forEach(([id,j])=>{
-    const el=$(id);el.setAttribute("cx",f(P[j][0]));el.setAttribute("cy",f(P[j][1]))});
-  [[ "#mcShoeL",27,25,-1],["#mcShoeR",28,26,1]].forEach(([id,ank,knee,side])=>{
-    const el=$(id),sx=P[ank][0]+side*7,sy=P[ank][1]+7;
-    const ang=clamp(Math.atan2(P[ank][0]-P[knee][0],Math.max(18,P[ank][1]-P[knee][1]))*180/Math.PI,-42,42);
-    el.setAttribute("cx",f(sx));el.setAttribute("cy",f(sy));
-    el.setAttribute("transform","rotate("+f(ang*.55)+" "+f(sx)+" "+f(sy)+")")});
-  const headC=[shC[0]+dir[0]*66+twist*7,shC[1]+dir[1]*66];
-  const head=$("#mcHead");
-  head.setAttribute("transform","translate("+f(headC[0])+" "+f(headC[1])+") rotate("+f(clamp(torsoDeg,-34,34)*.72)+")");
-  const faceEl=$("#mcFace");
-  if(faceEl)faceEl.setAttribute("transform","translate("+f(twist*13)+" 0)");
-  /* 關節點：肩肘腕髖膝踝，信心低變淡；校準清楚、遊戲中輕量 */
-  const calib=G.screen!=="play";
-  document.querySelectorAll("#mcDots circle").forEach(c=>{
-    const j=c.getAttribute("data-j");
-    c.setAttribute("cx",f(P[j][0]));c.setAttribute("cy",f(P[j][1]));
-    c.setAttribute("r",calib?7.5:5.2);
-    c.setAttribute("stroke-width",calib?3:2.2);
-    c.setAttribute("opacity",(clamp((MIR.vis[j]-.06)/.5,0,1)*(calib?.98:.6)).toFixed(2));
-  });
-  const spread=Math.abs(P[28][0]-P[27][0]);
-  const shadow=$("#mcShadow");
-  shadow.setAttribute("cx",f((P[27][0]+P[28][0])/2));
-  shadow.setAttribute("rx",f(clamp(62+spread*.42-bounce*.7,44,128)));
-  shadow.setAttribute("opacity",clamp(.27-bounce*.0035,.12,.27).toFixed(2));
-  /* 夥伴主位：站在示範版同一位置接手（平衡站跟著重心位移 a.bx 對齊光圈） */
-  const balNow=G.screen==="play"&&cur()&&cur().type==="balance";
-  const cx=601+a.ox+(balNow?a.bx:center*34);
-  const groundY=583+a.oy;
-  g.setAttribute("transform","translate("+f(cx)+" "+f(groundY)+") scale("+f(a.hs*.95)+")");
-  g.setAttribute("opacity",(MIR.w*(.3+.7*MIR.conf)).toFixed(3));
-}
 function animate(){
   requestAnimationFrame(animate);
   detect();
   const t=now(), dt=Math.min(80,t-(lastFrameT||t)); lastFrameT=t;
   if(!(G.screen==="play"&&G.paused))demoClock+=dt;
   mgTick(dt);
-  updateMirror(Math.max(1,dt));
   const hasV=SIG.pose&&now()-SIG.poseT<2500, hasM=SIG.motion&&now()-SIG.motionT<2500;
-  /* 夥伴鏡像已站出來時收起小骨架窗，畫面保持輕量；訊號弱時骨架窗回來幫忙對位 */
-  if(!hasV||(G.screen!=="play"&&G.screen!=="rest")||MIR.w>.45)$("#skeleton").classList.add("hidden");
+  /* 夥伴只做示範動畫（正常比例），不被你的座標拉變形；
+     你的畫面在旁邊「你」小窗即時比對。鍵盤模擬保留一點回饋。 */
   let u={crouch:0,lean:0,arm:0,twist:0};
-  if(G.mode==="sim"){u={crouch:SIG.sim.crouch,lean:SIG.sim.lean,arm:SIG.sim.arm,twist:SIG.sim.twist}}
-  else{
-    if(hasV){u.crouch=D.crouch;u.lean=D.lean;u.arm=D.armUp;u.twist=D.twist}
-    if(hasM){u.lean=hasV?u.lean:(D.mLean||0);u.twist=Math.abs(u.twist)>.1?u.twist:(D.mTwist||0);
-      if(!hasV){u.arm=-(D.mTilt||0);u.crouch=clamp((9.8-(D.mag||9.8))/6,0,.7)}}
-    /* 鏡像接手時示範版淡出中，只留一點共感晃動，不跟鏡像搶動作 */
-    if(MIR.w>0){const keep=1-MIR.w*.86;u.crouch*=keep;u.lean*=keep;u.arm*=keep;u.twist*=keep}
-  }
+  if(G.mode==="sim")u={crouch:SIG.sim.crouch,lean:SIG.sim.lean,arm:SIG.sim.arm,twist:SIG.sim.twist};
   const balActive=G.screen==="play"&&cur()&&cur().type==="balance";
   if(balActive)updateBalance(dt,hasV,hasM);
   const balNow=G.screen==="play"&&cur()&&cur().type==="balance";
@@ -4703,6 +4539,7 @@ function animate(){
     ox:window.innerWidth<=900?0:
        G.screen==="hero"?0:
        G.screen==="home"?175:
+       G.screen==="calibrate"&&liveFresh()?-275:
        ["preview","sense","connect","calibrate","done","about","howto"].includes(G.screen)?-195:0,
   };
   if(G.screen==="hero"&&!heroDragging)heroOffset+=(0-heroOffset)*(G.reduceMotion?.5:.16); /* 吸附回正 */
@@ -4716,10 +4553,9 @@ function animate(){
   const turn=(G.screen==="done"&&hero.species==="dog"&&!G.reduceMotion)
     ?.38+.62*Math.abs(Math.cos(t/460)):1;
   const avEl=$("#avatar");
-  /* 示範版與鏡像版交叉淡入淡出：影像進來夥伴本人跟著你動，影像斷了漸回示範 */
   const lockedPrev=G.screen==="hero"&&!heroUnlocked(hero);
-  avEl.style.opacity=((lockedPrev?.32:1)*(1-MIR.w)).toFixed(3);
-  avEl.style.visibility=MIR.w>=.999?"hidden":"visible";
+  avEl.style.opacity=(lockedPrev?.32:1).toFixed(3);
+  avEl.style.visibility="visible";
   const heroShift=G.screen==="hero"?heroOffset*(window.innerWidth<=900?1.15:.82):0;
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
@@ -4785,7 +4621,7 @@ function animate(){
   if(sh){const lift=clamp(a.bounce,0,30);
     sh.setAttribute("transform",`translate(${a.ox+a.bx+a.lean*24+heroShift} ${a.oy-12*(1-a.hs)})`);
     sh.setAttribute("rx",(122-lift*1.4)*a.hs);
-    sh.setAttribute("opacity",((.32-lift*.005)*(1-MIR.w)).toFixed(3));}
+    sh.setAttribute("opacity",(.32-lift*.005).toFixed(3));}
   const mouth=$("#mouth");
   if(mouth){const happy=G.combo>=5||now()<MG.happyUntil||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
     mouth.setAttribute("d",hero.species==="penguin"?"M601 362 Q601 362 601 362"
@@ -4811,7 +4647,6 @@ function animate(){
       `translate(${601+side*gap+heroShift*.55} ${572+baseOy+idle*.5}) scale(${sc}) translate(-601 -572)`);
   });
   syncBalanceUI(a);
-  syncMirrorChar(a,t);
   syncMiniGame(a,t);
 }
 
@@ -5025,7 +4860,7 @@ function renderPanel(){
         <div class="mode" style="cursor:default"><span class="ic vision">${IC.phone}</span>
           <span><b>2 · 手機加入</b><span class="d">掃 QR，或手機開同一個遊戲輸入房間碼</span></span></div>
         <div class="mode" style="cursor:default"><span class="ic motion">${IC.motion}</span>
-          <span><b>3 · 跟著動</b><span class="d">看大畫面做動作，自動計次；做到一半也算</span></span></div>
+          <span><b>3 · 跟著動</b><span class="d">夥伴示範、旁邊小窗是你，跟著做自動計次</span></span></div>
       </div>
       <div class="spacer"></div>
       <button class="btn" onclick="pickPlay('daily')">開始今日任務</button>
@@ -5099,7 +4934,7 @@ function renderPanel(){
       <p class="sub">可能是網路不穩，會自動重試；也可以先用鍵盤試玩。</p>
       <button class="btn" onclick="retryPeer()">立刻重試</button>
       <button class="btn ghost" style="margin-top:10px" onclick="startSim()">鍵盤試玩</button>
-      <p class="safety">影像只在手機上處理、不離開裝置。座標與感測訊息端到端加密，經公開連線伺服器轉送密文；伺服器會看到兩台裝置的 IP 與連線時間，看不到影像與內容。</p>`;
+      <p class="safety">即時影像加密傳到你自己的電腦小窗比對，不儲存。訊息端到端加密，經公開連線伺服器轉送密文；伺服器會看到兩台裝置的 IP 與連線時間，看不到影像與內容。</p>`;
   }
   else if(G.screen==="connect"){
     const roles=neededRoles();
@@ -5136,11 +4971,11 @@ function renderPanel(){
     if(G.mode==="dual"&&someOn&&!allOn)
       h+=`<button class="btn ghost" style="margin-top:10px" onclick="startSingle()">先用這台開始</button>`;
     h+=`<button class="linkbtn" onclick="setScreen('sense')">← 換感測方式</button>
-      <p class="privacy-line">影像只在手機處理；訊息端到端加密轉送</p>`;
+      <p class="privacy-line">影像加密傳到你的電腦比對 · 不儲存</p>`;
   }
   else if(G.screen==="calibrate"){
     const roles=neededRoles();
-    h+=`<h1>校準</h1><p class="sub">${roles.includes("vision")?"站好校準，揮揮手——夥伴會跟著你動，關節點亮起就是看見你了。影像只在手機處理。":"站好校準，雙手握好手機。"}</p>`;
+    h+=`<h1>校準</h1><p class="sub">${roles.includes("vision")?"站好，退後全身入鏡——左邊夥伴示範，旁邊小窗是你，即時比對。":"站好校準，雙手握好手機。"}</p>`;
     roles.forEach(r=>{
       const hint=r==="vision"?"站好，退後一點":"雙手握好，站好";
       h+=`<div class="checkrow"><span style="color:${roleColor(r)}">●</span>
@@ -5322,11 +5157,11 @@ function renderPanel(){
         <p class="setnote">課表為原創編排，只參考公開原則：ACSM（頻率、強度、時間、類型、總量、漸進；主要部位每週至少 2 天，銀髮加平衡與柔軟度）、AFAA（暖身、主訓練、緩和；進階與退階）、TPI（活動度與穩定度，檢測為自我評估非正式檢測）、EXOS／IUSCA（需求、動作種類、評估、訓練、恢復）、Yoga Alliance／Pilates Method Alliance／NPCP／MBSR／NCCIH（呼吸緩和原則）。</p>
         <p class="setnote">不是認證、背書或正式課程，也不是醫療診斷；機構名稱為其所有。疼痛、頭暈、胸悶請立刻停止，必要時諮詢醫師或物理治療師。</p>`);
     h+=fold("privacy","隱私",`
-        <p class="setnote">影像只在手機上處理、不離開裝置，電腦只收到關節座標與感測訊息。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
+        <p class="setnote">即時影像加密傳到你自己的電腦，在「你」小窗即時比對，不儲存、不公開，訊號中斷就清掉畫面；判定仍用關節座標計次。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
         <p class="setnote">進度存在這台瀏覽器，清除瀏覽資料會消失；進度碼可跨裝置還原。接力／挑戰／進度碼是本機代碼，非雲端同步，無法防偽造。</p>
         <p class="setnote">疼痛、頭暈請立刻停止；本遊戲不是醫療診斷。平衡在單體感模式為估算。</p>`);
     h+=fold("connection","連線與授權",`
-        <p class="setnote">連線經公開 MQTT broker 轉送（Mosquitto、HiveMQ、EMQX 的公開測試伺服器，電腦同時連三家、手機自動挑能通的）。訊息端到端加密（AES-GCM）：掃 QR 時金鑰由 QR 一次性加入碼衍生，訊息路徑（topic）只放加入碼的雜湊、連上後再換隨機路徑；手動輸入房間碼時用 ECDH 臨時金鑰交換加密，手機與電腦會顯示同一組確認碼，核對相同、電腦按「允許」後才開始傳感測資料。broker 會看到兩台裝置的 IP、連線時間與密文，看不到關節座標、感測值與影像。QR 含一次性加入碼，10 分鐘到期、連上後換新。手機的重連憑證（綁角色、20 分鐘、一次性）只存該分頁 sessionStorage，關閉分頁清除，不長期保存。電腦頁面重新載入後，房間碼與重連憑證表會消失，需重新掃碼連線。</p>
+        <p class="setnote">連線經公開 MQTT broker 轉送（Mosquitto、HiveMQ、EMQX 的公開測試伺服器，電腦同時連三家、手機自動挑能通的）。訊息端到端加密（AES-GCM）：掃 QR 時金鑰由 QR 一次性加入碼衍生，訊息路徑（topic）只放加入碼的雜湊、連上後再換隨機路徑；手動輸入房間碼時用 ECDH 臨時金鑰交換加密，手機與電腦會顯示同一組確認碼，核對相同、電腦按「允許」後才開始傳感測資料。broker 會看到兩台裝置的 IP、連線時間與密文，看不到關節座標、感測值與即時影像幀。影像幀只在校準／遊戲／休息時傳送（低解析、約 5fps），電腦只即時顯示、不儲存。QR 含一次性加入碼，10 分鐘到期、連上後換新。手機的重連憑證（綁角色、20 分鐘、一次性）只存該分頁 sessionStorage，關閉分頁清除，不長期保存。電腦頁面重新載入後，房間碼與重連憑證表會消失，需重新掃碼連線。</p>
         <p class="setnote">外部載入：影像手機從 jsDelivr CDN 載入 MediaPipe Pose（主程式有 SRI 完整性檢查，模型／WASM 檔無 SRI；jsDelivr 失敗時改從 unpkg 載入同一版本），CDN 會看到手機 IP。QR 元件內建於本頁，載入失敗時才改從 CDN 載入（有 SRI 檢查）。字體由 Google Fonts 載入（Noto Sans TC／Noto Serif TC），Google 會看到裝置 IP；載入失敗時自動改用系統字體。</p>`);
     h+=fold("license","開源授權",`
         <p class="setnote">qrcode-generator（MIT）<a class="liclink" href="https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>；MediaPipe Pose（Apache-2.0）<a class="liclink" href="https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>。</p>
@@ -5667,7 +5502,7 @@ function renderPhone(){
   if(!P.permitted){
     if(P.role==="vision"){
       phoneUI(`${roleHead()}<h1>開啟相機</h1>
-        <p class="sub">✓ 已連上電腦。放電腦旁，退後 2–3 公尺全身入鏡。影像不離開手機，只傳關節座標。</p>
+        <p class="sub">✓ 已連上電腦。放電腦旁，退後 2–3 公尺全身入鏡。影像加密傳到你的電腦小窗比對，不儲存。</p>
         <div class="bigstate"><div class="stateorb">${IC.vision}</div></div>
         ${P.camErr?`<p class="camerr">${esc(P.camErr)}</p>`:""}
         <p class="camstatus" id="camStatus">${esc(camStatusText())}</p>${diagHTML()}
@@ -5699,7 +5534,6 @@ function renderPhone(){
   else if(screen==="done"){title="完成！";sub="看電腦結算";orb="★"}
   else if(screen==="calibrate"&&P.calibDone){title="校準完成";sub="等電腦開始";orb="✓"}
   const camHTML=P.role==="vision"?`<div id="camwrap"><video id="cam" playsinline muted autoplay></video>
-    <canvas id="camoverlay" width="480" height="640"></canvas>
     <div class="camhint" id="camhint">${esc(P.det||"全身入鏡就好")}</div></div>
     <p class="camstatus" id="camStatus">${esc(camStatusText())}</p>${diagHTML()}
     ${P.modelState==="error"?`<button class="btn" style="margin-top:10px" onclick="retryPoseModel()">重試載入偵測模型（相機不用重開）</button>`:""}
@@ -5779,7 +5613,7 @@ setInterval(()=>{if(!isPhone||!(P.connected||P.waiting))return;
   phoneSend({t:"ping"});
   if(P.connected&&P.role==="vision")phoneSend({t:"cam",stage:P.camStage||(P.permitted?"相機已開":"等開啟相機"),
     model:P.modelState,err:P.camErrName?("相機錯誤 "+P.camErrName):(P.modelErr||""),
-    seen:!!P.poseSeen,conf:P.poseConf||0,sent:P.poseSent||0});
+    seen:!!P.poseSeen,conf:P.poseConf||0,sent:P.poseSent||0,frames:P.frameSent||0});
 },2000); /* 心跳＋影像管線狀態：主機靠它分辨訊號中斷與相機/模型卡在哪一步 */
 setInterval(()=>{
   if(!isPhone||!P.lastHostMsg)return;
@@ -6015,6 +5849,15 @@ async function connectPhone(auto){
         (async()=>{if(client.connected&&P._key)client.publish(topic,await encMsg(P._key,m))})().catch(()=>{});
         return;
       }
+      if(m.t==="frame"){ /* 即時影像幀：不排隊、塞車丟幀，永遠只送最新畫面，不拖慢座標 */
+        if(P._frameBusy||client.buffered()>65536)return;
+        P._frameBusy=true;
+        (async()=>{try{
+          if(client.connected&&P._key){client.publish(topic,await encMsg(P._key,m));
+            P.frameSent=(P.frameSent||0)+1}
+        }finally{P._frameBusy=false}})().catch(()=>{P._frameBusy=false});
+        return;
+      }
       if((m.t==="pose"||m.t==="motion")&&(P._txPending||0)>3)return; /* 佇列塞車就丟舊座標，只送最新 */
       P._txPending=(P._txPending||0)+1;
       P._txChain=(P._txChain||Promise.resolve()).then(async()=>{
@@ -6165,7 +6008,7 @@ function camStatusText(){
   const cam=P.stream?"相機 ✓":P.camStage&&P.camStage.includes("開啟")?"相機開啟中…":"相機未開";
   const model={ready:"模型 ✓",loading:"模型載入中…",error:"模型失敗（可重試）",idle:"模型未載入"}[P.modelState]||P.modelState;
   const person=P.poseSeen?"偵測到人 ✓ 信心 "+(P.poseConf||0).toFixed(2):"未偵測到人";
-  return "連線 ✓ · "+cam+" · "+model+" · "+person+" · 已送 "+(P.poseSent||0)+" 次";
+  return "連線 ✓ · "+cam+" · "+model+" · "+person+" · 已送 "+(P.poseSent||0)+" 次"+(P.frameSent?" · 小窗 "+P.frameSent+" 幀":"");
 }
 function updateCamStatus(){
   const el=$("#camStatus");if(el)el.textContent=camStatusText();
@@ -6365,13 +6208,7 @@ function onPoseResults(res){
   P.poseResultT=now();
   if(P.modelState!=="ready"){P.modelState="ready";P.modelRetry=0;P.modelErr="";setDiag("");
     setCamStage("偵測運作中 ✓");renderPhone();attachCamVideo()}
-  const lm=res&&res.poseLandmarks;
-  const cv=$("#camoverlay");
-  if(cv){const ctx=cv.getContext("2d");ctx.clearRect(0,0,480,640);
-    if(lm){ctx.strokeStyle="#4e8fb5";ctx.lineWidth=5;ctx.lineCap="round";
-      BONES.forEach(([a,b])=>{const p=lm[a],q=lm[b];
-        if(p&&q&&p.visibility>.15&&q.visibility>.15){ctx.beginPath();
-          ctx.moveTo((1-p.x)*480,p.y*640);ctx.lineTo((1-q.x)*480,q.y*640);ctx.stroke()}})}}
+  const lm=res&&res.poseLandmarks; /* 預覽只留入鏡框，不畫關節點 */
   if(!lm||!lm[11]||!lm[23]){
     P.poseSeen=false;P.poseConf=0;P.lastInFrame=false;
     P.det="沒看到人：退後一點、光線亮一點";updateCamStatus();return;
@@ -6388,6 +6225,50 @@ function onPoseResults(res){
   if(now()-lastPoseSend>80){lastPoseSend=now();
     phoneSend({t:"pose",lm:slim,ts:Date.now()})}
 }
+/* ---------- 即時影像小窗幀 ----------
+   校準／遊戲／休息時，低解析 JPEG 幀加密傳到自己電腦的「你」小窗比對，
+   不儲存。180×240、約 5fps（公開 broker 實測：再大再快就掉幀，
+   小幀有效幀率反而高）；前鏡頭左右翻轉成照鏡子方向。
+   抓幀失敗或塞車就跳過這一幀，判定座標照常送、永遠優先。 */
+const frameCanvas=document.createElement("canvas");
+frameCanvas.width=180;frameCanvas.height=240;
+let frameCaptureBusy=false;
+setInterval(()=>{
+  if(!isPhone||P.role!=="vision"||!P.connected||!P.permitted||!P.stream)return;
+  const scr=P.hostState?P.hostState.screen:"";
+  if(!P.calibrating&&!["calibrate","play","rest"].includes(scr))return;
+  if(document.hidden||frameCaptureBusy||P._frameBusy)return;
+  const v=$("#cam");
+  if(!v||v.readyState<2||!v.videoWidth||v.paused)return;
+  frameCaptureBusy=true;
+  try{
+    const ctx=frameCanvas.getContext("2d");
+    const vw=v.videoWidth,vh=v.videoHeight,target=3/4;
+    let sw=vw,sh=vh,sx=0,sy=0;
+    if(vw/vh>target){sw=vh*target;sx=(vw-sw)/2}else{sh=vw/target;sy=(vh-sh)/2}
+    ctx.save();
+    if(P.facing==="user"){ctx.translate(180,0);ctx.scale(-1,1)}
+    ctx.drawImage(v,sx,sy,sw,sh,0,0,180,240);
+    ctx.restore();
+    const done=url=>{
+      frameCaptureBusy=false;
+      if(!url)return;
+      /* 品質自適應：幀太大就降品質、太小就升回，維持小窗清楚又不塞通道 */
+      if(url.length>20000)P._frameQ=Math.max(.3,(P._frameQ||.45)-.07);
+      else if(url.length<10000)P._frameQ=Math.min(.55,(P._frameQ||.45)+.03);
+      if(url.length<60000)phoneSend({t:"frame",img:url.slice(url.indexOf(",")+1)});
+    };
+    if(frameCanvas.toBlob){
+      frameCanvas.toBlob(b=>{
+        if(!b){frameCaptureBusy=false;return}
+        const r=new FileReader();
+        r.onload=()=>done(String(r.result||""));
+        r.onerror=()=>{frameCaptureBusy=false};
+        r.readAsDataURL(b);
+      },"image/jpeg",P._frameQ||.45);
+    }else done(frameCanvas.toDataURL("image/jpeg",P._frameQ||.45));
+  }catch(e){frameCaptureBusy=false}
+},180);
 window.flipCamera=()=>{
   P.facing=P.facing==="user"?"environment":"user";
   camReopenN=0;
