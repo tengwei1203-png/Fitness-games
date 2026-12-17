@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-4%20-4%20108%20108%22%3E%3Cstyle%3E.f%7Bfill%3A%233d6390%7D.a%7Bfill%3Anone%3Bstroke%3A%233d6390%3Bstroke-width%3A8%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%7D%3C%2Fstyle%3E%3Cpath%20class%3D%22f%22%20fill-rule%3D%22evenodd%22%20d%3D%22M12.5%2032.5L49%2032.5L48%2062L12%2062Z%20M19.5%2039L42.5%2039L42.2%2045L19.2%2045Z%20M19%2050.5L42%2050.5L41.7%2056.5L18.7%2056.5Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M13%2013L50%209L52%2017.5L15%2021.5Z%20M10%2022L51.5%2022L51%2030.5L9.5%2030.5Z%20M10.5%2064.5L46%2064.5L45.5%2071L10%2071Z%20M6.5%2073.5L41%2068L43%2067.5L37%2074.5L7%2080Z%20M29%2014.5L36.5%2013.5L34.5%2073L27%2073Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M50.5%2028L68%2028L56.5%2056.5L80%2071.5L54.5%2098L51%2093.5L63.5%2073.5L45%2063.5L57.5%2035L50%2035Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M48.5%2067.5L37.5%2084L1%2099L4%2092L31.5%2080.5L40.5%2070Z%22%2F%3E%3Cpath%20class%3D%22a%22%20d%3D%22M66.5%2040.5Q68.5%2050%2073%2051.5Q84.5%2045.5%2096.5%2031%22%2F%3E%3Ccircle%20class%3D%22f%22%20cx%3D%2268%22%20cy%3D%2213.5%22%20r%3D%2210%22%2F%3E%3C%2Fsvg%3E">
-<title>動了嗎？系列・動起來！</title>
+<title>動起來！</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -75,24 +75,15 @@ body[data-screen="done"] #sunGlow{opacity:1}
 .logo{color:var(--ink)}
 .pills{margin-left:auto;display:flex;gap:8px;align-items:center}
 .logo{white-space:nowrap;display:flex;align-items:center;gap:12px}
-/* 「動了嗎？」原 Logo（GU 自己的作品，授權沿用）：橫向文字標誌、無外框無徽章。
-   「動」為原站向量（左重右力：重部完整筆畫＋力部奔跑人形）鋼藍 #3d6390 向右傾斜，
-   「了嗎」近黑粗黑體、「？」鋼藍，下方短底線落在「了」偏右至「嗎」之間。 */
-.dlm{display:inline-flex;flex-direction:column;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  font-weight:900;line-height:1;color:#191d1b;white-space:nowrap;flex:none}
-.dlm-row{display:flex;align-items:baseline;letter-spacing:.05em}
-.dlm-dong{display:inline-block;margin-right:.04em}
-.dlm .run{width:1.55em;height:1.55em;display:block;overflow:visible;margin-bottom:-.48em}
-.dlm .run .f{fill:#3d6390}
-.dlm .run .a{fill:none;stroke:#3d6390;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.dlm .q{color:#3d6390;font-size:1.10em;margin-left:-.02em}
-.dlm::after{content:"";width:1.12em;height:.085em;min-height:2px;border-radius:99px;
-  background:linear-gradient(90deg,#3d6390,#4d78a8);margin:.36em auto 0}
-.dlm-top{font-size:20px}.dlm-home{font-size:31px}.dlm-phone{font-size:21px}.dlm-done{font-size:17px}
-.logo .series{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:12px;font-weight:800;
-  color:#3d6390;letter-spacing:.32em}
-.logo-title{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:21px;
-  letter-spacing:.08em;color:var(--ink)}
+/* 品牌：「動起來！」的「動」直接用原 Logo 動字（左重完整筆畫＋右力奔跑人形、
+   鋼藍 #3d6390 向右傾斜）；「起來！」普通字重不強調。無外框、無徽章、無分隔線。 */
+.bl{display:inline-flex;align-items:center;gap:.16em;white-space:nowrap;flex:none;line-height:1}
+.bl-dong{display:block;flex:none}
+.bl .run{width:2.35em;height:2.35em;display:block;overflow:visible}
+.bl .run .f{fill:#3d6390}
+.bl .run .a{fill:none;stroke:#3d6390;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.bl-up{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:1em;font-weight:500;letter-spacing:.13em;color:var(--ink2);transform:translateY(.06em)}
 .pill{display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--glass2);backdrop-filter:blur(12px);
   border:1px solid rgba(255,255,255,.6);padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mut);
   box-shadow:var(--shadow-s)}
@@ -253,11 +244,7 @@ body[data-screen="home"] .panel{top:auto;right:auto;left:64px;bottom:56px;width:
 .entry svg{width:26px;height:26px}
 .entry small{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.05em}
 .entry.e-adv svg{color:var(--teal)} .entry.e-train svg{color:var(--vision)} .entry.e-battle svg{color:var(--coral-d)}
-.brand{display:flex;align-items:center;gap:16px;margin-bottom:16px}
-.brand-div{width:1px;align-self:stretch;margin:2px 0;flex:none;
-  background:linear-gradient(180deg,transparent,rgba(61,99,144,.45),transparent)}
-.brand-word{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-weight:900;font-size:34px;color:var(--ink);line-height:1.05;letter-spacing:.03em}
-.brand-word small{display:block;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:13px;font-weight:800;color:#3d6390;letter-spacing:.52em;margin-top:6px}
+.brand{display:flex;margin-bottom:16px}
 .weekmap{display:flex;align-items:center;gap:10px;width:min(410px,100%);margin-top:10px;padding:0 2px}
 .weekmap .wm-label{font-size:12.5px;font-weight:900;color:var(--ink2);letter-spacing:.08em;white-space:nowrap}
 .weekmap .wm-days{display:flex;gap:5px;flex:1}
@@ -380,8 +367,6 @@ body[data-screen="play"] .panel .sub{margin-bottom:12px;font-size:16px;color:var
   background:linear-gradient(180deg,#d7ecdf 0%,#eef2dc 52%,#f7ecd2 100%)}
 #phone .role{font-weight:900;font-size:13.5px;letter-spacing:.2em;display:flex;align-items:center;gap:9px}
 .phone-brand{display:flex;align-items:center;gap:12px}
-.pb-word{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:19px;color:var(--ink);line-height:1.1}
-.pb-word small{display:block;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:10.5px;font-weight:800;color:#3d6390;letter-spacing:.52em;margin-top:3px}
 .phone-brand .role{margin-left:auto}
 #phone .role .dot{width:10px;height:10px}
 #phone h1{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-size:38px;margin:14px 0 6px;font-weight:900;line-height:1.25}
@@ -423,9 +408,6 @@ input.code{width:100%;background:rgba(255,253,247,.9);border:1.5px solid var(--l
   body[data-screen="play"]:not(.paused) .panel{left:auto;right:14px;bottom:14px;width:auto}
   body[data-screen="play"].paused .panel{left:14px;right:14px;bottom:14px;width:auto}
   .topbar{padding:14px 14px;gap:8px}
-  .dlm-top{font-size:18px}
-  .logo-title{display:none}
-  .dlm-home{font-size:27px}
   .pills{gap:6px}
   .pill{padding:6px 10px;font-size:12px;gap:5px}
   .iconbtn{width:44px;height:44px;flex:none}
@@ -925,30 +907,22 @@ body[data-screen="hero"] .hero-side{display:block}
   .hero-side.right .hero-side-arrow{right:12px}
 }
 
-/* ===== 品牌鎖定：動了嗎？系列 ｜ 動起來！（全頁一致）＋主標層級 ===== */
-.brand{align-items:center;gap:14px;margin-bottom:24px}
-.brand-series{font-size:13px;font-weight:800;color:#3d6390;letter-spacing:.3em;margin-left:-9px;
-  align-self:flex-end;padding-bottom:8px;white-space:nowrap}
-.brand-div{height:40px;align-self:center}
-.brand-word{font-size:32px;font-weight:900;letter-spacing:.06em}
-.logo{gap:10px}
-.logo .series{margin-left:-5px;align-self:flex-end;padding-bottom:5px;letter-spacing:.26em}
-.logo-div{width:1px;height:30px;flex:none;align-self:center;
-  background:linear-gradient(180deg,transparent,rgba(61,99,144,.45),transparent)}
-.logo-title{font-size:20px;letter-spacing:.06em}
-.phone-brand{gap:10px}
-.phone-brand .brand-div{height:32px}
-.phone-brand .brand-series{font-size:12px;padding-bottom:6px}
-.pb-word{font-size:20px;letter-spacing:.06em}
+/* ===== 品牌：Logo「動」＋安靜的「起來！」（全頁同一組，不再並排完整 Logo＋主標） ===== */
+.brand{margin-bottom:22px}
+.bl-home{font-size:29px}
+.bl-top{font-size:19px}
+.bl-phone{font-size:20px}
+.bl-done{font-size:17px}
+.logo{gap:0}
+.phone-brand{gap:0}
+.done-brand{margin-top:18px}
 .home-line{font-weight:700;letter-spacing:.05em;line-height:1.3}
 .home-line span{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:.1em;margin-top:12px}
 @media (min-width:901px){.home-line{font-size:clamp(36px,3.3vw,46px)}}
 @media (max-width:900px){
-  .logo-title{display:block;font-size:17px}
-  .brand{gap:11px;margin-bottom:14px}
-  .brand-word{font-size:27px}
-  .brand-div{height:34px}
-  .brand-series{font-size:12px;padding-bottom:6px}
+  .brand{margin-bottom:12px}
+  .bl-home{font-size:25px}
+  .bl-top{font-size:17px}
   body[data-screen="home"] .home-line{font-size:29px}
   .home-line span{font-size:13.5px;margin-top:8px}
   .hero-side-arrow{top:70%}
@@ -968,7 +942,7 @@ body[data-screen="hero"] .hero-side{display:block}
 <!-- ================= 電腦主畫面 ================= -->
 <div id="host">
   <div class="topbar">
-    <div class="logo"><span class="dlm dlm-top" role="img" aria-label="動了嗎？"><span class="dlm-row" aria-hidden="true"><span class="dlm-dong"><svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg></span><span>了</span><span>嗎</span><span class="q">？</span></span></span><span class="series">系列</span><span class="logo-div" aria-hidden="true"></span><span class="logo-title">動起來！</span></div>
+    <div class="logo"><span class="bl bl-top" role="img" aria-label="動起來！"><span class="bl-dong" aria-hidden="true"><svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg></span><span class="bl-up" aria-hidden="true">起來！</span></span></div>
     <div class="pills">
       <div class="pill" id="pillV"><span class="dot"></span>影像<span class="pillst">未連線</span></div>
       <div class="pill" id="pillM"><span class="dot"></span>體感<span class="pillst">未連線</span></div>
@@ -1354,8 +1328,9 @@ const EMBEDDED=(()=>{try{if(window.self!==window.top)return true}catch(e){return
   return false})();
 
 /* ================= 圖示（SVG） ================= */
-/* 「動了嗎？」原 Logo（GU 自己的作品，授權沿用）：橫向文字標誌、無外框——「動」原站向量（左重完整筆畫＋右力奔跑人形）鋼藍、「了嗎」近黑、「？」鋼藍、短底線；所有出現處共用此元件 */
-const DLM_LOGO=(cls)=>`<span class="dlm ${cls}" role="img" aria-label="動了嗎？"><span class="dlm-row" aria-hidden="true"><span class="dlm-dong"><svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg></span><span>了</span><span>嗎</span><span class="q">？</span></span></span>`;
+/* 品牌元件：Logo「動」字＋安靜的「起來！」，全站同一組 */
+const DONG_SVG=`<svg class="run" viewBox="0 0 100 100" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"/><path class="f" d="M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"/><path class="f" d="M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"/><path class="f" d="M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"/><path class="a" d="M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"/><circle class="f" cx="68" cy="13.5" r="10"/></svg>`;
+const BRAND=(cls)=>`<span class="bl ${cls}" role="img" aria-label="動起來！"><span class="bl-dong" aria-hidden="true">${DONG_SVG}</span><span class="bl-up" aria-hidden="true">起來！</span></span>`;
 const IC={
   island:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v-4"/><path d="M12 9c-2.6 0-4.4-1.8-4.6-4.4C10 4.8 11.8 6.4 12 9Z"/><path d="M12 9c2.6 0 4.4-1.8 4.6-4.4C14 4.8 12.2 6.4 12 9Z"/><path d="M4 17.5c2.4 1.8 5.2 2.7 8 2.7s5.6-.9 8-2.7"/><path d="M2.5 21c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/></svg>',
   train:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
@@ -1550,7 +1525,7 @@ const BATTLE=[
  {phase:"對戰", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
 ];
-/* 身體檢查小遊戲：沿用「動了嗎？」動作檢測（站姿/肩上舉/轉體/過頭深蹲/單腳平衡），
+/* 身體檢查小遊戲：動作檢測（站姿/肩上舉/轉體/過頭深蹲/單腳平衡），
    做成收集小站，只給溫和建議與下週重點，不是醫療診斷 */
 const CHECK=[
  {phase:"檢查 1/5", name:"站姿呼吸", type:"breathe", goal:4, unit:"次", cue:"站直，跟光圈呼吸", how:"雙腳站穩，吸氣舉手、吐氣放下"},
@@ -1564,7 +1539,7 @@ function dayKind(date){
   const dow=(date||new Date()).getDay();
   return [1,4].includes(dow)?"強度":[3,0].includes(dow)?"恢復":"活動";
 }
-/* 久坐放鬆（延續「動了嗎？」）：辦公室 3 分鐘、椅子旁、坐著版也能玩，不流汗 */
+/* 久坐放鬆：辦公室 3 分鐘、椅子旁、坐著版也能玩，不流汗 */
 const DESK=[
  {phase:"放鬆", name:"肩膀畫圈", type:"raise", goal:10, unit:"次", cue:"肩膀慢慢畫圈，點亮星星", how:"坐著也可以，舉手畫大圈"},
  {phase:"放鬆", name:"胸椎轉體", type:"twist", goal:16, unit:"次", cue:"轉向左右光點", how:"坐姿轉體也可以，骨盆不動"},
@@ -4911,7 +4886,7 @@ function renderPanel(){
         :restedToday?`今天休息也算前進 · 明天解鎖${nextItem}`
         :`今天完成，小島長出${nextItem} · ${G.islandStep}/6`)
       :`小島蓋滿了 · 明天季節裝飾 Lv.${(G.islandLevel|0)+1}`;
-    h+=`<div class="brand">${DLM_LOGO("dlm-home")}<span class="brand-series">系列</span><span class="brand-div" aria-hidden="true"></span><span class="brand-word">動起來！</span></div>
+    h+=`<div class="brand">${BRAND("bl-home")}</div>
       <p class="home-line">今天也前進一格<span>${islandLine} · ${dailySet().kind}日</span></p>
       <button class="btn today" onclick="pickPlay('daily')"><span>今日任務</span><small>${doneToday?"已完成 · 再練":"約 "+estMinutes(dailySet().course)+" 分鐘"}</small><span class="arr">→</span></button>
       <div class="home-entries">
@@ -5212,14 +5187,14 @@ function renderPanel(){
       detail+=`<p class="sub" style="text-align:center">檢查完成 ✓ ${focus}。這是遊戲估算，不是醫療診斷。</p>`;
     }
     detail+=`<p class="safety">一般運動參考，不是醫療診斷。</p>
-      <p class="done-brand">${DLM_LOGO("dlm-done")}<span>系列 · 動起來！</span></p>`;
+      <p class="done-brand">${BRAND("bl-done")}</p>`;
     h+=`<div class="spacer"></div><details class="setfold" data-fold="done-detail" ontoggle="foldToggled(this)" ${openFolds.has("done-detail")?"open":""}>
       <summary>這次紀錄</summary>${detail}</details>`;
   }
   else if(G.screen==="about"){
     const fold=(id,title,body)=>`<details class="setfold" data-fold="${id}" ontoggle="foldToggled(this)" ${openFolds.has(id)?"open":""}>
       <summary>${title}</summary>${body}</details>`;
-    h+=`<h1>設定</h1><p class="sub">動了嗎？系列・動起來！ v1.1</p>
+    h+=`<h1>設定</h1><p class="sub">動起來！ v1.1</p>
       <button class="btn ghost" style="margin-bottom:10px" onclick="setScreen('home')">回首頁</button>
       <button class="btn ghost" style="margin-bottom:10px" onclick="openHero()">夥伴 · ${heroById(G.hero).name}（換一隻）</button>
       <button class="btn ghost" style="margin-bottom:16px" onclick="pickPlay('check')">身體檢查 · 每週一次</button>
@@ -5261,7 +5236,7 @@ function renderPanel(){
         </div>`);
     h+=fold("sources","處方來源與聲明",`
         <p class="setnote">課表為原創編排，只參考公開原則：ACSM（頻率、強度、時間、類型、總量、漸進；主要部位每週至少 2 天，銀髮加平衡與柔軟度）、AFAA（暖身、主訓練、緩和；進階與退階）、TPI（活動度與穩定度，檢測為自我評估非正式檢測）、EXOS／IUSCA（需求、動作種類、評估、訓練、恢復）、Yoga Alliance／Pilates Method Alliance／NPCP／MBSR／NCCIH（呼吸緩和原則）。</p>
-        <p class="setnote">不是認證、背書或正式課程，也不是醫療診斷；機構名稱為其所有。疼痛、頭暈、胸悶請立刻停止，必要時諮詢醫師或物理治療師。Logo 與主題沿用 GU 自己的「動了嗎？」。</p>`);
+        <p class="setnote">不是認證、背書或正式課程，也不是醫療診斷；機構名稱為其所有。疼痛、頭暈、胸悶請立刻停止，必要時諮詢醫師或物理治療師。</p>`);
     h+=fold("privacy","隱私",`
         <p class="setnote">影像只在手機上處理、不離開裝置，電腦只收到關節座標與感測訊息。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
         <p class="setnote">進度存在這台瀏覽器，清除瀏覽資料會消失；進度碼可跨裝置還原。接力／挑戰／進度碼是本機代碼，非雲端同步，無法防偽造。</p>
@@ -5535,7 +5510,7 @@ function diagHTML(){
   return P.diag?`<p class="diag" id="phoneDiag">錯誤：${esc(P.diag)} · 房間 ${esc(P.room||"-")}</p>`:`<p class="diag" id="phoneDiag"></p>`;
 }
 function roleHead(){
-  return `<div class="phone-brand">${DLM_LOGO("dlm-phone")}<span class="brand-series">系列</span><span class="brand-div" aria-hidden="true"></span><span class="pb-word">動起來！</span><span class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</span></div>`;
+  return `<div class="phone-brand">${BRAND("bl-phone")}<span class="role" style="color:${roleColor(P.role)}"><span class="dot ${P.connected?"on":""}"></span>${P.role==="vision"?"影像手機":"體感手機"}</span></div>`;
 }
 function renderPhone(){
   if(!isPhone)return;
