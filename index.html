@@ -1975,17 +1975,28 @@ function tailSVG(h,ids){
     <path d="M668 512 Q720 532 758 566" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
     <path d="M662 502 Q714 518 752 550" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".3"/></g>`;
 }
+/* 腿：大腿／小腿／腳掌分段，髖膝踝都有圓角重疊不露縫；
+   小腿是獨立群組（shinL/shinR），抬腳時繞膝彎曲、髖部不離開身體。
+   腳掌小而圓、只有一塊柔和肉墊，不畫手指狀條紋、不朝鏡頭放大。 */
 function legsSVG(h){
   const leg=h.fur;
   const foot=h.species==="penguin"?"#f08a2e":h.species==="otter"?h.shade:
     (h.species==="fox"||h.species==="deer")?h.mark:h.cream;
-  const toe=(h.species==="otter"||h.species==="penguin"||h.species==="fox"||h.species==="deer")?h.cream:h.shade;
+  const pad=(h.species==="otter"||h.species==="penguin"||h.species==="fox"||h.species==="deer")?h.cream:h.shade;
   const one=(side)=>{
-    const hip=side<0?565:637, knee=side<0?548:654, ank=side<0?556:646, fx=side<0?548:654;
+    const hip=side<0?568:634, knee=side<0?552:650, ank=side<0?554:648, fx=side<0?550:652;
+    const footSVG=h.species==="deer"
+      ?`<ellipse cx="${fx-13}" cy="572" rx="14" ry="12" fill="${foot}"/><ellipse cx="${fx+13}" cy="572" rx="14" ry="12" fill="${foot}"/>`
+      :`<ellipse cx="${fx}" cy="572" rx="${h.species==="penguin"?35:31}" ry="12.5" fill="${foot}"/>
+        <ellipse cx="${fx}" cy="568" rx="14" ry="5.5" fill="${pad}" opacity=".38"/>`;
     return `<g id="leg${side<0?"L":"R"}">
-      <path d="M${hip} 498 Q${knee} 522 ${ank} 544" stroke="${leg}" stroke-width="40" fill="none" stroke-linecap="round"/>
-      <ellipse cx="${fx}" cy="566" rx="${h.species==="penguin"?47:h.species==="deer"?32:40}" ry="17" fill="${foot}"/>
-      <path d="M${fx-16} 554 v10 M${fx+4} 552 v11" stroke="${toe}" stroke-width="4" stroke-linecap="round" opacity=".5"/></g>`;
+      <path d="M${hip} 500 L${knee} 538" stroke="${leg}" stroke-width="38" fill="none" stroke-linecap="round"/>
+      <circle cx="${hip}" cy="500" r="20" fill="${leg}"/>
+      <g id="shin${side<0?"L":"R"}">
+        <path d="M${knee} 538 L${ank} 562" stroke="${leg}" stroke-width="31" fill="none" stroke-linecap="round"/>
+        <circle cx="${knee}" cy="538" r="18" fill="${leg}"/>
+        <circle cx="${ank}" cy="562" r="15" fill="${leg}"/>
+        ${footSVG}</g></g>`;
   };
   return one(-1)+one(1);
 }
@@ -2112,15 +2123,28 @@ function outfitSVG(h,ids){
     <path d="M588 418 h26 l-5 12 h-16Z" fill="#f3e2c8" stroke="#d98a72" stroke-width="3" stroke-linejoin="round"/></g></g>`; /* 扇貝吊墜：扇形放射紋＋波浪殼緣 */
   return "";
 }
+/* 手臂：上臂／前臂／手掌分段，肩肘腕圓角重疊；前臂獨立群組
+   （foreL/foreR）繞肘彎曲，護身收拳不再靠整隻縮短。外套款有袖口跟隨。
+   手掌小圓＋一塊肉墊，不畫手指條紋。 */
 function armsSVG(h,ids){
   const arm=h.fur;
   const paw=(h.species==="otter"||h.species==="penguin")?h.shade:h.species==="fox"?h.mark:h.cream;
+  const pad=(h.species==="otter"||h.species==="penguin"||h.species==="fox")?h.cream:h.shade;
+  const sleeve=["otter","fox","capybara","marmot"].includes(h.species);
   const one=(side)=>{
-    const sh=side<0?532:670, el=side<0?492:710, px=side<0?456:746;
+    const sh=side<0?534:668, el=side<0?494:708, wr=side<0?464:738, px=side<0?456:746;
+    const cuffX=side<0?519:683;
     return `<g${ids?` id="arm${side<0?"L":"R"}"`:""}>
-      <path d="M${sh} 422 Q${el} 458 ${px+ (side<0?6:-6)} 492" stroke="${arm}" stroke-width="42" fill="none" stroke-linecap="round"/>
-      <circle cx="${px}" cy="498" r="25" fill="${paw}"/>
-      <path d="M${px-8} 486 v10 M${px+7} 486 v10" stroke="${(h.species==="otter"||h.species==="penguin"||h.species==="fox")?h.cream:h.shade}" stroke-width="4" stroke-linecap="round" opacity=".45"/></g>`;
+      <path d="M${sh} 424 L${el} 460" stroke="${arm}" stroke-width="40" fill="none" stroke-linecap="round"/>
+      <circle cx="${sh}" cy="424" r="21" fill="${arm}"/>
+      ${sleeve?`<path d="M${sh} 424 L${cuffX} 438" stroke="${h.cloth}" stroke-width="44" fill="none" stroke-linecap="round"/>
+      <path d="M${cuffX} 438 L${side<0?514:688} 443" stroke="${h.clothD}" stroke-width="44" fill="none" stroke-linecap="round"/>`:""}
+      <g${ids?` id="fore${side<0?"L":"R"}"`:""}>
+        <path d="M${el} 460 L${wr} 492" stroke="${arm}" stroke-width="33" fill="none" stroke-linecap="round"/>
+        <circle cx="${el}" cy="460" r="19" fill="${arm}"/>
+        <circle cx="${wr}" cy="492" r="16" fill="${arm}"/>
+        <circle cx="${px}" cy="500" r="22" fill="${paw}"/>
+        <ellipse cx="${px}" cy="496" rx="10" ry="7" fill="${pad}" opacity=".38"/></g></g>`;
   };
   return one(-1)+one(1);
 }
@@ -4836,7 +4860,7 @@ function updateHUD(){
   updateLiveView();
 }
 let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0,
-  armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0};
+  armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0,armLb:14,armRb:14,legLb:6,legRb:6};
 let demoClock=0,lastFrameT=0;
 function cyc(t,period){return (Math.sin(t/period*Math.PI*2-Math.PI/2)+1)/2}
 function smooth(k){return k*k*(3-2*k)}
@@ -4845,16 +4869,19 @@ function smooth(k){return k*k*(3-2*k)}
    面向玩家，畫面右邊的肢體就是示範邊）。交替型示範只做目標邊，
    計次後目標換邊、示範相位重置，跟著計次走；踏步／開合／抬膝
    的步頻對齊節拍（見 animate 的 demoClock 速度）。
-   肢體自由度：手臂旋轉＋縮放（收折護身／伸直出拳）、腿旋轉＋
-   上抬＋左右移＋縮放（前跨／前踢往鏡頭靠近），抬起的腿移到
-   身體前層，膝蓋不被肚子遮住。 */
+   肢體自由度：手臂繞肩旋轉＋前臂繞肘彎曲（armLb/armRb，護身
+   收拳靠彎肘不靠縮短）、腿繞髖旋轉＋小腿繞膝彎曲（legLb/legRb，
+   抬膝時小腿自然垂下或收起），髖肩永遠錨在身體上不斷開。
+   幅度小而圓潤：不朝鏡頭放大腳掌、不用透視，踏步是小步彈跳感，
+   身體左右微晃＋對側手擺。抬起的腿移到身體前層，膝蓋不被肚子遮住。 */
 function strikeK(t,period){ /* 快出、短停、收回：武術／交替型的節奏 */
   const p=((t%period)+period)%period/period;
   return p<.34?smooth(p/.34):p<.5?1:1-smooth((p-.5)/.5);
 }
 function demoPose(type,t){
   const d={crouch:0,lean:0,armL:.05,armR:.05,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,
-    bounce:0,squeeze:0,armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0};
+    bounce:0,squeeze:0,armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0,
+    armLb:14,armRb:14,legLb:6,legRb:6};
   if(G.reduceMotion)t=t*.35;
   const side=MG.targetSide<0?-1:1; /* 示範邊＝目標提示邊，永遠一致 */
   const stance=(front,back)=>{ /* 武術／弓箭步站姿：前腳往目標邊跨、後腳撐 */
@@ -4862,116 +4889,120 @@ function demoPose(type,t){
     else{d.legLrot=front;d.legLx=-front*1.1;d.legRrot=-back;d.legRx=back*.9}
   };
   switch(type){
-    case "march":{ /* 原地踏步：左右腳交替抬、對側手擺，步頻對齊節拍 */
+    case "march":{ /* 原地小步踏：膝蓋小抬、小腿垂下、腳掌離地一點點，
+        對側手彎肘擺、身體左右微晃，步頻對齊節拍 */
       const w=t/175+Math.PI/2,sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
-      d.legL=sl*.95;d.legR=sr*.95;d.legLrot=sl*16;d.legRrot=-sr*16;
-      d.armL=-.22+sr*.44;d.armR=-.22+sl*.44;d.armLs=d.armRs=.92;
-      d.bounce=Math.abs(Math.sin(w))*6;d.lean=Math.sin(w)*.05;d.crouch=.05;
+      d.legL=sl*.8;d.legR=sr*.8;d.legLrot=sl*30;d.legRrot=-sr*30;
+      d.legLb=4+sl*28;d.legRb=4+sr*28;
+      d.armL=-.22+sr*.44;d.armR=-.22+sl*.44;d.armLb=d.armRb=42;
+      d.bounce=Math.abs(Math.sin(w))*7;d.lean=Math.sin(w)*.07;d.crouch=.05;
       break}
-    case "knees":{ /* 抬膝到腰：第一下就抬目標邊的膝，之後左右交替登階 */
+    case "knees":{ /* 抬膝登階：膝蓋抬高一點、小腿垂下像爬樓梯，
+        第一下就抬目標邊的膝，之後左右交替 */
       const w=t/160+(side>0?Math.PI*1.5:Math.PI/2);
       const sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
-      d.legL=sl*1.05;d.legR=sr*1.05;d.legLrot=sl*20;d.legRrot=-sr*20;
-      d.legLs=1+sl*.06;d.legRs=1+sr*.06;
-      d.armL=-.35+sr*.55;d.armR=-.35+sl*.55;d.armLs=d.armRs=.85;
-      d.bounce=Math.abs(Math.sin(w))*10;d.crouch=.08;d.lean=Math.sin(w)*.07;
+      d.legL=sl;d.legR=sr;d.legLrot=sl*40;d.legRrot=-sr*40;
+      d.legLb=4+sl*38;d.legRb=4+sr*38;
+      d.armL=-.35+sr*.55;d.armR=-.35+sl*.55;d.armLb=d.armRb=46;
+      d.bounce=Math.abs(Math.sin(w))*9;d.crouch=.08;d.lean=Math.sin(w)*.08;
       break}
     case "squat":{ /* 深蹲：髖往後坐、膝往外開、雙手往前伸平衡，站起跳 */
       const k=smooth(cyc(t,2000));
       d.crouch=.95*k;d.legLrot=11*k;d.legRrot=-11*k;d.legLx=-12*k;d.legRx=12*k;
-      d.armL=d.armR=-.05-.5*k;d.armLs=d.armRs=.92;
+      d.legLb=d.legRb=4+12*k;
+      d.armL=d.armR=-.05-.5*k;d.armLb=d.armRb=14;
       d.lean=.04*k;d.squeeze=.08*k;
       break}
     case "sumo":{ /* 相撲蹲：寬站距全程打開，蹲下雙手往下採果、站起舉高放籃 */
       const k=smooth(cyc(t,2400));
       d.crouch=.92*k;d.legLrot=16+9*k;d.legRrot=-(16+9*k);
-      d.legLx=-16-8*k;d.legRx=16+8*k;
-      d.armL=d.armR=.95-1.5*k;d.squeeze=.1*k;d.lean=.03*k;
+      d.legLx=-16-8*k;d.legRx=16+8*k;d.legLb=d.legRb=4+10*k;
+      d.armL=d.armR=.95-1.5*k;d.armLb=d.armRb=10;d.squeeze=.1*k;d.lean=.03*k;
       break}
     case "jack":{ /* 開合：手腳同步打開像星星、收攏落地微蹲，週期對齊節拍 */
       const k=smooth(cyc(t,1000));
-      d.armL=d.armR=-.15+1.18*k;
-      d.legLrot=26*k;d.legRrot=-26*k;d.legLx=-15*k;d.legRx=15*k;
+      d.armL=d.armR=-.15+1.18*k;d.armLb=d.armRb=6;
+      d.legLrot=26*k;d.legRrot=-26*k;d.legLx=-15*k;d.legRx=15*k;d.legLb=d.legRb=5;
       d.bounce=26*k;d.crouch=.16*(1-k);d.squeeze=-.05*k;
       break}
     case "raise":{ /* 舉手過頭：只舉目標邊的手，另一隻放下 */
       const k=smooth(cyc(t,2000));
-      if(side<0){d.armL=1.12*k;d.armLs=1+.14*k;d.armR=-.12+.08*k}
-      else{d.armR=1.12*k;d.armRs=1+.14*k;d.armL=-.12+.08*k}
+      if(side<0){d.armL=1.04*k;d.armLb=6;d.armR=-.12+.08*k;d.armRb=18}
+      else{d.armR=1.04*k;d.armRb=6;d.armL=-.12+.08*k;d.armLb=18}
       d.crouch=.08*(1-k);d.bounce=3*k;d.lean=side*.08*k;d.squeeze=-.05*k;
       break}
     case "breathe":{ /* 呼吸：吸氣雙手慢慢舉高、吐氣放下，與光圈同相位（卡卡更慢） */
       const k=smooth(cyc(t,breathPeriod()));
-      d.armL=d.armR=.02+.98*k;d.armLs=d.armRs=1+.12*k;d.crouch=.04*(1-k);d.squeeze=-.1*k;
+      d.armL=d.armR=.02+.98*k;d.armLb=d.armRb=8;d.crouch=.04*(1-k);d.squeeze=-.1*k;
       break}
     case "lean":{ /* 側傾摘星：往目標邊傾、那邊的手伸向星星，回正再來 */
       const k=smooth(cyc(t,1800));
       d.lean=side*.82*k;d.crouch=.1*k;
-      d.legLrot=6;d.legRrot=-6;d.legLx=-8;d.legRx=8;
-      if(side>0){d.armR=.25+.75*k;d.armL=-.15-.25*k}
-      else{d.armL=.25+.75*k;d.armR=-.15-.25*k}
+      d.legLrot=6;d.legRrot=-6;d.legLx=-8;d.legRx=8;d.legLb=d.legRb=8;
+      if(side>0){d.armR=.25+.75*k;d.armRb=8;d.armL=-.15-.25*k;d.armLb=26}
+      else{d.armL=.25+.75*k;d.armLb=8;d.armR=-.15-.25*k;d.armRb=26}
       break}
     case "twist":{ /* 轉體：骨盆不動、上半身轉向目標邊，雙手收在胸前跟著轉 */
       const k=smooth(cyc(t,1800));
       d.twist=side*.95*k;d.lean=side*.18*k;d.crouch=.12;
-      d.legLrot=7;d.legRrot=-7;d.legLx=-9;d.legRx=9;
-      d.armLs=d.armRs=.72;
+      d.legLrot=7;d.legRrot=-7;d.legLx=-9;d.legRx=9;d.legLb=d.legRb=8;
+      d.armLb=d.armRb=62;
       if(side>0){d.armR=.1-.65*k;d.armL=.05+.34*k}
       else{d.armL=.1-.65*k;d.armR=.05+.34*k}
       break}
     case "press":{ /* 下壓：雙手先收胸前，再往下壓到髖部，身體跟著微蹲 */
       const k=smooth(cyc(t,1800));
-      d.armL=d.armR=-.55+.05*k;d.armLs=d.armRs=.6+.4*k;
+      d.armL=d.armR=-.55+.05*k;d.armLb=d.armRb=38-16*k;
       d.crouch=.3*k;d.squeeze=.25*k;d.lean=.05*k;
-      d.legLrot=6;d.legRrot=-6;
+      d.legLrot=6;d.legRrot=-6;d.legLb=d.legRb=8;
       break}
-    case "lunge":{ /* 弓箭步：目標邊的腳往前跨（放大＝靠近鏡頭）、後腳伸直撐，身體下沉 */
+    case "lunge":{ /* 跨步：目標邊的腳往側前小跨、膝蓋彎、腳踏實，後腳撐，身體下沉 */
       const k=strikeK(t,1700);
-      d.crouch=.62*k;d.lean=side*.22*k;d.squeeze=.08*k;
-      stance(20*k,14*k);
-      if(side>0){d.legR=.22*k;d.legRs=1+.22*k;d.legRx=36*k;d.armL=.35*k;d.armR=-.3*k}
-      else{d.legL=.22*k;d.legLs=1+.22*k;d.legLx=-36*k;d.armR=.35*k;d.armL=-.3*k}
-      d.armLs=d.armRs=.85;
+      d.crouch=.55*k;d.lean=side*.22*k;d.squeeze=.08*k;
+      stance(28*k,10*k);
+      if(side>0){d.legR=.3*k;d.legRx=30*k;d.legRb=4+28*k;d.legLb=6;d.armL=.35*k;d.armR=-.3*k}
+      else{d.legL=.3*k;d.legLx=-30*k;d.legLb=4+28*k;d.legRb=6;d.armR=.35*k;d.armL=-.3*k}
+      d.armLb=d.armRb=44;
       break}
-    case "clap":{ /* 腿下拍手：抬目標邊的腿，雙手往大腿下拍 */
+    case "clap":{ /* 腿下拍手：抬目標邊的膝、小腿垂下，雙手往大腿下拍 */
       const k=strikeK(t,1500);
       d.crouch=.18*k;d.lean=side*.1*k;d.bounce=4*k;
-      d.armL=d.armR=.02-.58*k;d.armLs=d.armRs=.92;
-      if(side>0){d.legR=1.05*k;d.legRrot=-24*k;d.legRs=1+.06*k;d.legLrot=6}
-      else{d.legL=1.05*k;d.legLrot=24*k;d.legLs=1+.06*k;d.legRrot=-6}
+      d.armL=d.armR=.02-.58*k;d.armLb=d.armRb=22;
+      if(side>0){d.legR=.95*k;d.legRrot=-42*k;d.legRb=4+42*k;d.legLrot=6;d.legLb=6}
+      else{d.legL=.95*k;d.legLrot=42*k;d.legLb=4+42*k;d.legRrot=-6;d.legRb=6}
       break}
-    case "punch":{ /* 直拳：護身收拳→目標邊手臂伸直擊向泡泡，轉腰送拳 */
+    case "punch":{ /* 直拳：彎肘護身→目標邊手臂伸直擊向泡泡，轉腰送拳 */
       const k=strikeK(t,1400);
       d.twist=side*.6*k;d.lean=side*.16*k;d.crouch=.14;d.bounce=3*k;
-      stance(12,10);
-      if(side>0){d.armR=-.45+1.09*k;d.armRs=.65+.42*k;d.armL=-.5;d.armLs=.65}
-      else{d.armL=-.45+1.09*k;d.armLs=.65+.42*k;d.armR=-.5;d.armRs=.65}
+      stance(14,10);d.legLb=d.legRb=8;
+      if(side>0){d.armR=-.45+1.09*k;d.armRb=58-53*k;d.armL=-.5;d.armLb=58}
+      else{d.armL=-.45+1.09*k;d.armLb=58-53*k;d.armR=-.5;d.armRb=58}
       break}
     case "elbow":{ /* 橫肘：前臂收折、肘尖往目標邊橫擊，轉身帶肘 */
       const k=strikeK(t,1500);
       d.twist=side*.9*k;d.lean=side*.24*k;d.crouch=.16;d.bounce=3*k;
-      stance(12,10);
-      if(side>0){d.armR=-.45+.83*k;d.armRs=.65+.07*k;d.armL=-.5;d.armLs=.65}
-      else{d.armL=-.45+.83*k;d.armLs=.65+.07*k;d.armR=-.5;d.armRs=.65}
+      stance(14,10);d.legLb=d.legRb=8;
+      if(side>0){d.armR=-.45+.83*k;d.armRb=58+24*k;d.armL=-.5;d.armLb=58}
+      else{d.armL=-.45+.83*k;d.armLb=58+24*k;d.armR=-.5;d.armRb=58}
       break}
-    case "kneestrike":{ /* 膝撞：雙手先舉高護頭，下拉同時抬目標邊的膝頂上去 */
+    case "kneestrike":{ /* 膝撞：雙手先舉高護頭，下拉同時抬目標邊的膝頂上去，小腿收起 */
       const k=strikeK(t,1500);
-      d.armL=d.armR=.8-1.3*k;d.armLs=d.armRs=.85+.1*k;
+      d.armL=d.armR=.8-1.3*k;d.armLb=d.armRb=24;
       d.crouch=.2*k;d.lean=side*.08*k;d.bounce=4*k;
-      if(side>0){d.legR=1.08*k;d.legRrot=-26*k;d.legRs=1+.1*k;d.legLrot=6}
-      else{d.legL=1.08*k;d.legLrot=26*k;d.legLs=1+.1*k;d.legRrot=-6}
+      if(side>0){d.legR=k;d.legRrot=-44*k;d.legRb=4+48*k;d.legLrot=6;d.legLb=6}
+      else{d.legL=k;d.legLrot=44*k;d.legLb=4+48*k;d.legRrot=-6;d.legRb=6}
       break}
-    case "kick":{ /* 低前踢：目標邊的腳往前低踢（放大＝往鏡頭），身體微後仰、雙手護身 */
+    case "kick":{ /* 低前踢：目標邊的腿小幅往前伸、膝蓋微彎，身體微後仰、雙手護身 */
       const k=strikeK(t,1600);
-      d.armL=d.armR=.18-.12*k;d.armLs=d.armRs=.8;
+      d.armL=d.armR=.18-.12*k;d.armLb=d.armRb=52;
       d.lean=-side*.14*k;d.crouch=.1;d.bounce=3*k;
-      if(side>0){d.legR=.62*k;d.legRrot=-14*k;d.legRx=10*k;d.legRs=1+.22*k;d.legLrot=8}
-      else{d.legL=.62*k;d.legLrot=14*k;d.legLx=-10*k;d.legLs=1+.22*k;d.legRrot=-8}
+      if(side>0){d.legR=.7*k;d.legRrot=-20*k;d.legRx=12*k;d.legRb=8*k;d.legLrot=8;d.legLb=6}
+      else{d.legL=.7*k;d.legLrot=20*k;d.legLx=-12*k;d.legLb=8*k;d.legRrot=-8;d.legRb=6}
       break}
-    case "balance":{ /* 單腳平衡：右腳抬起、雙臂打開（animate 依重心換腳與修正） */
+    case "balance":{ /* 單腳平衡：右膝抬起小腿收、雙臂打開（animate 依重心換腳與修正） */
       const v=Math.sin(t/1500);
-      d.legR=.95;d.legRrot=-30;d.legRs=1.05;d.legLrot=4;d.legLx=-6;
-      d.armL=d.armR=.68;d.lean=v*.16;d.bounce=Math.abs(v)*2;d.crouch=.07;
+      d.legR=.9;d.legRrot=-40;d.legRb=62;d.legLrot=4;d.legLx=-6;d.legLb=5;
+      d.armL=d.armR=.68;d.armLb=d.armRb=8;d.lean=v*.16;d.bounce=Math.abs(v)*2;d.crouch=.07;
       break}
     default:{
       d.armL=-.14+Math.sin(t/1600)*.06;d.armR=-.14+Math.sin(t/1600+1.2)*.06;
@@ -4979,6 +5010,20 @@ function demoPose(type,t){
     }
   }
   return d;
+}
+/* 四肢變換：軸心都在關節上（肩 534/668,424・肘 494/708,460・
+   髖 568/634,500・膝 552/650,538），彎曲方向左右鏡像 */
+function limbTransforms(a){
+  return {
+    armL:`translate(534 424) rotate(${a.armL*115-a.twist*18}) scale(${a.armLs}) translate(-534 -424)`,
+    armR:`translate(668 424) rotate(${-a.armR*115-a.twist*18}) scale(${a.armRs}) translate(-668 -424)`,
+    foreL:`rotate(${-a.armLb} 494 460)`,
+    foreR:`rotate(${a.armRb} 708 460)`,
+    legL:`translate(${a.legLx} ${-a.legL*15}) rotate(${a.legLrot} 568 500) translate(568 500) scale(${a.legLs}) translate(-568 -500)`,
+    legR:`translate(${a.legRx} ${-a.legR*15}) rotate(${a.legRrot} 634 500) translate(634 500) scale(${a.legRs}) translate(-634 -500)`,
+    shinL:`rotate(${-a.legLb} 552 538)`,
+    shinR:`rotate(${a.legRb} 650 538)`,
+  };
 }
 function animate(){
   requestAnimationFrame(animate);
@@ -5012,8 +5057,8 @@ function animate(){
     demo.crouch=.07;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/520))*2.2;
     /* 重心偏哪邊就用哪隻腳站、另一隻抬起（遲滯避免左右抖換） */
     if(BAL.player>.28)BAL._standSide=1;else if(BAL.player<-.28)BAL._standSide=-1;
-    if(BAL._standSide===1){demo.legL=.95;demo.legLrot=30;demo.legLs=1.05;
-      demo.legR=0;demo.legRrot=-4;demo.legRs=1;demo.legRx=6;demo.legLx=0}
+    if(BAL._standSide===1){demo.legL=.9;demo.legLrot=40;demo.legLb=62;
+      demo.legR=0;demo.legRrot=-4;demo.legRb=5;demo.legRx=6;demo.legLx=0}
     u.lean=0;u.arm*=.25; /* 重心已由 BAL.player 表達，不再疊加傾斜輸入 */
   }
   else if(G.screen==="play"&&cur()){demo=demoPose(cur().type,demoClock);
@@ -5027,20 +5072,24 @@ function animate(){
   }
   else if(G.screen==="rest"){ /* 坐下喝水：身體放低、腳掌向前、雙掌抱水壺 */
     demo=demoPose("idle",demoClock);
-    demo.crouch=.3;demo.armL=demo.armR=-.62;demo.legLrot=-24;demo.legRrot=24;
+    demo.crouch=.3;demo.armL=demo.armR=-.62;demo.armLb=demo.armRb=64;
+    demo.legLrot=24;demo.legRrot=-24;demo.legLb=demo.legRb=52;
     demo.squeeze=.06;demo.bounce=0;demo.lean=Math.sin(t/2400)*.05;
   }
   else if(G.screen==="done"&&!G.stopped&&G.completedEx>0){
     demo=demoPose("idle",demoClock);
     const w=G.reduceMotion?0:Math.sin(t/260);
-    demo.armL=.92+w*.22;demo.armR=.92-w*.22;
+    demo.armL=.92+w*.22;demo.armR=.92-w*.22;demo.armLb=demo.armRb=12;
     demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/300))*26;
-    demo.legL=Math.max(0,w)*.5;demo.legR=Math.max(0,-w)*.5;
+    demo.legL=Math.max(0,w)*.55;demo.legR=Math.max(0,-w)*.55;
+    demo.legLrot=Math.max(0,w)*26;demo.legRrot=-Math.max(0,-w)*26;
+    demo.legLb=4+Math.max(0,w)*24;demo.legRb=4+Math.max(0,-w)*24;
     demo.lean=w*.08;
   }
   else if(G.screen==="hero"||G.screen==="home"){
     demo=demoPose("idle",demoClock);
     demo.armR=G.reduceMotion?.62:.68+Math.sin(t/240)*.14; /* 揮手打招呼 */
+    demo.armRb=16;demo.armLb=16;
     demo.armL=-.1;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/420))*6;
   }
   else demo=demoPose("idle",demoClock);
@@ -5056,6 +5105,7 @@ function animate(){
     legL:demo.legL,legR:demo.legR,legLrot:demo.legLrot,legRrot:demo.legRrot,
     armLs:demo.armLs,armRs:demo.armRs,legLs:demo.legLs,legRs:demo.legRs,
     legLx:demo.legLx,legRx:demo.legRx,
+    armLb:demo.armLb,armRb:demo.armRb,legLb:demo.legLb,legRb:demo.legRb,
     bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE*(window.innerWidth<=900?.54:1):0,
     hs:G.screen==="hero"?(window.innerWidth<=900?1.18:1.14)
       :window.innerWidth<=900&&G.screen==="home"?.84
@@ -5093,17 +5143,20 @@ function animate(){
   const heroShift=(G.screen==="hero"||G.screen==="home")?heroOffset*(window.innerWidth<=900?1.15:.82):0;
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572)`);
-  /* 手臂：旋轉＋以肩為中心的縮放（收折護身縮短、伸直出拳拉長） */
-  $("#armL").setAttribute("transform",
-    `translate(532 422) rotate(${a.armL*115-a.twist*18}) scale(${a.armLs}) translate(-532 -422)`);
-  $("#armR").setAttribute("transform",
-    `translate(670 422) rotate(${-a.armR*115-a.twist*18}) scale(${a.armRs}) translate(-670 -422)`);
-  /* 腿：左右移＋上抬＋以髖為中心的旋轉／縮放（前跨前踢往鏡頭靠近） */
+  /* 四肢：肩／髖錨定旋轉、前臂繞肘彎、小腿繞膝彎，關節永遠接著；
+     抬腳只小幅上移（15px）＋大腿旋轉，不整支平移貼肚子、不放大腳掌 */
+  const LT=limbTransforms(a);
+  $("#armL").setAttribute("transform",LT.armL);
+  $("#armR").setAttribute("transform",LT.armR);
+  const foreLEl=$("#foreL"),foreREl=$("#foreR");
+  if(foreLEl)foreLEl.setAttribute("transform",LT.foreL);
+  if(foreREl)foreREl.setAttribute("transform",LT.foreR);
   const legLEl=$("#legL"),legREl=$("#legR");
-  legLEl.setAttribute("transform",
-    `translate(${a.legLx} ${-a.legL*56}) rotate(${a.legLrot} 565 505) translate(565 505) scale(${a.legLs}) translate(-565 -505)`);
-  legREl.setAttribute("transform",
-    `translate(${a.legRx} ${-a.legR*56}) rotate(${a.legRrot} 637 505) translate(637 505) scale(${a.legRs}) translate(-637 -505)`);
+  legLEl.setAttribute("transform",LT.legL);
+  legREl.setAttribute("transform",LT.legR);
+  const shinLEl=$("#shinL"),shinREl=$("#shinR");
+  if(shinLEl)shinLEl.setAttribute("transform",LT.shinL);
+  if(shinREl)shinREl.setAttribute("transform",LT.shinR);
   /* 抬起／前跨的腿移到身體前層，膝蓋與腳不被肚子遮住；放下就回原層 */
   [[legLEl,a.legL,a.legLs],[legREl,a.legR,a.legRs]].forEach(([el,lift,sc])=>{
     if(!el||!el.parentNode)return;
