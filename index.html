@@ -708,7 +708,7 @@ body[data-screen="hero"] .panel{animation:none;width:min(430px,calc(100vw - 48px
 .hero-thumbs{margin:10px 0 12px;gap:10px}.hero-thumb{width:50px;height:50px}
 .hero-actions{display:flex;gap:10px;align-items:center}
 .hero-actions .hero-confirm{flex:1}.hero-actions .hero-back{flex:none;padding:10px 6px}
-/* 選角兩區：我的角色 4 款＋陪練夥伴 6 位，一次選好 */
+/* 選角兩區：共用動物池 10 隻，我的角色＋陪練夥伴各選一隻（可同種） */
 .hero-pickname{margin:0;display:flex;justify-content:center;align-items:baseline;gap:10px}
 .hero-pickname b{font-size:22px;font-weight:900;letter-spacing:.08em}
 .hero-pickname span{color:var(--mut);font-weight:700;font-size:13px;letter-spacing:.1em}
@@ -809,15 +809,22 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
   .hud .score #hudCollect{font-size:12px}
   .collect-row span{padding:7px 13px;font-size:14px}
 }
-/* 選角 6 槽（含 2 位解鎖剪影）：縮小縮圖不換行、不擠出面板 */
+/* 選角共用池 10 隻（含 2 位解鎖剪影）：兩區各 5+5 換行、不擠出面板 */
 .hero-thumbs{gap:8px}
 .hero-thumb{width:48px;height:48px}
 .hero-thumb.locked{border-color:rgba(28,56,51,.18)}
 .hero-trait{letter-spacing:.1em;text-indent:.1em}
 .hero-thumb.locked.sel{border-color:var(--coral)}
+body[data-screen="hero"] .hero-thumbs{flex-wrap:wrap;gap:7px;max-width:262px;margin:7px auto 9px}
+body[data-screen="hero"] .hero-thumb{width:42px;height:42px}
+body[data-screen="hero"] .hero-kicker{letter-spacing:.22em;text-indent:.22em}
+body[data-screen="hero"] .hero-name{font-size:28px}
+body[data-screen="hero"] .hero-arrow{width:44px;height:44px}
 @media (max-width:900px){
   .hero-thumbs{gap:6px}
   .hero-thumb{width:40px;height:40px}
+  body[data-screen="hero"] .hero-thumbs{max-width:240px;gap:6px;margin:6px auto 8px}
+  body[data-screen="hero"] .hero-thumb{width:40px;height:40px}
 }
 @media (max-width:900px){
   /* 手機首頁：加入入口做成大按鈕，不再跟第一次玩／今天休息擠小字列 */
@@ -1078,6 +1085,50 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
           <g class="mg" id="mgKnees" opacity="0">
             <g id="mgStairs"></g>
           </g>
+          <!-- 武術站目標：泡泡／木瓜／氣球／落葉，亮起那邊出手出腳 -->
+          <g class="mg" id="mgPunch" opacity="0">
+            <g id="mgBubbleL"><circle class="mg-glow" cx="420" cy="360" r="58" fill="#ffd98a" opacity=".4"/>
+              <circle cx="420" cy="360" r="42" fill="#bfe3ee" opacity=".55" stroke="#7fb3c8" stroke-width="3.5"/>
+              <ellipse cx="404" cy="342" rx="13" ry="8" fill="#fff" opacity=".85" transform="rotate(-24 404 342)"/>
+              <circle cx="438" cy="378" r="6" fill="#fff" opacity=".6"/></g>
+            <g id="mgBubbleR"><circle class="mg-glow" cx="782" cy="360" r="58" fill="#ffd98a" opacity=".4"/>
+              <circle cx="782" cy="360" r="42" fill="#f6cdd4" opacity=".55" stroke="#d98a9a" stroke-width="3.5"/>
+              <ellipse cx="766" cy="342" rx="13" ry="8" fill="#fff" opacity=".85" transform="rotate(-24 766 342)"/>
+              <circle cx="800" cy="378" r="6" fill="#fff" opacity=".6"/></g>
+          </g>
+          <g class="mg" id="mgElbow" opacity="0">
+            <g id="mgPapayaL"><circle class="mg-glow" cx="420" cy="400" r="58" fill="#ffd98a" opacity=".4"/>
+              <ellipse cx="420" cy="408" rx="36" ry="50" fill="#7fae5a"/>
+              <path d="M404 366 Q398 408 404 450 M436 366 Q442 408 436 450" stroke="#5d8a42" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+              <path d="M420 360 q-4 -22 -22 -30 q20 -6 28 12 q10 -16 26 -14 q-12 16 -24 24 q-4 6 -8 8Z" fill="#478f63"/></g>
+            <g id="mgPapayaR"><circle class="mg-glow" cx="782" cy="400" r="58" fill="#ffd98a" opacity=".4"/>
+              <ellipse cx="782" cy="408" rx="36" ry="50" fill="#f2a03d"/>
+              <path d="M766 366 Q760 408 766 450 M798 366 Q804 408 798 450" stroke="#d9822e" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+              <path d="M782 360 q-4 -22 -22 -30 q20 -6 28 12 q10 -16 26 -14 q-12 16 -24 24 q-4 6 -8 8Z" fill="#478f63"/></g>
+          </g>
+          <g class="mg" id="mgKneeStrike" opacity="0">
+            <g id="mgBalloonL"><circle class="mg-glow" cx="420" cy="440" r="56" fill="#ffd98a" opacity=".4"/>
+              <ellipse cx="420" cy="432" rx="38" ry="46" fill="#e4664a"/>
+              <path d="M420 386 q-26 46 0 92 M420 386 q26 46 0 92" stroke="#fffaf0" stroke-width="4" fill="none" opacity=".55"/>
+              <path d="M414 478 h12 l-6 12Z" fill="#c94f35"/>
+              <ellipse cx="404" cy="412" rx="10" ry="16" fill="#fff" opacity=".5" transform="rotate(-18 404 412)"/></g>
+            <g id="mgBalloonR"><circle class="mg-glow" cx="782" cy="440" r="56" fill="#ffd98a" opacity=".4"/>
+              <ellipse cx="782" cy="432" rx="38" ry="46" fill="#f2c66d"/>
+              <path d="M782 386 q-26 46 0 92 M782 386 q26 46 0 92" stroke="#fffaf0" stroke-width="4" fill="none" opacity=".55"/>
+              <path d="M776 478 h12 l-6 12Z" fill="#d9a441"/>
+              <ellipse cx="766" cy="412" rx="10" ry="16" fill="#fff" opacity=".5" transform="rotate(-18 766 412)"/></g>
+          </g>
+          <g class="mg" id="mgKick" opacity="0">
+            <g id="mgLeafL"><circle class="mg-glow" cx="420" cy="520" r="54" fill="#ffd98a" opacity=".4"/>
+              <path d="M420 478 Q462 500 452 548 Q410 556 392 522 Q396 492 420 478Z" fill="#e08a3c"/>
+              <path d="M404 540 Q424 512 446 492" stroke="#b85f34" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
+            <g id="mgLeafR"><circle class="mg-glow" cx="782" cy="520" r="54" fill="#ffd98a" opacity=".4"/>
+              <path d="M782 478 Q824 500 814 548 Q772 556 754 522 Q758 492 782 478Z" fill="#c96f3e"/>
+              <path d="M766 540 Q786 512 808 492" stroke="#9a4f28" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
+            <g fill="#d9a441" opacity=".75"><ellipse cx="330" cy="560" rx="16" ry="9" transform="rotate(-24 330 560)"/>
+              <ellipse cx="872" cy="560" rx="16" ry="9" transform="rotate(24 872 560)"/>
+              <ellipse cx="601" cy="592" rx="18" ry="9" transform="rotate(-8 601 592)"/></g>
+          </g>
           <g class="mg" id="mgBreathe" opacity="0">
             <circle id="mgBreathRing" cx="601" cy="410" r="168" fill="none" stroke="#2e7d68" stroke-width="5" opacity=".5"/>
             <circle id="mgBreathRing2" cx="601" cy="410" r="205" fill="none" stroke="#d9a441" stroke-width="3" opacity=".35"/>
@@ -1086,9 +1137,10 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
           </g>
         </g>
 
-        <!-- 玩家代表：霧藍運動服小角色（影像座標即時鏡像，站在夥伴旁邊同一地面） -->
+        <!-- 玩家代表：動物角色（影像座標即時鏡像，站在夥伴旁邊同一地面；頭／尾巴由 JS 依物種生成） -->
         <g id="playerChar" opacity="0" transform="translate(-500 -500)" style="visibility:hidden" aria-hidden="true">
           <ellipse id="pcShadow" cx="0" cy="4" rx="86" ry="13" fill="#2e6b4a" opacity=".26"/>
+          <g id="pcTail"></g>
           <path id="pcUpperL" d="M0 0 L0 0" stroke="#7fa3b5" stroke-width="37" fill="none" stroke-linecap="round"/>
           <path id="pcUpperR" d="M0 0 L0 0" stroke="#87aec2" stroke-width="37" fill="none" stroke-linecap="round"/>
           <path id="pcTorso" d="M0 0 L0 0" stroke="#87aec2" stroke-width="88" fill="none" stroke-linecap="round"/>
@@ -1102,19 +1154,7 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
           <path id="pcForeR" d="M0 0 L0 0" stroke="#f2c49b" stroke-width="27" fill="none" stroke-linecap="round"/>
           <circle id="pcHandL" cx="0" cy="0" r="16" fill="#eebd93"/>
           <circle id="pcHandR" cx="0" cy="0" r="16" fill="#f2c49b"/>
-          <g id="pcHead">
-            <g id="pcHairBack"></g>
-            <circle id="pcHeadCircle" cx="0" cy="0" r="54" fill="#f6cfa6"/>
-            <g id="pcHairFront"></g>
-            <g id="pcFace">
-              <ellipse cx="-34" cy="20" rx="10" ry="6" fill="#e8907a" opacity=".45"/>
-              <ellipse cx="34" cy="20" rx="10" ry="6" fill="#e8907a" opacity=".45"/>
-              <ellipse cx="-18" cy="8" rx="5.5" ry="8" fill="#26332f"/>
-              <ellipse cx="18" cy="8" rx="5.5" ry="8" fill="#26332f"/>
-              <circle cx="-16.5" cy="5" r="1.8" fill="#fff"/><circle cx="19.5" cy="5" r="1.8" fill="#fff"/>
-              <path d="M-10 24 Q0 33 10 24" stroke="#4a3a32" stroke-width="4" fill="none" stroke-linecap="round"/>
-            </g>
-          </g>
+          <g id="pcHead"></g>
           <g id="pcDots" fill="#fffaf0" stroke="#2e7d68" stroke-width="2.5">
             <circle data-j="11" r="6"/><circle data-j="13" r="6"/><circle data-j="15" r="6"/>
             <circle data-j="12" r="6"/><circle data-j="14" r="6"/><circle data-j="16" r="6"/>
@@ -1229,13 +1269,15 @@ const TRAINING=[
  {phase:"暖身", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
  {phase:"主訓練 · 第 1 輪", name:"相撲蹲採果", type:"sumo", goal:12, unit:"次", cue:"寬站距蹲下採果，站起舉手放籃", how:"腳站寬、蹲下摸果，站直舉手"},
  {phase:"主訓練 · 第 1 輪", name:"打氣球", type:"press", goal:16, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起，壓越滿升越高"},
+ {phase:"主訓練 · 第 1 輪", name:"擊碎泡泡", type:"punch", goal:14, unit:"拳", cue:"左右交替直拳，擊碎泡泡", how:"慢速出拳也算；留空間、不用全力、關節不鎖死"},
  {phase:"主訓練 · 第 1 輪", name:"跨步過河", type:"lunge", goal:16, unit:"次", cue:"左右腳交替前跨踩石頭", how:"扶椅子也可以，小步前跨就好"},
- {phase:"主訓練 · 第 1 輪", name:"風車發電", type:"twist", goal:24, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
- {phase:"主訓練 · 第 2 輪", name:"星星開合", type:"jack", goal:24, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
+ {phase:"主訓練 · 第 1 輪", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"主訓練 · 第 2 輪", name:"星星開合", type:"jack", goal:20, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
+ {phase:"主訓練 · 第 2 輪", name:"肘擊木瓜", type:"elbow", goal:12, unit:"次", cue:"左右交替橫肘擊，輕碰木瓜", how:"轉身帶肘輕擊；留空間、不用全力"},
  {phase:"主訓練 · 第 2 輪", name:"走過鋼索", type:"balance", goal:35, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"主訓練 · 第 2 輪", name:"抬膝登階", type:"knees", goal:36, unit:"次", cue:"抬膝爬樓梯，收集台階星星", how:"左右交替抬膝，慢速踏步也算"},
+ {phase:"主訓練 · 第 2 輪", name:"頂破氣球", type:"kneestrike", goal:12, unit:"次", cue:"雙手下拉，抬膝頂破氣球", how:"泰拳膝撞，低抬也算；扶椅子也可以"},
  {phase:"主訓練 · 第 2 輪", name:"左右摘星", type:"lean", goal:18, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
- {phase:"主訓練 · 第 2 輪", name:"腿下拍拍", type:"clap", goal:18, unit:"次", cue:"抬腿，雙手在腿下拍一下", how:"抬低一點、手碰膝蓋也算"},
+ {phase:"主訓練 · 第 2 輪", name:"踢飛落葉", type:"kick", goal:12, unit:"次", cue:"左右交替低前踢，踢飛落葉", how:"腳尖點地也算；扶椅子、留空間、不用全力"},
  {phase:"主訓練 · 第 2 輪", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:84, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:6, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
@@ -1339,17 +1381,29 @@ const ST={
  lunge:()=>({phase:"主訓練",name:"跨步過河",type:"lunge",goal:16,unit:"次",cue:"左右腳交替前跨踩石頭",how:"扶椅子也可以，小步前跨就好"}),
  balance:()=>({phase:"主訓練",name:"走過鋼索",type:"balance",goal:25,unit:"秒",cue:"",how:"抬一腳或腳尖輕點，扶椅子跟光圈移"}),
  breathe:g=>({phase:"緩和",name:"光圈呼吸",type:"breathe",goal:g||4,unit:"次",cue:"跟著光圈慢慢呼吸",how:"吸氣舉手，吐氣放下"}),
+ punch:()=>({phase:"主訓練",name:"擊碎泡泡",type:"punch",goal:16,unit:"拳",cue:"左右交替直拳，擊碎泡泡",how:"慢速出拳也算；留空間、不用全力、關節不鎖死"}),
+ elbow:()=>({phase:"主訓練",name:"肘擊木瓜",type:"elbow",goal:14,unit:"次",cue:"左右交替橫肘擊，輕碰木瓜",how:"轉身帶肘輕擊；留空間、不用全力"}),
+ kneestrike:()=>({phase:"主訓練",name:"頂破氣球",type:"kneestrike",goal:14,unit:"次",cue:"雙手下拉，抬膝頂破氣球",how:"泰拳膝撞，低抬也算；扶椅子也可以"}),
+ kick:()=>({phase:"主訓練",name:"踢飛落葉",type:"kick",goal:14,unit:"次",cue:"左右交替低前踢，踢飛落葉",how:"腳尖點地也算；扶椅子、留空間、不用全力"}),
 };
 const HERO_PLAN={
- gan:{focus:"動態伸展",core:["raise","lean"],comp:["press","sumo","balance"],end:"breathe"},
- fu:{focus:"有氧體能",core:["jack","knees"],comp:["press","balance","twist"],end:"sprint"},
- mian:{focus:"下肢力量",core:["sumo","lunge"],comp:["raise","press","twist"],end:"breathe"},
- ta:{focus:"核心平衡",core:["balance","twist"],comp:["sumo","jack","raise"],end:"lean"},
+ gan:{focus:"動態伸展",core:["raise","lean"],comp:["press","sumo","punch"],end:"breathe"},
+ fu:{focus:"有氧體能",core:["jack","knees"],comp:["punch","balance","twist"],end:"sprint"},
+ mian:{focus:"下肢力量",core:["sumo","lunge"],comp:["raise","kick","twist"],end:"breathe"},
+ ta:{focus:"核心平衡",core:["balance","twist"],comp:["sumo","jack","elbow"],end:"lean"},
+ fox:{focus:"靈活武術",core:["punch","elbow"],comp:["twist","lean","balance"],end:"breathe"},
+ bear:{focus:"力量訓練",core:["press","sumo"],comp:["lunge","punch","raise"],end:"breathe"},
+ penguin:{focus:"平衡滑步",core:["balance","lean"],comp:["twist","sumo","elbow"],end:"breathe"},
+ deer:{focus:"有氧跳躍",core:["jack","squat"],comp:["knees","kick","balance"],end:"sprint"},
  kaka:{focus:"冥想放鬆",core:["breathe","lean"],comp:["twist","raise","lean"],end:"breathe"},
- bo:{focus:"上肢力量",core:["press","raise"],comp:["sumo","balance","twist"],end:"breathe"},
+ bo:{focus:"上肢力量",core:["press","raise"],comp:["sumo","punch","twist"],end:"breathe"},
 };
 function heroDailyCourse(heroId,doy){
   const plan=HERO_PLAN[heroId]||HERO_PLAN.gan;
+  if(heroId==="fox"){
+    const brk=ST[plan.comp[doy%plan.comp.length]]();
+    return{focus:plan.focus,course:[ST.march(44),ST.punch(),ST.elbow(),brk,ST.kneestrike(),ST.breathe(4)]};
+  }
   const comp=ST[plan.comp[doy%plan.comp.length]]();
   const core1=heroId==="fu"&&doy%2?"clap":plan.core[1];
   const course=[heroId==="kaka"?ST.march(28,"慢慢踏，暖暖身就好"):ST.march(44),
@@ -1443,6 +1497,22 @@ const HEROES=[
   fur:"#7d5a43",shade:"#5f4230",cream:"#f3e2c8",cloth:"#5b8699",clothD:"#476c7d",
   accent:"#5b8699",inner:"#c9a586",mark:"#5f4230",dark:"#3d2c22",
   outfit:"default",earL:[534,266],earR:[668,266],tailPivot:[664,512],thumbScale:.40,thumbY:54,bustScale:.58},
+ {id:"fox",name:"小橘",species:"fox",trait:"靈活武術 · 拳肘膝連招",
+  fur:"#e07840",shade:"#c25e2e",cream:"#fff1dc",cloth:"#3d5a80",clothD:"#2f4356",
+  accent:"#e07840",inner:"#f6cdb0",mark:"#5a4034",dark:"#4a3428",
+  outfit:"default",earL:[548,258],earR:[654,258],tailPivot:[668,500],thumbScale:.34,thumbY:56,bustScale:.54},
+ {id:"bear",name:"布布",species:"bear",trait:"力量訓練 · 穩穩推拉",
+  fur:"#c99a68",shade:"#a97c50",cream:"#fff1dc",cloth:"#8a5a7d",clothD:"#6d4563",
+  accent:"#c99a68",inner:"#eec9a8",mark:"#8a5f3d",dark:"#4a3428",
+  outfit:"default",earL:[545,260],earR:[657,260],tailPivot:[672,515],thumbScale:.36,thumbY:54,bustScale:.56},
+ {id:"penguin",name:"波波",species:"penguin",trait:"平衡滑步 · 左右穩住",
+  fur:"#41546b",shade:"#31435a",cream:"#fffaf0",cloth:"#41546b",clothD:"#31435a",
+  accent:"#f08a2e",inner:"#dbe7ee",mark:"#31435a",dark:"#26332f",
+  outfit:"default",earL:[560,255],earR:[642,255],tailPivot:[660,520],thumbScale:.36,thumbY:56,bustScale:.56},
+ {id:"deer",name:"斑斑",species:"deer",trait:"有氧跳躍 · 輕盈彈跳",
+  fur:"#d9a878",shade:"#bd8a5c",cream:"#fff4e2",cloth:"#d98a9a",clothD:"#c4738a",
+  accent:"#d98a9a",inner:"#f3cdd4",mark:"#a9744a",dark:"#4a3428",
+  outfit:"default",earL:[525,285],earR:[677,285],tailPivot:[668,505],thumbScale:.30,thumbY:56,bustScale:.52},
 ];
 /* 解鎖預備：卡卡 14 天（冥想放鬆）、阿撥 28 天（上肢力量）。累計完成天數，休息日也算、缺席不扣 */
 HEROES.push({id:"kaka",name:"卡卡",species:"capybara",trait:"冥想放鬆 · 靜靜呼吸",
@@ -1453,6 +1523,11 @@ HEROES.push({id:"bo",name:"阿撥",species:"marmot",trait:"上肢力量 · 挖�
   fur:"#a39074",shade:"#7f6f57",cream:"#f6ecd8",cloth:"#c98a3d",clothD:"#a96f2c",
   accent:"#c98a3d",inner:"#d8bfa3",mark:"#7f6f57",dark:"#3d332a",unlockDays:28,
   outfit:"workvest",earL:[538,258],earR:[664,258],tailPivot:[680,522],thumbScale:.38,thumbY:54,bustScale:.56});
+/* 共用角色池：同一隻可當玩家（鏡像）也可當陪練（專長課表）；look＝玩家區造型標示 */
+const HERO_LOOK={gan:"橘貓 · 柑橘領巾",fu:"小狗 · 教練帽",mian:"白兔 · 小花髮飾",ta:"水獺 · 扇貝吊墜",
+ fox:"狐狸 · 星星領巾",bear:"小熊 · 蝴蝶結",penguin:"企鵝 · 珊瑚毛帽",deer:"小鹿 · 花朵髮飾",
+ kaka:"水豚 · 呼吸光圈",bo:"土撥鼠 · 小鏟吊飾"};
+HEROES.forEach(h=>{h.look=HERO_LOOK[h.id]||h.trait});
 function heroUnlocked(h){return !h.unlockDays||((typeof G!=="undefined"&&G.doneDates)||[]).length>=h.unlockDays}
 function unlockProgress(h){const need=(h&&h.unlockDays)||14;
   return Math.min(need,((typeof G!=="undefined"&&G.doneDates)||[]).length)}
@@ -1481,6 +1556,11 @@ function earsSVG(h,ids,front){
       <ellipse cx="652" cy="264" rx="24" ry="9" fill="${h.shade}" opacity=".14" transform="rotate(16 652 264)"/>`;
     if(h.species==="rabbit")return `<ellipse cx="558" cy="262" rx="17" ry="8" fill="${h.shade}" opacity=".13" transform="rotate(-6 558 262)"/>
       <ellipse cx="644" cy="262" rx="17" ry="8" fill="${h.shade}" opacity=".13" transform="rotate(6 644 262)"/>`;
+    if(h.species==="penguin")return "";
+    if(h.species==="deer")return `<ellipse cx="528" cy="288" rx="20" ry="8" fill="${h.shade}" opacity=".16" transform="rotate(24 528 288)"/>
+      <ellipse cx="674" cy="288" rx="20" ry="8" fill="${h.shade}" opacity=".16" transform="rotate(-24 674 288)"/>`;
+    if(h.species==="fox"||h.species==="bear")return `<ellipse cx="548" cy="262" rx="22" ry="9" fill="${h.shade}" opacity=".15" transform="rotate(-14 548 262)"/>
+      <ellipse cx="654" cy="262" rx="22" ry="9" fill="${h.shade}" opacity=".15" transform="rotate(14 654 262)"/>`;
     return `<ellipse cx="536" cy="270" rx="13" ry="7" fill="${h.shade}" opacity=".22" transform="rotate(-14 536 270)"/>
       <ellipse cx="666" cy="270" rx="13" ry="7" fill="${h.shade}" opacity=".22" transform="rotate(14 666 270)"/>`;
   }
@@ -1495,6 +1575,25 @@ function earsSVG(h,ids,front){
       <path d="M549 248 Q541 198 545 158 Q548 146 555 148 Q563 150 565 170 Q568 214 566 248Z" fill="${h.inner}"/></g>
     <g${idR} ${EAR_SHADOW}><path d="M662 272 Q678 198 670 150 Q665 130 648 132 Q631 134 627 158 Q622 216 626 272Z" fill="${h.fur}"/>
       <path d="M653 248 Q661 198 657 158 Q654 146 647 148 Q639 150 637 170 Q634 214 636 248Z" fill="${h.inner}"/></g>`;
+  if(h.species==="fox")return `
+    <g${idL} ${EAR_SHADOW}><path d="M522 288 Q512 224 534 198 Q542 188 554 196 Q588 222 602 254 Q558 250 522 288Z" fill="${h.fur}"/>
+      <path d="M534 198 Q542 188 554 196 Q566 206 578 220 Q552 218 538 228 Q532 212 534 198Z" fill="${h.mark}"/>
+      <path d="M540 260 Q538 232 548 216 Q568 232 582 248 Q558 248 540 260Z" fill="${h.inner}"/></g>
+    <g${idR} ${EAR_SHADOW}><path d="M680 288 Q690 224 668 198 Q660 188 648 196 Q614 222 600 254 Q644 250 680 288Z" fill="${h.fur}"/>
+      <path d="M668 198 Q660 188 648 196 Q636 206 624 220 Q650 218 664 228 Q670 212 668 198Z" fill="${h.mark}"/>
+      <path d="M662 260 Q664 232 654 216 Q634 232 620 248 Q644 248 662 260Z" fill="${h.inner}"/></g>`;
+  if(h.species==="bear")return `
+    <g${idL} ${EAR_SHADOW}><circle cx="540" cy="256" r="30" fill="${h.fur}"/><circle cx="536" cy="258" r="15" fill="${h.inner}"/></g>
+    <g${idR} ${EAR_SHADOW}><circle cx="662" cy="256" r="30" fill="${h.fur}"/><circle cx="666" cy="258" r="15" fill="${h.inner}"/></g>`;
+  if(h.species==="penguin")return "";
+  if(h.species==="deer")return `
+    <g${idL} ${EAR_SHADOW}><ellipse cx="512" cy="286" rx="54" ry="27" fill="${h.fur}" transform="rotate(26 512 286)"/>
+      <ellipse cx="508" cy="288" rx="34" ry="14" fill="${h.inner}" transform="rotate(26 508 288)"/></g>
+    <g${idR} ${EAR_SHADOW}><ellipse cx="690" cy="286" rx="54" ry="27" fill="${h.fur}" transform="rotate(-26 690 286)"/>
+      <ellipse cx="694" cy="288" rx="34" ry="14" fill="${h.inner}" transform="rotate(-26 694 288)"/></g>
+    <g fill="#b9855a"><ellipse cx="564" cy="240" rx="11" ry="22" transform="rotate(-14 564 240)"/>
+      <ellipse cx="638" cy="240" rx="11" ry="22" transform="rotate(14 638 240)"/></g>
+    <g fill="#e8d3ae"><circle cx="558" cy="222" r="8"/><circle cx="644" cy="222" r="8"/></g>`;
   if(h.species==="marmot")return `
     <g${idL} ${EAR_SHADOW}><circle cx="538" cy="258" r="15" fill="${h.fur}"/><circle cx="534" cy="258" r="6.5" fill="${h.inner}" opacity=".85"/></g>
     <g${idR} ${EAR_SHADOW}><circle cx="664" cy="258" r="15" fill="${h.fur}"/><circle cx="668" cy="258" r="6.5" fill="${h.inner}" opacity=".85"/></g>`;
@@ -1504,34 +1603,45 @@ function earsSVG(h,ids,front){
     <g${idR} ${EAR_SHADOW}><circle cx="670" cy="264" r="17" fill="${h.fur}"/><circle cx="675" cy="264" r="7.5" fill="${h.inner}" opacity=".85"/></g>`;
 }
 /* 尾巴：平衡修正、轉體反甩、完成豎起／快搖都靠它說話 */
-function tailSVG(h){
-  if(h.species==="cat")return `<g id="tail">
+function tailSVG(h,ids){
+  const tid=ids===false?"":' id="tail"';
+  if(h.species==="fox")return `<g${tid}>
+    <path d="M668 500 Q770 470 806 386 Q824 338 792 306 Q756 272 716 316 Q676 360 660 442 Q654 486 668 500Z" fill="${h.fur}"/>
+    <path d="M792 306 Q756 272 716 316 Q738 330 752 356 Q776 340 792 306Z" fill="${h.cream}"/>
+    <path d="M700 430 Q736 410 762 372" stroke="${h.shade}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".55"/></g>`;
+  if(h.species==="bear")return `<g${tid}><circle cx="692" cy="518" r="27" fill="${h.fur}"/>
+    <path d="M674 504 q18 -10 36 0" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/></g>`;
+  if(h.species==="penguin")return `<g${tid}><path d="M656 500 L724 544 L664 556 Q644 528 656 500Z" fill="${h.shade}"/></g>`;
+  if(h.species==="deer")return `<g${tid}><path d="M664 492 Q716 478 728 516 Q718 552 678 550 Q656 526 664 492Z" fill="${h.fur}"/>
+    <path d="M678 550 Q718 552 728 516 Q706 528 690 522 Q678 534 678 550Z" fill="${h.cream}"/></g>`;
+  if(h.species==="cat")return `<g${tid}>
     <path d="M668 512 Q764 512 792 430 Q806 386 786 338" stroke="${h.fur}" stroke-width="36" fill="none" stroke-linecap="round"/>
     <path d="M752 482 q16 12 34 8 M786 424 q16 4 28 -6 M776 372 q14 10 30 4" stroke="${h.mark}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>
     <circle cx="786" cy="338" r="19" fill="${h.cream}"/></g>`;
-  if(h.species==="dog")return `<g id="tail">
+  if(h.species==="dog")return `<g${tid}>
     <path d="M672 508 Q724 496 748 448" stroke="${h.fur}" stroke-width="38" fill="none" stroke-linecap="round"/>
     <circle cx="716" cy="478" r="12" fill="${h.mark}" opacity=".65"/>
     <circle cx="748" cy="448" r="20" fill="${h.cream}"/></g>`;
-  if(h.species==="capybara")return `<g id="tail"></g>`; /* 水豚無尾巴 */
-  if(h.species==="marmot")return `<g id="tail"><ellipse cx="692" cy="528" rx="30" ry="20" fill="${h.shade}" transform="rotate(24 692 528)"/>
+  if(h.species==="capybara")return `<g${tid}></g>`; /* 水豚無尾巴 */
+  if(h.species==="marmot")return `<g${tid}><ellipse cx="692" cy="528" rx="30" ry="20" fill="${h.shade}" transform="rotate(24 692 528)"/>
     <path d="M674 518 q18 10 36 6" stroke="${h.fur}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/></g>`; /* 土撥鼠短尾 */
-  if(h.species==="rabbit")return `<g id="tail"><circle cx="690" cy="512" r="31" fill="${h.fur}"/>
+  if(h.species==="rabbit")return `<g${tid}><circle cx="690" cy="512" r="31" fill="${h.fur}"/>
     <path d="M668 496 q22 -14 44 0" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
   /* 水獺尾：圓柱狀、基部粗向末端漸細，長而靈活垂在身側輔助平衡（非河狸扁槳） */
-  return `<g id="tail"><path d="M652 492 Q716 506 762 548 Q792 576 786 590 Q780 602 758 588 Q706 554 660 534 Q644 514 652 492Z" fill="${h.fur}"/>
+  return `<g${tid}><path d="M652 492 Q716 506 762 548 Q792 576 786 590 Q780 602 758 588 Q706 554 660 534 Q644 514 652 492Z" fill="${h.fur}"/>
     <path d="M668 512 Q720 532 758 566" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
     <path d="M662 502 Q714 518 752 550" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".3"/></g>`;
 }
 function legsSVG(h){
   const leg=h.fur;
-  const foot=h.species==="otter"?h.shade:h.cream;
-  const toe=h.species==="otter"?h.cream:h.shade;
+  const foot=h.species==="penguin"?"#f08a2e":h.species==="otter"?h.shade:
+    (h.species==="fox"||h.species==="deer")?h.mark:h.cream;
+  const toe=(h.species==="otter"||h.species==="penguin"||h.species==="fox"||h.species==="deer")?h.cream:h.shade;
   const one=(side)=>{
     const hip=side<0?565:637, knee=side<0?548:654, ank=side<0?556:646, fx=side<0?548:654;
     return `<g id="leg${side<0?"L":"R"}">
       <path d="M${hip} 498 Q${knee} 522 ${ank} 544" stroke="${leg}" stroke-width="40" fill="none" stroke-linecap="round"/>
-      <ellipse cx="${fx}" cy="566" rx="40" ry="17" fill="${foot}"/>
+      <ellipse cx="${fx}" cy="566" rx="${h.species==="penguin"?47:h.species==="deer"?32:40}" ry="17" fill="${foot}"/>
       <path d="M${fx-16} 554 v10 M${fx+4} 552 v11" stroke="${toe}" stroke-width="4" stroke-linecap="round" opacity=".5"/></g>`;
   };
   return one(-1)+one(1);
@@ -1573,6 +1683,29 @@ function bodySVG(h){
     <path d="M682 506 Q650 518 618 512 L618 532 Q652 538 680 528Z" fill="${h.cream}" opacity=".9"/>
     <rect x="592" y="404" width="18" height="140" rx="8" fill="${h.clothD}"/>
     <circle cx="601" cy="424" r="6" fill="#f2c66d"/>`;
+  if(h.species==="fox")s+=`
+    <path d="M524 398 Q498 468 524 538 Q554 554 586 542 L586 410 Q554 394 524 398Z" fill="${h.cloth}"/>
+    <path d="M678 398 Q704 468 678 538 Q648 554 616 542 L616 410 Q648 394 678 398Z" fill="${h.cloth}"/>
+    <path d="M524 398 Q554 394 586 410 L586 428 Q552 414 522 420Z" fill="#f2c66d"/>
+    <path d="M678 398 Q648 394 616 410 L616 428 Q650 414 680 420Z" fill="#f2c66d"/>
+    <rect x="592" y="410" width="18" height="132" rx="8" fill="${h.clothD}"/>`;
+  if(h.species==="bear")s+=`
+    <path d="M528 430 L674 430 L686 540 Q601 562 516 540Z" fill="${h.cloth}"/>
+    <rect x="540" y="392" width="26" height="52" rx="11" fill="${h.cloth}"/>
+    <rect x="636" y="392" width="26" height="52" rx="11" fill="${h.cloth}"/>
+    <circle cx="553" cy="438" r="8" fill="#f2c66d"/><circle cx="649" cy="438" r="8" fill="#f2c66d"/>
+    <path d="M562 486 h78 l-8 44 q-31 10 -62 0Z" fill="${h.clothD}" opacity=".75"/>
+    <path d="M562 486 h78" stroke="${h.cream}" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
+  if(h.species==="penguin")s+=`
+    <ellipse cx="601" cy="486" rx="60" ry="68" fill="${h.cream}"/>
+    <path d="M528 414 Q512 470 534 526" stroke="${h.shade}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".5"/>
+    <path d="M674 414 Q690 470 668 526" stroke="${h.shade}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  if(h.species==="deer")s+=`
+    <path d="M542 404 L660 404 L700 544 Q601 570 502 544Z" fill="${h.cloth}"/>
+    <path d="M542 404 L660 404 L668 448 Q601 468 534 448Z" fill="${h.clothD}" opacity=".55"/>
+    <path d="M502 544 Q601 570 700 544 L694 522 Q601 546 508 522Z" fill="${h.cream}" opacity=".9"/>
+    <g fill="${h.cream}" opacity=".85"><circle cx="556" cy="486" r="7"/><circle cx="601" cy="506" r="7"/><circle cx="646" cy="486" r="7"/></g>
+    <ellipse cx="601" cy="412" rx="34" ry="14" fill="${h.cream}"/>`;
   return s;
 }
 /* 領巾（貓／狗）：垂尾會跟著踏步與傾斜擺動 */
@@ -1608,6 +1741,23 @@ function outfitSVG(h,ids){
     <path d="M601 420 v14" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/>
     <rect x="595" y="434" width="12" height="16" rx="5" fill="#8a5f43"/>
     <path d="M601 450 L586 478 Q601 488 616 478Z" fill="#9db4b5" stroke="#7d9798" stroke-width="3" stroke-linejoin="round"/></g>`; /* 小鏟吊飾 */
+  if(h.species==="fox")return `<g>
+    <path d="M540 392 Q601 424 662 392 Q646 448 601 470 Q556 448 540 392Z" fill="#f2c66d"/>
+    <path d="M540 392 Q601 424 662 392 Q656 414 644 430 Q601 402 558 430 Q546 414 540 392Z" fill="#d9a441" opacity=".65"/>
+    <polygon transform="translate(601 436) scale(.62)" points="0,-26 7,-8 26,-8 11,4 16,22 0,12 -16,22 -11,4 -26,-8 -7,-8" fill="#fffaf0"/></g>`; /* 星星領巾 */
+  if(h.species==="bear")return `<g>
+    <path d="M566 396 Q601 424 636 396" stroke="#8a5f43" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <circle cx="601" cy="436" r="17" fill="#f2c66d" stroke="#d9a441" stroke-width="3.5"/>
+    <path d="M601 424 q9 12 0 22 q-9 -10 0 -22Z" fill="#d98a2e"/></g>`; /* 蜂蜜吊牌 */
+  if(h.species==="penguin")return `<g>
+    <path d="M526 396 Q601 432 676 396 Q690 414 676 434 Q601 468 526 434 Q512 414 526 396Z" fill="#e4664a"/>
+    <path d="M522 408 Q601 444 680 408" stroke="#c94f35" stroke-width="7" fill="none" opacity=".6"/>
+    <path d="M646 434 L674 434 L668 492 Q654 502 644 490Z" fill="#e4664a"/>
+    <path d="M650 482 v12 M662 484 v12" stroke="#c94f35" stroke-width="4" stroke-linecap="round"/></g>`; /* 珊瑚圍巾 */
+  if(h.species==="deer")return `<g>
+    <path d="M601 414 L562 398 Q552 414 562 430Z" fill="#2e7d68"/>
+    <path d="M601 414 L640 398 Q650 414 640 430Z" fill="#2e7d68"/>
+    <circle cx="601" cy="414" r="10" fill="#24584c"/></g>`; /* 青綠領結 */
   if(h.species==="otter")return `<g>
     <path d="M556 398 Q601 436 646 398" stroke="#8a5f43" stroke-width="4.5" fill="none" stroke-linecap="round"/>
     <g transform="translate(601 445) scale(1.28) translate(-601 -445)"><path d="M601 422 L565 450 Q601 480 637 450Z" fill="#f6c3ac" stroke="#d98a72" stroke-width="3" stroke-linejoin="round"/>
@@ -1621,13 +1771,13 @@ function outfitSVG(h,ids){
 }
 function armsSVG(h,ids){
   const arm=h.fur;
-  const paw=h.species==="otter"?h.shade:h.cream;
+  const paw=(h.species==="otter"||h.species==="penguin")?h.shade:h.species==="fox"?h.mark:h.cream;
   const one=(side)=>{
     const sh=side<0?532:670, el=side<0?492:710, px=side<0?456:746;
     return `<g${ids?` id="arm${side<0?"L":"R"}"`:""}>
       <path d="M${sh} 422 Q${el} 458 ${px+ (side<0?6:-6)} 492" stroke="${arm}" stroke-width="42" fill="none" stroke-linecap="round"/>
       <circle cx="${px}" cy="498" r="25" fill="${paw}"/>
-      <path d="M${px-8} 486 v10 M${px+7} 486 v10" stroke="${h.species==="otter"?h.cream:h.shade}" stroke-width="4" stroke-linecap="round" opacity=".45"/></g>`;
+      <path d="M${px-8} 486 v10 M${px+7} 486 v10" stroke="${(h.species==="otter"||h.species==="penguin"||h.species==="fox")?h.cream:h.shade}" stroke-width="4" stroke-linecap="round" opacity=".45"/></g>`;
   };
   return one(-1)+one(1);
 }
@@ -1641,12 +1791,25 @@ function headSVG(h,ids){
   if(h.species==="otter")marks=`<ellipse cx="601" cy="366" rx="54" ry="32" fill="${h.cream}" opacity=".92"/>`;
   if(h.species==="capybara")marks=`<rect x="556" y="332" width="90" height="58" rx="24" fill="${h.shade}" opacity=".55"/>`;
   if(h.species==="marmot")marks=`<ellipse cx="601" cy="360" rx="46" ry="28" fill="${h.cream}" opacity=".85"/>`;
+  if(h.species==="fox")marks=`<path d="M516 322 Q506 368 540 392 Q528 356 540 330 Q526 330 516 322Z" fill="${h.cream}"/>
+    <path d="M686 322 Q696 368 662 392 Q674 356 662 330 Q676 330 686 322Z" fill="${h.cream}"/>
+    <path d="M572 256 q6 10 4 20 M630 256 q-6 10 -4 20" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  if(h.species==="bear")marks=`<path d="M576 252 q8 -14 18 -6 q7 -10 14 0 q10 -8 18 6" stroke="${h.shade}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if(h.species==="penguin")marks=`<path d="M601 278 Q628 250 656 272 Q684 296 676 344 Q668 394 601 402 Q534 394 526 344 Q518 296 546 272 Q574 250 601 278Z" fill="${h.cream}"/>`;
+  if(h.species==="deer")marks=`<g fill="${h.cream}" opacity=".9"><circle cx="566" cy="272" r="6"/><circle cx="601" cy="262" r="7"/>
+    <circle cx="636" cy="272" r="6"/><circle cx="544" cy="300" r="5"/><circle cx="658" cy="300" r="5"/></g>`;
   const nose=
     h.species==="cat"?`<path d="M592 345 h18 l-9 11Z" fill="#b85f4a" stroke="#b85f4a" stroke-width="5" stroke-linejoin="round"/>`:
     h.species==="dog"?`<ellipse cx="601" cy="348" rx="13" ry="9" fill="#4a3a32"/>`:
     h.species==="rabbit"?`<ellipse cx="601" cy="347" rx="8" ry="6" fill="#d98a9a"/>`:
+    h.species==="fox"?`<path d="M590 342 h22 l-11 13Z" fill="${h.dark}" stroke="${h.dark}" stroke-width="5" stroke-linejoin="round"/>`:
+    h.species==="bear"?`<ellipse cx="601" cy="344" rx="15" ry="10" fill="${h.dark}"/>`:
+    h.species==="penguin"?`<path d="M584 340 Q601 331 618 340 Q614 358 601 362 Q588 358 584 340Z" fill="#f08a2e"/>
+      <path d="M588 344 Q601 350 614 344" stroke="#d97624" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:
+    h.species==="deer"?`<ellipse cx="601" cy="346" rx="13" ry="9" fill="#7a4a3a"/>`:
     `<ellipse cx="601" cy="348" rx="12" ry="8" fill="${h.dark}"/>`;
-  const mouthD=h.species==="cat"?"M588 359 Q595 367 601 360 Q607 367 614 359":"M590 362 Q601 370 612 362";
+  const mouthD=(h.species==="cat"||h.species==="fox")?"M588 359 Q595 367 601 360 Q607 367 614 359":
+    h.species==="penguin"?"M601 362 Q601 362 601 362":"M590 362 Q601 370 612 362";
   const headwear=
     h.species==="dog"?`<g>
       <path d="M530 288 Q538 226 601 222 Q664 226 672 288 Q601 264 530 288Z" fill="#d4573c"/>
@@ -1660,7 +1823,18 @@ function headSVG(h,ids){
       <circle cx="601" cy="240" r="8" fill="#c98a3d"/>`:
     h.species==="rabbit"?`<g transform="translate(656 262)">
       <g fill="#f2a7b8"><circle cx="0" cy="-13" r="9"/><circle cx="12" cy="-4" r="9"/><circle cx="8" cy="10" r="9"/><circle cx="-8" cy="10" r="9"/><circle cx="-12" cy="-4" r="9"/></g>
-      <circle r="7" fill="#f2c66d"/></g>`:"";
+      <circle r="7" fill="#f2c66d"/></g>`:
+    h.species==="bear"?`<g transform="translate(656 238) rotate(14)">
+      <path d="M0 0 L-30 -16 Q-38 0 -30 16Z" fill="#2e7d68"/><path d="M0 0 L30 -16 Q38 0 30 16Z" fill="#2e7d68"/>
+      <circle r="9" fill="#24584c"/></g>`:
+    h.species==="penguin"?`<g>
+      <path d="M520 292 Q526 224 601 220 Q676 224 682 292 Q601 266 520 292Z" fill="#e4664a"/>
+      <path d="M552 240 Q601 228 650 240 M540 264 Q601 250 662 264" stroke="#c94f35" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>
+      <rect x="514" y="280" width="174" height="26" rx="13" fill="#c94f35" transform="rotate(-3 601 293)"/>
+      <circle cx="668" cy="228" r="19" fill="#fff1dc"/><circle cx="662" cy="222" r="6" fill="#fff" opacity=".8"/></g>`:
+    h.species==="deer"?`<g transform="translate(652 262)">
+      <g fill="#fff1dc"><circle cx="0" cy="-14" r="10"/><circle cx="13" cy="-4" r="10"/><circle cx="8" cy="11" r="10"/><circle cx="-8" cy="11" r="10"/><circle cx="-13" cy="-4" r="10"/></g>
+      <circle r="7.5" fill="#f2c66d"/></g>`:"";
   const extra=
     h.species==="cat"?`<path d="M548 350 L512 342 M548 362 L514 366 M654 350 L690 342 M654 362 L688 366"
       stroke="#a86a48" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`:
@@ -1669,15 +1843,17 @@ function headSVG(h,ids){
       <path d="M601 367 v12" stroke="${h.shade}" stroke-width="2.5"/>`:
     h.species==="marmot"?`<rect x="594" y="367" width="14" height="11" rx="3.5" fill="#fffdf6" stroke="${h.shade}" stroke-width="2.5"/>
       <path d="M601 368 v9" stroke="${h.shade}" stroke-width="2.5"/>`:
+    h.species==="deer"?`<path d="M556 310 l-12 -7 M646 310 l12 -7" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round"/>`:
+    (h.species==="fox"||h.species==="bear"||h.species==="penguin")?"":
     `<path d="M552 352 L522 346 M552 362 L524 366 M650 352 L680 346 M650 362 L678 366"
       stroke="${h.cream}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
   return `<g${ids?' id="headG"':""}>${earsSVG(h,ids,false)}
     <ellipse cx="601" cy="322" rx="89" ry="81" fill="${h.fur}"/>
     ${earsSVG(h,ids,true)}
     ${marks}${headwear}
-    <ellipse cx="601" cy="356" rx="${h.species==="otter"?44:h.species==="dog"?40:36}" ry="26" fill="${h.species==="rabbit"?"#fffdf6":h.cream}"/>
-    <ellipse cx="540" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:.28}"/>
-    <ellipse cx="662" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:.28}"/>
+    ${h.species==="penguin"?"":`<ellipse cx="601" cy="356" rx="${h.species==="otter"||h.species==="bear"?44:h.species==="dog"||h.species==="fox"?40:36}" ry="26" fill="${h.species==="rabbit"?"#fffdf6":h.cream}"/>`}
+    <ellipse cx="540" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:h.species==="penguin"?.38:.28}"/>
+    <ellipse cx="662" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:h.species==="penguin"?.38:.28}"/>
     <ellipse class="eye" cx="566" cy="320" rx="7.5" ry="11" fill="#26332f"/>
     <ellipse class="eye" cx="636" cy="320" rx="7.5" ry="11" fill="#26332f"/>
     <circle cx="568.5" cy="316" r="2.4" fill="#fff"/><circle cx="638.5" cy="316" r="2.4" fill="#fff"/>
@@ -1727,6 +1903,8 @@ function applyHero(id){
   if(ring)ring.setAttribute("stroke",h.accent);
   const chip=$("#heroChip"); if(chip)chip.textContent=h.name;
   document.body.dataset.hero=h.id;
+  /* 同種雙隻：陪練換了，玩家版對比服裝即時跟著判斷 */
+  if(typeof curPlayer!=="undefined"&&curPlayer)applyPlayerStyle(curPlayer.id);
 }
 window.openHero=()=>{
   heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===heroById(G.hero).id));
@@ -1741,8 +1919,7 @@ function syncHeroPanel(){
   const locked=!heroUnlocked(hh);
   name.textContent=locked?"？？？":hh.name;
   trait.textContent=locked?lockedTrait(hh):hh.trait;
-  const confirmBtn=document.querySelector(".hero-confirm");
-  if(confirmBtn){confirmBtn.disabled=locked;confirmBtn.textContent=locked?"夥伴未解鎖":"就這樣出發"}
+  syncConfirmBtn();
   document.querySelectorAll(".hero-thumb:not(.player-thumb)").forEach((el,i)=>{
     el.classList.toggle("sel",i===heroPreviewIdx);
     el.setAttribute("aria-pressed",String(i===heroPreviewIdx));
@@ -1754,94 +1931,112 @@ window.heroNav=d=>{
 };
 window.heroPick=i=>{heroPreviewIdx=i;applyHero(HEROES[i].id);syncHeroPanel();sfx.click()};
 window.confirmHero=()=>{
-  const hh=HEROES[heroPreviewIdx];
+  const hh=HEROES[heroPreviewIdx],pp=PLAYER_STYLES[playerPreviewIdx];
   if(!heroUnlocked(hh)){showCue(lockedTrait(hh));return}
+  if(!heroUnlocked(pp)){showCue(lockedTrait(pp));return}
   G.hero=HEROES[heroPreviewIdx].id;G.player=PLAYER_STYLES[playerPreviewIdx].id;
   saveGame();applyHero(G.hero);applyPlayerStyle(G.player);
   sfx.finish();setScreen("home");showCue(heroById(G.hero).name+"陪你一起蓋島");burst(16,true);
 };
 window.closeHero=()=>{applyHero(G.hero);applyPlayerStyle(G.player);sfx.click();setScreen("home")};
 
-/* ================= 玩家角色 4 款（原創圓潤卡通，髮型／運動服色區分） =================
-   不分性別年齡標籤；與夥伴同畫風、造型區分。遊戲中即時鏡像玩家動作，
-   首頁與選角頁站在夥伴旁邊。選擇與夥伴一起保存（localStorage＋進度碼）。 */
-const PLAYER_STYLES=[
- {id:"mist",name:"霧藍丸子",trait:"丸子頭 · 霧藍運動服",hairStyle:"bun",
-  skin:"#f6cfa6",skinD:"#eebd93",hair:"#4a3a32",top:"#87aec2",topD:"#7fa3b5",
-  shorts:"#4a6b84",legs:"#6d90ab",legsD:"#5b7d99",shoes:"#e4664a",label:"#4a7d9b"},
- {id:"coral",name:"珊瑚捲捲",trait:"短捲髮 · 珊瑚運動服",hairStyle:"curl",
-  skin:"#d99e73",skinD:"#c98d5f",hair:"#2e2622",top:"#e88a68",topD:"#dd7a58",
-  shorts:"#f3e2c8",legs:"#5f7d74",legsD:"#4e6a62",shoes:"#2e7d68",label:"#c94f35"},
- {id:"matcha",name:"抹茶長髮",trait:"長直髮 · 抹茶運動服",hairStyle:"long",
-  skin:"#f8dcbc",skinD:"#efcda2",hair:"#6b4a33",top:"#8fae94",topD:"#7d9c84",
-  shorts:"#6f5a43",legs:"#7d9c84",legsD:"#68856f",shoes:"#f2c66d",label:"#4a7a58"},
- {id:"grape",name:"葡萄小帽",trait:"小帽子 · 葡萄運動服",hairStyle:"cap",
-  skin:"#b97f56",skinD:"#a56e47",hair:"#241d1a",top:"#9a8fc0",topD:"#877cae",
-  shorts:"#4c4470",legs:"#6f6390",legsD:"#5d537c",shoes:"#fff1dc",label:"#6f6390"},
-];
-function playerStyleById(id){return PLAYER_STYLES.find(s=>s.id===id)||PLAYER_STYLES[0]}
-let playerPreviewIdx=0;
-function playerHairSVG(s){
-  const h=s.hair;
-  if(s.hairStyle==="bun")return{back:`<circle cx="40" cy="-46" r="18" fill="${h}"/>`,
-    front:`<path d="M-54 -4 A54 54 0 0 1 54 -4 L54 -16 Q28 -38 0 -34 Q-30 -38 -54 -16Z" fill="${h}"/>`};
-  if(s.hairStyle==="curl")return{back:"",
-    front:`<g fill="${h}"><circle cx="-42" cy="-26" r="19"/><circle cx="-24" cy="-42" r="21"/>
-      <circle cx="0" cy="-48" r="22"/><circle cx="24" cy="-42" r="21"/><circle cx="42" cy="-26" r="19"/>
-      <circle cx="-50" cy="-6" r="15"/><circle cx="50" cy="-6" r="15"/></g>`};
-  if(s.hairStyle==="long")return{
-    back:`<path d="M-54 -18 Q-64 42 -48 92 Q-30 104 -22 88 L-24 6 Q0 -14 24 6 L22 88 Q30 104 48 92 Q64 42 54 -18 Q28 -52 0 -52 Q-28 -52 -54 -18Z" fill="${h}"/>`,
-    front:`<path d="M-54 -6 A54 54 0 0 1 54 -6 L50 -22 Q24 -40 0 -36 Q-26 -40 -50 -22Z" fill="${h}"/>
-      <circle cx="38" cy="-34" r="8" fill="#f2a7b8"/><circle cx="38" cy="-34" r="3.2" fill="#f2c66d"/>`};
-  /* cap：運動小帽，帽簷朝前 */
-  return{back:`<path d="M-52 -8 Q-54 22 -44 34 L-34 30 Q-42 8 -38 -12Z" fill="${h}"/>
-      <path d="M52 -8 Q54 22 44 34 L34 30 Q42 8 38 -12Z" fill="${h}"/>`,
-    front:`<path d="M-55 -12 A55 55 0 0 1 55 -12 Q28 -28 0 -26 Q-28 -28 -55 -12Z" fill="${s.shorts}"/>
-      <ellipse cx="0" cy="-14" rx="62" ry="13" fill="${s.label}"/>
-      <circle cx="0" cy="-62" r="8" fill="${s.label}"/>`};
+/* ================= 玩家角色＝共用動物池 =================
+   十隻動物任選一隻當玩家（影像鏡像＋關節點）、任選一隻當陪練（專長課表）；
+   玩家選誰不影響課表。解鎖角色（卡卡／阿撥）兩區都鎖。
+   同種雙隻允許：陪練左邊較大主位，玩家右邊稍小＋「你」標籤＋關節點，
+   且玩家版服裝／配件換對比色，一眼分得出。 */
+const PLAYER_STYLES=HEROES; /* 共用池：與陪練同一份名單 */
+const LEGACY_PLAYER={mist:"fox",coral:"bear",matcha:"penguin",grape:"deer"}; /* 舊人型玩家存檔對應新動物 */
+function playerStyleById(id){
+  return HEROES.find(h=>h.id===id)||HEROES.find(h=>h.id===LEGACY_PLAYER[id])||heroById("fox");
+}
+let playerPreviewIdx=4;
+let curPlayer=null; /* 目前玩家動物（applyPlayerStyle 設定，鏡像繪製讀比例） */
+/* 玩家版比例：頭縮放、標籤高度、軀幹／肢體粗細、腳掌大小（物種剪影區分） */
+const PLAYER_PROP={
+ cat:{head:.62,labelY:-92,torsoW:86,legW:38,upperW:37,foreW:27,footRx:25,footRy:11,handR:16,bellyRx:24,bellyRy:34},
+ dog:{head:.62,labelY:-88,torsoW:86,legW:38,upperW:37,foreW:27,footRx:25,footRy:11,handR:16,bellyRx:24,bellyRy:34},
+ rabbit:{head:.52,labelY:-128,torsoW:82,legW:37,upperW:36,foreW:26,footRx:30,footRy:12,handR:15,bellyRx:23,bellyRy:33},
+ otter:{head:.62,labelY:-82,torsoW:90,legW:39,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
+ fox:{head:.58,labelY:-98,torsoW:84,legW:37,upperW:36,foreW:26,footRx:24,footRy:11,handR:15,bellyRx:23,bellyRy:34},
+ bear:{head:.62,labelY:-92,torsoW:96,legW:42,upperW:40,foreW:30,footRx:30,footRy:13,handR:18,bellyRx:27,bellyRy:36},
+ penguin:{head:.62,labelY:-96,torsoW:94,legW:36,upperW:34,foreW:29,footRx:33,footRy:12,handR:14,bellyRx:30,bellyRy:40},
+ deer:{head:.58,labelY:-92,torsoW:76,legW:31,upperW:33,foreW:24,footRx:19,footRy:10,handR:13,bellyRx:20,bellyRy:32},
+ capybara:{head:.60,labelY:-84,torsoW:94,legW:40,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
+ marmot:{head:.62,labelY:-88,torsoW:92,legW:40,upperW:38,foreW:28,footRx:26,footRy:11,handR:16,bellyRx:26,bellyRy:35},
+};
+/* 同種雙隻時玩家版對比服裝色（陪練維持原色，玩家換色一眼分得出） */
+const PLAYER_ALT={
+ gan:{cloth:"#e4664a",clothD:"#c94f35"},fu:{cloth:"#d4573c",clothD:"#b84a32"},
+ mian:{cloth:"#d98a9a",clothD:"#c4738a"},ta:{cloth:"#d9a441",clothD:"#b07f1e"},
+ fox:{cloth:"#2e7d68",clothD:"#24584c"},bear:{cloth:"#2e7d68",clothD:"#24584c"},
+ penguin:{cloth:"#2e6b7a",clothD:"#245664"},deer:{cloth:"#4a7d9b",clothD:"#3a6580"},
+ kaka:{cloth:"#8fae94",clothD:"#74967c"},bo:{cloth:"#2e7d68",clothD:"#24584c"},
+};
+function companionShownId(){
+  return (typeof G!=="undefined"&&G.screen==="hero")?HEROES[heroPreviewIdx].id:
+    (typeof G!=="undefined"?heroById(G.hero).id:"gan");
 }
 function applyPlayerStyle(id){
-  const s=playerStyleById(id);
+  const s=playerStyleById(id);curPlayer=s;
+  const prop=PLAYER_PROP[s.species]||PLAYER_PROP.cat;
+  const same=s.id===companionShownId(); /* 同種雙隻：玩家版換對比服裝 */
+  const alt=same?(PLAYER_ALT[s.id]||{}):{};
+  const cloth=alt.cloth||s.cloth, clothD=alt.clothD||s.clothD;
+  const foot=s.species==="penguin"?"#f08a2e":s.species==="otter"?s.shade:
+    (s.species==="fox"||s.species==="deer")?s.mark:s.cream;
+  const paw=(s.species==="otter"||s.species==="penguin")?s.shade:s.species==="fox"?s.mark:s.cream;
   const set=(sel,attr,val)=>{const el=$(sel);if(el)el.setAttribute(attr,val)};
-  set("#pcLegL","stroke",s.legsD);set("#pcLegR","stroke",s.legs);
-  set("#pcShoeL","fill",s.shoes);set("#pcShoeR","fill",s.shoes);
-  set("#pcUpperL","stroke",s.topD);set("#pcUpperR","stroke",s.top);
-  set("#pcTorso","stroke",s.top);set("#pcShorts","stroke",s.shorts);
-  set("#pcForeL","stroke",s.skinD);set("#pcForeR","stroke",s.skin);
-  set("#pcHandL","fill",s.skinD);set("#pcHandR","fill",s.skin);
-  set("#pcHeadCircle","fill",s.skin);
-  const hair=playerHairSVG(s);
-  const hb=$("#pcHairBack"),hf=$("#pcHairFront");
-  if(hb)hb.innerHTML=hair.back;if(hf)hf.innerHTML=hair.front;
+  set("#pcLegL","stroke",s.shade);set("#pcLegR","stroke",s.fur);
+  set("#pcLegL","stroke-width",prop.legW);set("#pcLegR","stroke-width",prop.legW);
+  set("#pcShoeL","fill",foot);set("#pcShoeR","fill",foot);
+  set("#pcShoeL","rx",prop.footRx);set("#pcShoeR","rx",prop.footRx);
+  set("#pcShoeL","ry",prop.footRy);set("#pcShoeR","ry",prop.footRy);
+  set("#pcUpperL","stroke",clothD);set("#pcUpperR","stroke",cloth);
+  set("#pcUpperL","stroke-width",prop.upperW);set("#pcUpperR","stroke-width",prop.upperW);
+  set("#pcTorso","stroke",cloth);set("#pcShorts","stroke",clothD);
+  set("#pcShorts","stroke-width",Math.round(prop.torsoW*.55));
+  set("#pcBelly","fill",s.cream);set("#pcBelly","rx",prop.bellyRx);set("#pcBelly","ry",prop.bellyRy);
+  set("#pcBelly","opacity",s.species==="penguin"?1:.92);
+  set("#pcForeL","stroke",s.shade);set("#pcForeR","stroke",s.fur);
+  set("#pcForeL","stroke-width",prop.foreW);set("#pcForeR","stroke-width",prop.foreW);
+  set("#pcHandL","fill",paw);set("#pcHandR","fill",paw);
+  set("#pcHandL","r",prop.handR);set("#pcHandR","r",prop.handR);
+  /* 頭＝陪練同一套動物繪圖縮小（同畫風）；配件同種時加對比領巾星星 */
+  const head=$("#pcHead");
+  if(head)head.innerHTML=`<g id="pcFace"><g transform="scale(${prop.head}) translate(-601 -322)">${headSVG(s,false)}${outfitSVG(s,false)}</g>${
+    same?`<path d="M-36 40 Q0 56 36 40 Q20 72 0 80 Q-20 72 -36 40Z" fill="${cloth}"/>
+      <polygon transform="translate(0 58) scale(.5)" points="0,-26 7,-8 26,-8 11,4 16,22 0,12 -16,22 -11,4 -26,-8 -7,-8" fill="#fffaf0"/>`:""}</g>`;
+  const tail=$("#pcTail");
+  if(tail)tail.innerHTML=tailSVG(s,false);
   const pill=document.querySelector("#pcLabel rect");
-  if(pill)pill.setAttribute("fill",s.label);
+  if(pill)pill.setAttribute("fill",same?cloth:(s.accent||cloth));
   document.body.dataset.player=s.id;
 }
-function playerThumb(s){
-  const hair=playerHairSVG(s);
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <rect width="100" height="100" fill="${s.top}" opacity=".20"/>
-    <ellipse cx="50" cy="102" rx="34" ry="30" fill="${s.top}"/>
-    <g transform="translate(50 44) scale(.52)">${hair.back}
-      <circle r="54" fill="${s.skin}"/>${hair.front}
-      <ellipse cx="-18" cy="10" rx="5.5" ry="8" fill="#26332f"/>
-      <ellipse cx="18" cy="10" rx="5.5" ry="8" fill="#26332f"/>
-      <path d="M-10 26 Q0 35 10 26" stroke="#4a3a32" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>`;
+function playerThumb(s){return heroThumb(s)} /* 共用池：兩區縮圖同一套（含解鎖剪影） */
+function syncConfirmBtn(){
+  const btn=document.querySelector(".hero-confirm");if(!btn)return;
+  const heroLocked=!heroUnlocked(HEROES[heroPreviewIdx]);
+  const playerLocked=!heroUnlocked(PLAYER_STYLES[playerPreviewIdx]);
+  btn.disabled=heroLocked||playerLocked;
+  btn.textContent=heroLocked||playerLocked?"角色未解鎖":"就這樣出發";
 }
 window.playerPick=i=>{
   playerPreviewIdx=i;applyPlayerStyle(PLAYER_STYLES[i].id);sfx.click();
+  const pp=PLAYER_STYLES[i],locked=!heroUnlocked(pp);
   const name=$("#playerName"),trait=$("#playerTrait");
-  if(name)name.textContent=PLAYER_STYLES[i].name;
-  if(trait)trait.textContent=PLAYER_STYLES[i].trait;
+  if(name)name.textContent=locked?"？？？":pp.name;
+  if(trait)trait.textContent=locked?lockedTrait(pp):pp.look;
   document.querySelectorAll(".player-thumb").forEach((el,j)=>{
     el.classList.toggle("sel",j===i);el.setAttribute("aria-pressed",String(j===i))});
+  syncConfirmBtn();
 };
 
 /* ================= 狀態 ================= */
 const G={
   playMode:"daily",       // daily | adventure | training | battle
   hero:"gan",             // 陪練夥伴 id（見 HEROES）
-  player:"mist",          // 我的角色 id（見 PLAYER_STYLES）
+  player:"fox",           // 我的角色 id（共用動物池，見 HEROES）
   mode:"dual",            // dual | vision | motion | sim（感測方式）
   easy:false, trainTime:"full",
   screen:"home",          // home hero howto sense connect calibrate play rest done about
@@ -1884,7 +2079,8 @@ function loadSave(){
     G.doneDates=cleanDates(d.doneDates);
     G.islandLevel=cleanInt(d.islandLevel,0,10000,0);
     G.hero=heroById(d.hero).id; /* 舊人型存檔自動對應動物夥伴，進度不遺失 */
-    G.player=playerStyleById(d.player).id;
+    G.player=playerStyleById(d.player).id; /* 舊人型玩家存檔對應新動物 */
+    if(!heroUnlocked(playerStyleById(G.player)))G.player="fox"; /* 未解鎖角色不能當玩家 */
     G.mode=["dual","vision","motion"].includes(d.mode)?d.mode:"dual";
   }catch(e){}
 }
@@ -1926,9 +2122,10 @@ function roleName(r){return r==="vision"?"影像手機":"體感手機"}
 function roleColor(r){return r==="vision"?"var(--vision)":"var(--motion)"}
 const PART={march:"下肢 · 心肺",squat:"下肢",raise:"肩膀",twist:"核心",press:"手臂 · 胸",
   lean:"核心 · 側腹",balance:"平衡",breathe:"放鬆",sumo:"下肢 · 髖",jack:"全身 · 心肺",
-  lunge:"下肢 · 單腳",clap:"下肢 · 核心",knees:"下肢 · 心肺"};
+  lunge:"下肢 · 單腳",clap:"下肢 · 核心",knees:"下肢 · 心肺",
+  punch:"上肢 · 核心",elbow:"上肢 · 核心",kneestrike:"下肢 · 核心",kick:"下肢 · 平衡"};
 function estMinutes(course){
-  const per={march:.55,squat:3.2,raise:3,twist:1.5,press:2.8,lean:2,balance:1,breathe:5.5,sumo:3.4,jack:1.6,lunge:2.6,clap:2.2,knees:1.1};
+  const per={march:.55,squat:3.2,raise:3,twist:1.5,press:2.8,lean:2,balance:1,breathe:5.5,sumo:3.4,jack:1.6,lunge:2.6,clap:2.2,knees:1.1,punch:1.7,elbow:1.7,kneestrike:2,kick:2};
   let sec=REST_SEC*Math.max(0,course.length-1);
   course.forEach(e=>{sec+=goalOf(e)*(per[e.type]||2.5)});
   return Math.max(1,Math.round(sec/60));
@@ -1958,20 +2155,23 @@ const MG={
   collect:{star:0,fruit:0,light:0},perfects:0,goods:0,perfectStreak:0,
   worldX:0,jumpY:0,jumpV:0,windAngle:0,windTarget:0,balloonY:0,flowers:0,lanterns:0,
   beatStart:0,lastBeat:0,lastRepAt:0,repTimes:[],warnedSlow:false,happyUntil:0,comboLostAt:0,basket:0,river:0,stair:0,
+  martialSeq:0,martialHit:{type:"",side:0,t:0},
 };
+const MARTIAL=["punch","elbow","kneestrike","kick"];
+const MARTIAL_SEQ=["punch","elbow","kneestrike"]; /* 連招：拳→肘→膝 */
 const MG_PATTERN=[1,-1,-1,1,1,-1,1,-1,-1,1,-1,1];
 function mgTargetFor(count,exIdx){return MG_PATTERN[(count+exIdx*3)%MG_PATTERN.length]}
 function resetMG(){
   MG.key="";MG.collect={star:0,fruit:0,light:0};MG.perfects=0;MG.goods=0;MG.perfectStreak=0;
   MG.worldX=0;MG.jumpY=0;MG.jumpV=0;MG.windAngle=0;MG.windTarget=0;MG.balloonY=0;
-  MG.flowers=0;MG.lanterns=0;MG.happyUntil=0;MG.basket=0;MG.river=0;MG.stair=0;
+  MG.flowers=0;MG.lanterns=0;MG.happyUntil=0;MG.basket=0;MG.river=0;MG.stair=0;MG.martialSeq=0;MG.martialHit={type:"",side:0,t:0};
 }
 function ensureMG(){
   const ex=cur();if(!ex)return MG;
   const key=G.startedAt+"|"+G.exIdx+"|"+ex.type;
   if(MG.key!==key){
     MG.key=key;ADAPT.f=1;ADAPT.miss=0;
-    MG.targetSide=["lunge","clap","knees"].includes(ex.type)?(G.exIdx%2?1:-1):mgTargetFor(G.count,G.exIdx);
+    MG.targetSide=["lunge","clap","knees",...MARTIAL].includes(ex.type)?(G.exIdx%2?1:-1):mgTargetFor(G.count,G.exIdx);
     MG.golden=ex.type==="squat"&&(G.count+1)%4===0;
     MG.sprintActive=!!ex.sprint;
     MG.sprintAnnounced=!!ex.sprint;
@@ -2010,6 +2210,10 @@ function mgHow(ex){
     case "lunge":return ex.phase+" · "+(MG.targetSide>0?"右腳前跨 →":"← 左腳前跨");
     case "clap":return ex.phase+" · "+(MG.targetSide>0?"抬右腿，腿下拍":"抬左腿，腿下拍");
     case "knees":return ex.phase+(MG.sprintActive?" · 衝刺！抬膝登階":" · "+(MG.targetSide>0?"抬右膝 →":"← 抬左膝"));
+    case "punch":return ex.phase+" · "+(MG.targetSide>0?"出右拳擊泡泡 →":"← 出左拳擊泡泡")+" · 連招拳→肘→膝";
+    case "elbow":return ex.phase+" · "+(MG.targetSide>0?"右肘橫擊木瓜 →":"← 左肘橫擊木瓜")+" · 連招拳→肘→膝";
+    case "kneestrike":return ex.phase+" · "+(MG.targetSide>0?"右膝頂氣球 →":"← 左膝頂氣球")+" · 連招拳→肘→膝";
+    case "kick":return ex.phase+" · "+(MG.targetSide>0?"右腳低前踢 →":"← 左腳低前踢")+" · 扶椅子、留空間";
     default:return ex.phase+" · "+ex.how;
   }
 }
@@ -2096,6 +2300,18 @@ function mgOnRep(ex,quality,peak,countAfter){
   }else if(ex.type==="breathe"){
     if(peak!=null&&peak>=1.7)perfect=true;
     mgCollect("light",1,"燈光");
+  }else if(MARTIAL.includes(ex.type)){
+    if(peak!=null&&peak>=1.6)perfect=true;
+    MG.martialHit={type:ex.type,side:MG.targetSide,t};
+    burst(perfect?12:7,perfect);
+    if(countAfter%4===0)mgCollect("star",1,"武術星星");
+    /* 連招：依序做到拳→肘→膝（跨站累積）完成 +30 分；出拳隨時重新起招 */
+    if(ex.type===MARTIAL_SEQ[MG.martialSeq])MG.martialSeq++;
+    else if(ex.type==="punch")MG.martialSeq=1;
+    if(MG.martialSeq>=3){
+      MG.martialSeq=0;MG.comboBonus=30;
+      showCue("連招完成！拳→肘→膝 +30");burst(20,true);
+    }
   }
   if(perfect){MG.perfects++;MG.perfectStreak++;MG.happyUntil=t+1600;
     if(MG.perfectStreak>=10){MG.perfectStreak=0;mgCollect("star",1,"連續完美")}}
@@ -2110,9 +2326,10 @@ function mgOnRep(ex,quality,peak,countAfter){
   if(MG.lastRepAt)MG.repTimes.push(t-MG.lastRepAt);
   if(MG.repTimes.length>24)MG.repTimes.shift();
   MG.lastRepAt=t;
-  MG.targetSide=["lunge","clap","knees"].includes(ex.type)?-MG.targetSide:mgTargetFor(countAfter,G.exIdx);
+  MG.targetSide=["lunge","clap","knees",...MARTIAL].includes(ex.type)?-MG.targetSide:mgTargetFor(countAfter,G.exIdx);
   MG.golden=ex.type==="squat"&&(countAfter+1)%4===0;
-  const bonus=(G.combo>=10?10:G.combo>=5?5:0)+(MG.sprintActive?10:0);
+  const bonus=(G.combo>=10?10:G.combo>=5?5:0)+(MG.sprintActive?10:0)+(MG.comboBonus||0);
+  MG.comboBonus=0;
   const pts=(perfect?20:10)+bonus;
   return{perfect,pts,bonus};
 }
@@ -2209,6 +2426,10 @@ function syncMiniGame(a,t){
   show("#mgLunge",type==="lunge");
   show("#mgClap",type==="clap");
   show("#mgKnees",type==="knees");
+  show("#mgPunch",type==="punch");
+  show("#mgElbow",type==="elbow");
+  show("#mgKneeStrike",type==="kneestrike");
+  show("#mgKick",type==="kick");
   show("#mgStars",type==="twist"||type==="lean");
   show("#mgGold",type==="squat"&&MG.golden);
   show("#mgSprintLines",!!(play&&MG.sprintActive&&!G.reduceMotion));
@@ -2321,6 +2542,26 @@ function syncMiniGame(a,t){
       el.setAttribute("opacity",i<lit?1:i===lit?.75:.4);
     });
   }
+  if(MARTIAL.includes(type)){
+    const pair={punch:[["#mgBubbleL",420,360],["#mgBubbleR",782,360]],
+      elbow:[["#mgPapayaL",420,400],["#mgPapayaR",782,400]],
+      kneestrike:[["#mgBalloonL",420,440],["#mgBalloonR",782,440]],
+      kick:[["#mgLeafL",420,520],["#mgLeafR",782,520]]}[type];
+    pair.forEach(([sel,cx,cy],i)=>{
+      const el=$(sel);if(!el)return;
+      const side=i?1:-1,on=MG.targetSide===side;
+      const glow=el.querySelector(".mg-glow");
+      if(glow)glow.setAttribute("opacity",on?.85:.1);
+      /* 剛命中那邊彈一下（泡泡／氣球破、木瓜晃、落葉飛） */
+      const hit=MG.martialHit.type===type&&MG.martialHit.side===side?t-MG.martialHit.t:1e9;
+      const pop=hit<320?1+Math.sin(hit/320*Math.PI)*.34:1;
+      const fly=type==="kick"&&hit<520?-hit/520*46:0;
+      const bob=on&&!G.reduceMotion?Math.sin(t/340+side)*5:0;
+      const sc=(on?1.1:0.82)*pop;
+      el.setAttribute("transform",`translate(${cx} ${(cy+bob+fly).toFixed(1)}) scale(${sc.toFixed(2)}) translate(${-cx} ${-cy})`);
+      el.setAttribute("opacity",hit<200?.35:on?1:.55);
+    });
+  }
   if(type==="breathe"){
     const k=smooth(cyc(demoClock,4400));
     const r1=$("#mgBreathRing"),r2=$("#mgBreathRing2");
@@ -2341,6 +2582,10 @@ function syncMiniGame(a,t){
     else if(type==="lunge"){ax=MG.targetSide>0?700:472;ay=520}
     else if(type==="clap"){ax=MG.targetSide>0?767:405;ay=428}
     else if(type==="knees"&&G.count<4){ax=MG.targetSide>0?700:472;ay=470}
+    else if(type==="punch"){ax=MG.targetSide>0?767:405;ay=268}
+    else if(type==="elbow"){ax=MG.targetSide>0?767:405;ay=308}
+    else if(type==="kneestrike"){ax=MG.targetSide>0?767:405;ay=348}
+    else if(type==="kick"){ax=MG.targetSide>0?767:405;ay=428}
     if(ax==null)arrow.setAttribute("opacity",0);
     else{
       const bob=G.reduceMotion?0:Math.abs(Math.sin(t/320))*10;
@@ -3070,7 +3315,7 @@ function updatePills(){
 }
 
 /* ---------- 訊號推導 ---------- */
-const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0,sumo:0,jack:0,lunge:0,clap:0,knees:0,kneeLiftL:0,kneeLiftR:0};
+const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0,sumo:0,jack:0,lunge:0,clap:0,knees:0,kneeLiftL:0,kneeLiftR:0,punch:0,elbow:0,kneestrike:0,kick:0};
 function lm(i){return SIG.pose&&SIG.pose[i]}
 function vis(i){const p=lm(i);return p?p[3]:0}
 function derivePose(){
@@ -3148,6 +3393,44 @@ function derivePose(){
     const clapL=D.kneeLiftL*clapBoost,clapR=D.kneeLiftR*clapBoost;
     D.clap=clapR>=clapL?clapR:-clapL;
     D.knees=D.kneeLiftR>=D.kneeLiftL?D.kneeLiftR:-D.kneeLiftL;
+    /* 武術訊號（寬鬆）：出拳認手臂伸直＋腕往前（z 變小），慢速也算；
+       肘擊認肘往外橫移＋前臂收折，轉體加成；泰拳膝撞認抬膝＋雙手下拉；
+       前踢認腳抬起＋腿伸直往前，腳尖點地（前伸小抬）也累積。 */
+    const le=lm(13),re=lm(14);
+    const dist=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0;
+    const punchOf=(sh,el,wr)=>{
+      if(!sh||!el||!wr)return 0;
+      const seg=dist(sh,el)+dist(el,wr);
+      const ext=seg?clamp((dist(sh,wr)/seg-.52)/.42,0,1.4):0;
+      const fwd=clamp(((sh[2]||0)-(wr[2]||0))*2.2,0,1.2);
+      const hgt=wr[1]>=shY-bodyH*.20&&wr[1]<=hipY+bodyH*.06?1:.5;
+      return clamp(ext*.78+fwd*.55,0,1.6)*hgt;
+    };
+    const pL=punchOf(ls,le,lw),pR=punchOf(rs,re,rw);
+    D.punch=pR>=pL?pR:-pL;
+    const elbowOf=(sh,el,wr,side)=>{
+      if(!sh||!el||!wr)return 0;
+      const out=side<0?(el[0]-sh[0]):(sh[0]-el[0]); /* 肘往身體外側橫移 */
+      const fold=side<0?(wr[0]<el[0]?1:.55):(wr[0]>el[0]?1:.55); /* 前臂收向胸前 */
+      const hgt=el[1]>=shY-bodyH*.14&&el[1]<=hipY+bodyH*.08?1:.5;
+      return clamp(out/bodyH*3.2-.28,0,1.5)*fold*hgt; /* 扣自然垂肘基準，靜止不誤觸 */
+    };
+    const eL=elbowOf(ls,le,lw,-1),eR=elbowOf(rs,re,rw,1);
+    const twistBoost=1+Math.min(.35,Math.abs(D.twist)*.35);
+    D.elbow=(eR>=eL?eR:-eL)*twistBoost;
+    const pull=clamp((wristAvg-shY)/bodyH*2.0,0,1); /* 雙手下拉 */
+    const ksL=D.kneeLiftL*(0.78+0.5*pull),ksR=D.kneeLiftR*(0.78+0.5*pull);
+    D.kneestrike=ksR>=ksL?ksR:-ksL;
+    const kickOf=(hip,knee,ank,otherAnk)=>{
+      if(!hip||!knee||!ank||!otherAnk)return 0;
+      const seg=dist(hip,knee)+dist(knee,ank);
+      const ext=seg?clamp((dist(hip,ank)/seg-.60)/.36,0,1.2):0;
+      const lift=clamp((otherAnk[1]-ank[1])/bodyH*2.4,0,1.3);
+      const fwd=clamp(((hip[2]||0)-(ank[2]||0))*2.0,0,1);
+      return clamp(lift*.82+ext*fwd*.72+(lift>.1?ext*.28:0),0,1.6);
+    };
+    const kL=kickOf(lh,lk,la,ra),kR=kickOf(rh,rk,ra,la);
+    D.kick=kR>=kL?kR:-kL;
     D.ankleSigned=la&&ra?(la[1]-ra[1])/bodyH:0;
     D.ankleDiff=Math.abs(D.ankleSigned);
     D.sway=Math.abs(shX-hipX);
@@ -3171,6 +3454,10 @@ function derivePose(){
     if(Math.abs(D.lunge)>thr(.3))cand.push(["lunge",Math.sign(D.lunge),Math.abs(D.lunge)/thr(.3)]);
     if(Math.abs(D.clap)>thr(.36))cand.push(["clap",Math.sign(D.clap),Math.abs(D.clap)/thr(.36)]);
     if(Math.abs(D.knees)>thr(.38))cand.push(["knees",Math.sign(D.knees),Math.abs(D.knees)/thr(.38)]);
+    if(Math.abs(D.punch)>thr(.42))cand.push(["punch",Math.sign(D.punch),Math.abs(D.punch)/thr(.42)]);
+    if(Math.abs(D.elbow)>thr(.38))cand.push(["elbow",Math.sign(D.elbow),Math.abs(D.elbow)/thr(.38)]);
+    if(Math.abs(D.kneestrike)>thr(.30))cand.push(["kneestrike",Math.sign(D.kneestrike),Math.abs(D.kneestrike)/thr(.30)]);
+    if(Math.abs(D.kick)>thr(.34))cand.push(["kick",Math.sign(D.kick),Math.abs(D.kick)/thr(.34)]);
     if(D.inFrame&&(D.ankleDiff||0)>thr(.055))cand.push(["stable",0,.72]);
     cand.sort((a,b)=>b[2]-a[2]);
     if(cand.length)SIG.evidence.vision[cand[0][0]]={t:now(),sign:cand[0][1]||0};
@@ -3445,12 +3732,12 @@ function resetDet(){DET.side=0;DET.stepSide=0;DET.mStepArm=true;DET.lastMStepT=0
   ensureMG()}
 /* 雙手機佐證加分：另一台在時間窗內出現同動作（傾斜/轉體同方向）證據就 +5 分，
    證據用過即消耗；沒有佐證照樣計次，絕不否決。 */
-const FUSION_WINDOW={step:1300,lean:1400,twist:1400,arm:2200,press:2200,squat:2200,stable:1800,jack:1500,lunge:1600,clap:1500,knees:1300};
+const FUSION_WINDOW={step:1300,lean:1400,twist:1400,arm:2200,press:2200,squat:2200,stable:1800,jack:1500,lunge:1600,clap:1500,knees:1300,punch:1500,elbow:1500,kneestrike:1500,kick:1500};
 function fusionBonus(primary,kind,sign){
   if(G.mode!=="dual"||!primary||!kind)return 0;
   const other=primary==="vision"?"motion":"vision";
   let ev=SIG.evidence[other][kind];
-  if(!ev&&["jack","clap","knees"].includes(kind))ev=SIG.evidence[other].step;
+  if(!ev&&["jack","clap","knees",...MARTIAL].includes(kind))ev=SIG.evidence[other].step;
   if(!ev&&kind==="sumo")ev=SIG.evidence[other].squat;
   if(ev&&now()-ev.t<=(FUSION_WINDOW[kind]||1200)&&(!sign||!ev.sign||ev.sign===sign)){
     if(SIG.evidence[other][kind]===ev)delete SIG.evidence[other][kind];
@@ -3658,6 +3945,20 @@ function detect(){
         }
       }
       break}
+    case "punch": case "elbow": case "kneestrike": case "kick":{
+      /* 影像分左右交替、錯邊只提示；體感分不出邊，揮動／抬腿衝擊計向目標邊。
+         門檻寬鬆：慢速出拳、低抬膝、腳尖點地都算。 */
+      const hi={punch:thr(.42),elbow:thr(.38),kneestrike:thr(.30),kick:thr(.34)}[ex.type];
+      if(hasV)alternate(D[ex.type],hi,"vision",ex.type);
+      if(hasM){
+        const armKey=ex.type+"Arm",lastKey="last"+ex.type+"T";
+        if(D.mag<9.8+0.8*placeFactor())DET[armKey]=true;
+        if(DET[armKey]&&D.mag>9.8+thr(1.6)*placeFactor()&&now()-(DET[lastKey]||0)>420){
+          DET[armKey]=false;DET[lastKey]=now();
+          countRep("good",1.1,380,ex.type,"motion");
+        }
+      }
+      break}
     case "balance": break; /* 動態平衡由 updateBalance 以 dt 累積在區時間 */
   }
 }
@@ -3709,10 +4010,11 @@ function confetti(){
 
 /* ---------- 流程 ---------- */
 function setScreen(s){
-  if(G.screen==="hero"&&s!=="hero"){applyHero(G.hero);applyPlayerStyle(G.player)} /* 未確定就離開，回到已選角色與夥伴 */
+  const leavingHero=G.screen==="hero"&&s!=="hero";
   clearCuePops();
   if(s!=="about")showSaveCode=false;
   G.screen=s;document.body.dataset.screen=s;
+  if(leavingHero){applyHero(G.hero);applyPlayerStyle(G.player)} /* 未確定就離開，回到已選角色與夥伴 */
   renderPanel();updateHUD();sendStateToPhones();
 }
 function startCourse(){
@@ -3940,6 +4242,35 @@ function demoPose(type,t){
       d.armL=-.05+sr*.8;d.armR=-.05+sl*.8;
       d.bounce=Math.abs(Math.sin(w))*11;d.crouch=.1;d.lean=Math.sin(w)*.06;
       break}
+    case "punch":{
+      const side=Math.floor(t/1500)%2?1:-1,k=smooth(cyc(t,1500));
+      d.twist=side*.55*k;d.lean=side*.14*k;d.crouch=.12;
+      if(side>0){d.armR=.18+.5*k;d.armL=.3-.12*k}
+      else{d.armL=.18+.5*k;d.armR=.3-.12*k}
+      d.bounce=k*4;d.legLrot=-8;d.legRrot=8;
+      break}
+    case "elbow":{
+      const side=Math.floor(t/1600)%2?1:-1,k=smooth(cyc(t,1600));
+      d.twist=side*.85*k;d.lean=side*.22*k;d.crouch=.16;
+      if(side>0){d.armR=.25+.62*k;d.armL=.32}
+      else{d.armL=.25+.62*k;d.armR=.32}
+      d.bounce=k*4;d.legLrot=-9;d.legRrot=9;
+      break}
+    case "kneestrike":{
+      const side=Math.floor(t/1500)%2?1:-1,k=smooth(cyc(t,1500));
+      d.armL=d.armR=.62-1.05*k; /* 雙手下拉 */
+      d.crouch=.22*k;d.lean=.1*k;
+      if(side>0){d.legR=.98*k;d.legRrot=-26*k}
+      else{d.legL=.98*k;d.legLrot=26*k}
+      d.bounce=k*5;
+      break}
+    case "kick":{
+      const side=Math.floor(t/1600)%2?1:-1,k=smooth(cyc(t,1600));
+      d.armL=d.armR=.34;d.lean=-.1*k;d.crouch=.08;
+      if(side>0){d.legR=.72*k;d.legRrot=20*k}
+      else{d.legL=.72*k;d.legLrot=-20*k}
+      d.bounce=k*4;
+      break}
     case "balance":{
       const v=Math.sin(t/1500);
       d.legR=.9;d.legRrot=-34;d.armL=d.armR=.62;
@@ -3953,7 +4284,7 @@ function demoPose(type,t){
   return d;
 }
 /* ================= 玩家角色即時鏡像 =================
-   夥伴在左邊做示範帶領；右邊的霧藍小角色是玩家代表，
+   陪練夥伴在左邊較大主位示範帶領；右邊稍小的動物是玩家代表（共用池任選），
    由影像手機 landmarks（只傳座標、影像不離開手機）即時驅動：
    肩肘腕髖膝踝映射到角色關節，鏡像方向與照鏡子一致
    （玩家舉右手，畫面角色同側舉手）。
@@ -4056,8 +4387,17 @@ function syncPlayerChar(a,t){
   set("#pcTorso",seg([hipC[0]+dir[0]*26,hipC[1]+dir[1]*26],shC));
   set("#pcShorts",seg(P[23],P[24]));
   /* 轉體時肩寬變窄，軀幹跟著收窄，讀得出轉向 */
+  const prop=PLAYER_PROP[curPlayer?curPlayer.species:"cat"]||PLAYER_PROP.cat;
   const shWidth=clamp(Math.hypot(P[12][0]-P[11][0],P[12][1]-P[11][1])/62,.66,1.06);
-  $("#pcTorso").setAttribute("stroke-width",(88*shWidth).toFixed(1));
+  $("#pcTorso").setAttribute("stroke-width",(prop.torsoW*shWidth).toFixed(1));
+  /* 尾巴跟著髖部擺：轉體反甩、傾斜修正，物種剪影一眼可辨 */
+  const tailEl=$("#pcTail");
+  if(tailEl&&curPlayer){
+    const sway=clamp(-twist*16+torsoDeg*.55+(G.reduceMotion?0:Math.sin(t/640)*4),-30,30);
+    const ts=curPlayer.species==="fox"?.5:curPlayer.species==="rabbit"?.55:.6;
+    tailEl.setAttribute("transform","translate("+f(hipC[0]+12)+" "+f(hipC[1]-4)+") rotate("+f(sway)+
+      ") scale("+ts+") translate("+(-curPlayer.tailPivot[0])+" "+(-curPlayer.tailPivot[1])+")");
+  }
   const belly=$("#pcBelly");
   belly.setAttribute("cx",f(hipC[0]+dir[0]*torsoLen*.42));
   belly.setAttribute("cy",f(hipC[1]+dir[1]*torsoLen*.42));
@@ -4072,9 +4412,10 @@ function syncPlayerChar(a,t){
   const headC=[shC[0]+dir[0]*66+twist*7,shC[1]+dir[1]*66];
   const head=$("#pcHead");
   head.setAttribute("transform","translate("+f(headC[0])+" "+f(headC[1])+") rotate("+f(clamp(torsoDeg,-34,34)*.72)+")");
-  $("#pcFace").setAttribute("transform","translate("+f(twist*13)+" 0)");
+  const faceEl=$("#pcFace");
+  if(faceEl)faceEl.setAttribute("transform","translate("+f(twist*13)+" 0)");
   const label=$("#pcLabel");
-  label.setAttribute("transform","translate("+f(headC[0])+" "+f(headC[1]-80)+")");
+  label.setAttribute("transform","translate("+f(headC[0])+" "+f(headC[1]+prop.labelY)+")");
   label.setAttribute("opacity",G.screen==="play"?.88:1);
   /* 關節點：肩肘腕髖膝踝，信心低變淡；校準清楚、遊戲中輕量 */
   const calib=G.screen!=="play";
@@ -4093,8 +4434,11 @@ function syncPlayerChar(a,t){
   const offset=window.innerWidth<=900?190:264;
   const cx=601+a.ox+a.bx*.45+offset+center*34+(idleShow?0:(1-MIR.w)*38);
   const groundY=583+a.oy;
-  g.setAttribute("transform","translate("+f(cx)+" "+f(groundY)+") scale("+f(a.hs)+")");
-  g.setAttribute("opacity",idleShow?1:(MIR.w*(.3+.7*MIR.conf)).toFixed(3));
+  /* 主次分明：陪練左邊較大主位，玩家右邊稍小次位（同種也分得出） */
+  g.setAttribute("transform","translate("+f(cx)+" "+f(groundY)+") scale("+f(a.hs*.88)+")");
+  const lockedPreview=G.screen==="hero"&&curPlayer&&!heroUnlocked(curPlayer);
+  g.style.filter=lockedPreview?"brightness(0)":"";
+  g.setAttribute("opacity",lockedPreview?.32:idleShow?1:(MIR.w*(.3+.7*MIR.conf)).toFixed(3));
 }
 function animate(){
   requestAnimationFrame(animate);
@@ -4194,7 +4538,8 @@ function animate(){
   const headG=$("#headG");
   if(headG)headG.setAttribute("transform",`translate(${a.twist*16} 0) rotate(${a.twist*9-a.lean*4} 601 385)`);
   const armAvg2=(a.armL+a.armR)/2;
-  const spread=clamp(armAvg2,0,1)*(hero.species==="rabbit"?13:hero.species==="dog"?6:hero.species==="cat"?5:3);
+  const spread=clamp(armAvg2,0,1)*(hero.species==="rabbit"?13:hero.species==="deer"?9:
+    hero.species==="dog"?6:(hero.species==="cat"||hero.species==="fox")?5:hero.species==="penguin"?0:3);
   const lag=Math.min(9,a.bounce*.55+a.crouch*4+(G.reduceMotion?0:Math.sin(t/420)*1.6));
   const flop=(hero.species==="dog"&&!G.reduceMotion)?Math.sin(t/260)*(exType==="march"?7:3):0;
   const earL=$("#earL"),earR=$("#earR");
@@ -4204,7 +4549,10 @@ function animate(){
   if(tail){
     let tr=G.reduceMotion?0:hero.species==="dog"
       ?Math.sin(t/((exType==="march"||G.screen==="done")?130:260))*((exType==="march"||G.screen==="done")?18:10)
-      :hero.species==="otter"?Math.sin(t/720)*4:Math.sin(t/800)*(hero.species==="cat"?5:3);
+      :hero.species==="otter"?Math.sin(t/720)*4
+      :hero.species==="fox"?Math.sin(t/640)*6
+      :hero.species==="deer"?Math.sin(t/380)*7
+      :Math.sin(t/800)*(hero.species==="cat"?5:3);
     if(exType==="balance")tr+=-a.lean*42-BAL.error*26+(G.reduceMotion?0:Math.sin(t/160)*(6+Math.abs(BAL.error)*11));
     if(exType==="twist")tr+=-a.twist*32;
     if(G.screen==="done"&&hero.species==="cat")tr+=-20;
@@ -4247,7 +4595,8 @@ function animate(){
     sh.setAttribute("opacity",(.32-lift*.005).toFixed(3));}
   const mouth=$("#mouth");
   if(mouth){const happy=G.combo>=5||now()<MG.happyUntil||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
-    mouth.setAttribute("d",hero.species==="cat"
+    mouth.setAttribute("d",hero.species==="penguin"?"M601 362 Q601 362 601 362"
+      :(hero.species==="cat"||hero.species==="fox")
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
   syncBalanceUI(a);
@@ -4269,17 +4618,18 @@ function simAction(act){
     BAL.simPos=clamp(BAL.simPos+(act==="right"?.14:-.14),-.95,.95);return;
   }
   const side=act==="left"?-1:act==="right"?1:0;
-  if((["twist","lean","raise","lunge","clap","knees"].includes(ex.type))&&side){
+  if((["twist","lean","raise","lunge","clap","knees",...MARTIAL].includes(ex.type))&&side){
     if(side!==MG.targetSide){showCue(MG.targetSide>0?"往右邊 →":"← 往左邊");return}
     DET.side=act;countRep("perfect",1.7);return;
   }
   const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],sumo:["down"],
-    jack:["up","step"],twist:[],press:["down"],lean:[],balance:[],lunge:[],clap:[],knees:[]}[ex.type]||[];
+    jack:["up","step"],twist:[],press:["down"],lean:[],balance:[],lunge:[],clap:[],knees:[],punch:[],elbow:[],kneestrike:[],kick:[]}[ex.type]||[];
   if(match.includes(act)){
     countRep(ex.type==="squat"&&MG.golden?"perfect":"good",ex.type==="squat"?1.6:1.2,ex.type==="march"?240:380);
   }else showCue("試試："+({march:"空白鍵踏步",raise:"← → 舉對邊的手",breathe:"↑ 上舉",squat:"↓ 下蹲",
     sumo:"↓ 蹲下採果",jack:"↑ 或空白 打開像星星",lunge:"← → 前跨踩石頭",clap:"← → 抬腿拍拍",
-    knees:"← → 抬膝登階",twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈"}[ex.type]||""));
+    knees:"← → 抬膝登階",twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈",
+    punch:"← → 出拳擊泡泡",elbow:"← → 肘擊木瓜",kneestrike:"← → 膝頂氣球",kick:"← → 低前踢落葉"}[ex.type]||""));
 }
 document.addEventListener("keydown",e=>{
   if(isPhone||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -4347,7 +4697,9 @@ function parseProgressCode(s){
       m[1].replace(/-/g,"+").replace(/_/g,"/")))));
     if(data.v!==2)return null;
     return{...((HEROES.some(x=>x.id===data.h)||LEGACY_HERO[data.h])?{hero:heroById(data.h).id}:{}),
-      ...(PLAYER_STYLES.some(x=>x.id===data.p)?{player:data.p}:{}), /* 舊進度碼沒有玩家角色，保留目前選擇 */
+      ...(()=>{const pp=(HEROES.some(x=>x.id===data.p)||LEGACY_PLAYER[data.p])?playerStyleById(data.p):null;
+        return pp&&(!pp.unlockDays||cleanDates(data.days).length>=pp.unlockDays)?{player:pp.id}:{}})(),
+      /* 舊進度碼沒有玩家角色或未解鎖，保留目前選擇；舊人型 id 對應新動物 */
       islandStep:cleanInt(data.i,0,6,0),islandLevel:cleanInt(data.l,0,10000,0),
       lastDailyDate:cleanDate(data.d),lastRestDate:cleanDate(data.r),lastIslandDate:cleanDate(data.g),
       totalSessions:cleanInt(data.n,0,100000,0),bestScore:cleanInt(data.b,0,100000000,0),
@@ -4437,22 +4789,22 @@ function renderPanel(){
   }
   else if(G.screen==="hero"){
     const hh=HEROES[heroPreviewIdx], hhLocked=!heroUnlocked(hh);
-    const pp=PLAYER_STYLES[playerPreviewIdx];
-    h+=`<p class="hero-kicker">我的角色</p>
-      <p class="hero-pickname"><b id="playerName">${pp.name}</b><span id="playerTrait">${pp.trait}</span></p>
+    const pp=PLAYER_STYLES[playerPreviewIdx], ppLocked=!heroUnlocked(pp);
+    h+=`<p class="hero-kicker">我的角色 · 跟著你動</p>
+      <p class="hero-pickname"><b id="playerName">${ppLocked?"？？？":pp.name}</b><span id="playerTrait">${ppLocked?lockedTrait(pp):pp.look}</span></p>
       <div class="hero-thumbs" role="group" aria-label="我的角色列表">
-        ${PLAYER_STYLES.map((x,i)=>`<button class="hero-thumb player-thumb ${i===playerPreviewIdx?"sel":""}" aria-pressed="${i===playerPreviewIdx}" aria-label="${x.name}，${x.trait}" onclick="playerPick(${i})">${playerThumb(x)}</button>`).join("")}
+        ${PLAYER_STYLES.map((x,i)=>`<button class="hero-thumb player-thumb ${i===playerPreviewIdx?"sel":""} ${heroUnlocked(x)?"":"locked"}" aria-pressed="${i===playerPreviewIdx}" aria-label="${heroUnlocked(x)?x.name+"，"+x.look:"未解鎖角色，"+lockedTrait(x)}" onclick="playerPick(${i})">${playerThumb(x)}</button>`).join("")}
       </div>
-      <p class="hero-kicker">陪練夥伴</p>
+      <p class="hero-kicker">陪練夥伴 · 決定課表專長</p>
       <div class="hero-row">
         <button class="hero-arrow" onclick="heroNav(-1)" aria-label="上一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
         <div><p class="hero-name" id="heroName">${hhLocked?"？？？":hh.name}</p><p class="hero-trait" id="heroTrait">${hhLocked?lockedTrait(hh):hh.trait}</p></div>
         <button class="hero-arrow" onclick="heroNav(1)" aria-label="下一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
       </div>
       <div class="hero-thumbs" role="group" aria-label="陪練夥伴列表">
-        ${HEROES.map((x,i)=>`<button class="hero-thumb ${i===heroPreviewIdx?"sel":""} ${heroUnlocked(x)?"":"locked"}" aria-pressed="${i===heroPreviewIdx}" aria-label="${heroUnlocked(x)?x.name:"未解鎖夥伴，"+lockedTrait(x)}" onclick="heroPick(${i})">${heroThumb(x)}</button>`).join("")}
+        ${HEROES.map((x,i)=>`<button class="hero-thumb ${i===heroPreviewIdx?"sel":""} ${heroUnlocked(x)?"":"locked"}" aria-pressed="${i===heroPreviewIdx}" aria-label="${heroUnlocked(x)?x.name+"，專長"+x.trait:"未解鎖夥伴，"+lockedTrait(x)}" onclick="heroPick(${i})">${heroThumb(x)}</button>`).join("")}
       </div>
-      <div class="hero-actions"><button class="btn hero-confirm" ${hhLocked?"disabled":""} onclick="confirmHero()">${hhLocked?"夥伴未解鎖":"就這樣出發"}</button>
+      <div class="hero-actions"><button class="btn hero-confirm" ${hhLocked||ppLocked?"disabled":""} onclick="confirmHero()">${hhLocked||ppLocked?"角色未解鎖":"就這樣出發"}</button>
       <button class="linkbtn hero-back" onclick="closeHero()">回首頁</button></div>`;
   }
   else if(G.screen==="howto"){
@@ -4474,7 +4826,7 @@ function renderPanel(){
     const play=PLAY[G.playMode];
     const meta={
       adventure:{line:"採果、升空、過河、鋼索、衝刺收集；完成度 60% 小島長大。"},
-      training:{line:"暖身、間歇主訓練、衝刺到緩和。"},
+      training:{line:"暖身、間歇主訓練（含武術站）、衝刺到緩和。武術留空間、不用全力、關節不鎖死。"},
       battle:{line:"節奏、星星開合、氣球、鋼索、衝刺，比完美與連續。"},
       check:{line:"站姿、肩上舉、轉體、過頭蹲、單腳平衡，五站收集星星。不是醫療診斷，疼痛頭暈就停。"},
       desk:{line:"不用換衣服、不流汗，坐著版也能玩。完成也算今日進度。"},
