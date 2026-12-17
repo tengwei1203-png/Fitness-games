@@ -1978,30 +1978,33 @@ function tailSVG(h,ids){
     <path d="M668 512 Q720 532 758 566" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
     <path d="M662 502 Q714 518 752 550" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".3"/></g>`;
 }
-/* 腿：大腿／小腿／腳掌分段，髖膝踝都有圓角重疊不露縫；
-   小腿是獨立群組（shinL/shinR），抬腳時繞膝彎曲、髖部不離開身體。
-   腳掌小而圓、只有一塊柔和肉墊，不畫手指狀條紋、不朝鏡頭放大。 */
+/* 腿：一體成形的粗短腿（大腿→小腿→腳掌同一條漸層，毛色慢慢
+   過渡到襪子／腳掌色，沒有異色扁橢圓的硬接縫）；髖膝踝都用
+   比肢體更寬的同色圓形覆蓋，任何角度都不露背景縫、不捏腰；
+   髖部覆蓋圓包住身體與大腿的接縫，抬到身體前層也是一整支。
+   小腿是獨立群組（shinL/shinR）繞膝彎曲。
+   腳掌是厚實的圓團、跟小腿同寬漸層，不畫條紋、不朝鏡頭放大。 */
 function legsSVG(h){
-  const leg=h.fur;
   const foot=h.species==="penguin"?"#f08a2e":h.species==="otter"?h.shade:
     (h.species==="fox"||h.species==="deer")?h.mark:h.cream;
-  const pad=(h.species==="otter"||h.species==="penguin"||h.species==="fox"||h.species==="deer")?h.cream:h.shade;
+  const gid="legGrad-"+h.species;
+  const grad=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="601" y1="492" x2="601" y2="588">
+      <stop offset="0" stop-color="${h.fur}"/><stop offset=".52" stop-color="${h.fur}"/>
+      <stop offset="1" stop-color="${foot}"/></linearGradient></defs>`;
   const one=(side)=>{
     const hip=side<0?568:634, knee=side<0?552:650, ank=side<0?554:648, fx=side<0?550:652;
-    const footSVG=h.species==="deer"
-      ?`<ellipse cx="${fx-13}" cy="572" rx="14" ry="12" fill="${foot}"/><ellipse cx="${fx+13}" cy="572" rx="14" ry="12" fill="${foot}"/>`
-      :`<ellipse cx="${fx}" cy="572" rx="${h.species==="penguin"?35:31}" ry="12.5" fill="${foot}"/>
-        <ellipse cx="${fx}" cy="568" rx="14" ry="5.5" fill="${pad}" opacity=".38"/>`;
     return `<g id="leg${side<0?"L":"R"}">
-      <path d="M${hip} 500 L${knee} 538" stroke="${leg}" stroke-width="38" fill="none" stroke-linecap="round"/>
-      <circle cx="${hip}" cy="500" r="20" fill="${leg}"/>
+      <path d="M${hip} 500 L${knee} 538" stroke="url(#${gid})" stroke-width="50" fill="none" stroke-linecap="round"/>
+      <circle cx="${hip}" cy="500" r="26" fill="url(#${gid})"/>
+      <circle cx="${knee}" cy="538" r="25" fill="url(#${gid})"/>
       <g id="shin${side<0?"L":"R"}">
-        <path d="M${knee} 538 L${ank} 562" stroke="${leg}" stroke-width="31" fill="none" stroke-linecap="round"/>
-        <circle cx="${knee}" cy="538" r="18" fill="${leg}"/>
-        <circle cx="${ank}" cy="562" r="15" fill="${leg}"/>
-        ${footSVG}</g></g>`;
+        <path d="M${knee} 538 L${ank} 564" stroke="url(#${gid})" stroke-width="45" fill="none" stroke-linecap="round"/>
+        <circle cx="${knee}" cy="538" r="24" fill="url(#${gid})"/>
+        <circle cx="${ank}" cy="562" r="22" fill="url(#${gid})"/>
+        <ellipse cx="${fx}" cy="568" rx="${h.species==="penguin"?34:32}" ry="18" fill="url(#${gid})"/>
+        <ellipse cx="${fx}" cy="579" rx="21" ry="6" fill="${h.shade}" opacity=".16"/></g></g>`;
   };
-  return one(-1)+one(1);
+  return grad+one(-1)+one(1);
 }
 function bodySVG(h){
   let s=`<ellipse cx="601" cy="458" rx="90" ry="94" fill="${h.fur}"/>
@@ -2126,28 +2129,31 @@ function outfitSVG(h,ids){
     <path d="M588 418 h26 l-5 12 h-16Z" fill="#f3e2c8" stroke="#d98a72" stroke-width="3" stroke-linejoin="round"/></g></g>`; /* 扇貝吊墜：扇形放射紋＋波浪殼緣 */
   return "";
 }
-/* 手臂：上臂／前臂／手掌分段，肩肘腕圓角重疊；前臂獨立群組
-   （foreL/foreR）繞肘彎曲，護身收拳不再靠整隻縮短。外套款有袖口跟隨。
-   手掌小圓＋一塊肉墊，不畫手指條紋。 */
+/* 手臂：跟腿同一套一體語言——上臂→前臂→手掌同一條漸層、
+   肩肘腕同色圓形覆蓋不捏腰；前臂獨立群組（foreL/foreR）繞肘
+   彎曲，護身收拳不靠縮短。外套款袖口包住肩部跟隨轉動。
+   手掌是厚實圓團，不畫手指條紋。 */
 function armsSVG(h,ids){
-  const arm=h.fur;
   const paw=(h.species==="otter"||h.species==="penguin")?h.shade:h.species==="fox"?h.mark:h.cream;
-  const pad=(h.species==="otter"||h.species==="penguin"||h.species==="fox")?h.cream:h.shade;
   const sleeve=["otter","fox","capybara","marmot"].includes(h.species);
   const one=(side)=>{
     const sh=side<0?534:668, el=side<0?494:708, wr=side<0?464:738, px=side<0?456:746;
-    const cuffX=side<0?519:683;
+    const cuffX=side<0?519:683, gid="armGrad-"+h.species+(side<0?"L":"R");
+    const bx=side<0?514:688; /* 袖口下緣橫線方向（垂直上臂） */
     return `<g${ids?` id="arm${side<0?"L":"R"}"`:""}>
-      <path d="M${sh} 424 L${el} 460" stroke="${arm}" stroke-width="40" fill="none" stroke-linecap="round"/>
-      <circle cx="${sh}" cy="424" r="21" fill="${arm}"/>
-      ${sleeve?`<path d="M${sh} 424 L${cuffX} 438" stroke="${h.cloth}" stroke-width="44" fill="none" stroke-linecap="round"/>
-      <path d="M${cuffX} 438 L${side<0?514:688} 443" stroke="${h.clothD}" stroke-width="44" fill="none" stroke-linecap="round"/>`:""}
+      <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${sh}" y1="424" x2="${px}" y2="500">
+        <stop offset="0" stop-color="${h.fur}"/><stop offset=".72" stop-color="${h.fur}"/>
+        <stop offset="1" stop-color="${paw}"/></linearGradient></defs>
+      <path d="M${sh} 424 L${el} 460" stroke="url(#${gid})" stroke-width="44" fill="none" stroke-linecap="round"/>
+      <circle cx="${sh}" cy="424" r="23" fill="${sleeve?h.cloth:h.fur}"/>
+      ${sleeve?`<path d="M${sh} 424 L${cuffX} 438" stroke="${h.cloth}" stroke-width="48" fill="none"/>
+      <path d="M${cuffX+(side<0?-8:8)} ${438-20} Q${bx} 446 ${cuffX+(side<0?8:-8)} ${438+20}" stroke="${h.clothD}" stroke-width="7" fill="none" stroke-linecap="round"/>`:""}
+      <circle cx="${el}" cy="460" r="22" fill="url(#${gid})"/>
       <g${ids?` id="fore${side<0?"L":"R"}"`:""}>
-        <path d="M${el} 460 L${wr} 492" stroke="${arm}" stroke-width="33" fill="none" stroke-linecap="round"/>
-        <circle cx="${el}" cy="460" r="19" fill="${arm}"/>
-        <circle cx="${wr}" cy="492" r="16" fill="${arm}"/>
-        <circle cx="${px}" cy="500" r="22" fill="${paw}"/>
-        <ellipse cx="${px}" cy="496" rx="10" ry="7" fill="${pad}" opacity=".38"/></g></g>`;
+        <path d="M${el} 460 L${wr} 492" stroke="url(#${gid})" stroke-width="38" fill="none" stroke-linecap="round"/>
+        <circle cx="${el}" cy="460" r="21" fill="url(#${gid})"/>
+        <circle cx="${wr}" cy="492" r="20" fill="url(#${gid})"/>
+        <circle cx="${px}" cy="500" r="23" fill="url(#${gid})"/></g></g>`;
   };
   return one(-1)+one(1);
 }
@@ -2282,7 +2288,7 @@ window.openHero=()=>{
 /* 輪播鄰居：同一套動物繪圖的靜態版（去 id，避免與主角重複） */
 function heroStaticSVG(h){
   return (tailSVG(h,false)+legsSVG(h)+bodySVG(h)+headSVG(h,false)+outfitSVG(h,false)+armsSVG(h,false))
-    .replace(/ id="[^"]*"/g,"");
+    .replace(/ id="(?:tail|leg[LR]|shin[LR])"/g,""); /* 只去動畫 id，漸層 id 要留著給 url(#…) */
 }
 let heroOffset=0, heroDragging=false; /* 滑動位移（px）：拖曳跟手、放開吸附、切換滑入 */
 function heroNeighborAt(d){return HEROES[(heroPreviewIdx+d+HEROES.length)%HEROES.length]}
@@ -4998,20 +5004,20 @@ function demoPose(type,t){
     case "squat":{ /* 深蹲：髖往後坐、膝往外開、雙手往前伸平衡，站起跳 */
       const k=smooth(cyc(t,2000));
       d.crouch=.95*k;d.legLrot=11*k;d.legRrot=-11*k;d.legLx=-12*k;d.legRx=12*k;
-      d.legLb=d.legRb=4+12*k;
+      d.legLb=d.legRb=11*k; /* 小腿反向補償：膝往外、腳掌保持平貼地面 */
       d.armL=d.armR=-.05-.5*k;d.armLb=d.armRb=14;
       d.lean=.04*k;d.squeeze=.08*k;
       break}
     case "sumo":{ /* 相撲蹲：寬站距全程打開，蹲下雙手往下採果、站起舉高放籃 */
       const k=smooth(cyc(t,2400));
       d.crouch=.92*k;d.legLrot=16+9*k;d.legRrot=-(16+9*k);
-      d.legLx=-16-8*k;d.legRx=16+8*k;d.legLb=d.legRb=4+10*k;
+      d.legLx=-16-8*k;d.legRx=16+8*k;d.legLb=d.legRb=16+9*k; /* 小腿補償到腳掌平貼 */
       d.armL=d.armR=.95-1.5*k;d.armLb=d.armRb=10;d.squeeze=.1*k;d.lean=.03*k;
       break}
     case "jack":{ /* 開合：手腳同步打開像星星、收攏落地微蹲，週期對齊節拍 */
       const k=smooth(cyc(t,1000));
       d.armL=d.armR=-.15+1.18*k;d.armLb=d.armRb=6;
-      d.legLrot=26*k;d.legRrot=-26*k;d.legLx=-15*k;d.legRx=15*k;d.legLb=d.legRb=5;
+      d.legLrot=26*k;d.legRrot=-26*k;d.legLx=-15*k;d.legRx=15*k;d.legLb=d.legRb=26*k; /* 腳掌平貼不外翻 */
       d.bounce=26*k;d.crouch=.16*(1-k);d.squeeze=-.05*k;
       break}
     case "raise":{ /* 舉手過頭：只舉目標邊的手，另一隻放下 */
@@ -5108,8 +5114,10 @@ function limbTransforms(a){
     armR:`translate(668 424) rotate(${-a.armR*115-a.twist*18}) scale(${a.armRs}) translate(-668 -424)`,
     foreL:`rotate(${-a.armLb} 494 460)`,
     foreR:`rotate(${a.armRb} 708 460)`,
-    legL:`translate(${a.legLx} ${-a.legL*15}) rotate(${a.legLrot} 568 500) translate(568 500) scale(${a.legLs}) translate(-568 -500)`,
-    legR:`translate(${a.legRx} ${-a.legR*15}) rotate(${a.legRrot} 634 500) translate(634 500) scale(${a.legRs}) translate(-634 -500)`,
+    /* 腿只繞髖旋轉、永不平移：髖點釘在身體上，抬腳／跨步都
+       不會整支離開身體（舊版 translate 上移＋側移就是斷腳感來源） */
+    legL:`rotate(${a.legLrot} 568 500) translate(568 500) scale(${a.legLs}) translate(-568 -500)`,
+    legR:`rotate(${a.legRrot} 634 500) translate(634 500) scale(${a.legRs}) translate(-634 -500)`,
     shinL:`rotate(${-a.legLb} 552 538)`,
     shinR:`rotate(${a.legRb} 650 538)`,
   };
@@ -5163,6 +5171,7 @@ function animate(){
     demo=demoPose("idle",demoClock);
     demo.crouch=.3;demo.armL=demo.armR=-.62;demo.armLb=demo.armRb=64;
     demo.legLrot=24;demo.legRrot=-24;demo.legLb=demo.legRb=52;
+    demo.legL=demo.legR=.4; /* 腳掌向前坐：腿移到身體前層，不被肚子切斷 */
     demo.squeeze=.06;demo.bounce=0;demo.lean=Math.sin(t/2400)*.05;
   }
   else if(G.screen==="done"&&!G.stopped&&G.completedEx>0){
@@ -5233,7 +5242,7 @@ function animate(){
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572)`);
   /* 四肢：肩／髖錨定旋轉、前臂繞肘彎、小腿繞膝彎，關節永遠接著；
-     抬腳只小幅上移（15px）＋大腿旋轉，不整支平移貼肚子、不放大腳掌 */
+     抬腳只繞髖旋轉，髖點永遠釘在身體上、不平移、不放大腳掌 */
   const LT=limbTransforms(a);
   $("#armL").setAttribute("transform",LT.armL);
   $("#armR").setAttribute("transform",LT.armR);
