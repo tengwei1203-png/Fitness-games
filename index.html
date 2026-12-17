@@ -102,11 +102,11 @@ body[data-screen="done"] #sunGlow{opacity:1}
   border-radius:18px;padding:8px 16px 7px;opacity:.88}
 .hud .score b{font-size:clamp(20px,2.2vw,27px);font-weight:800;line-height:1;color:var(--ink2)}
 .hud .score span{display:block;color:var(--mut);font-size:12.5px;font-weight:700;letter-spacing:.14em;margin-top:3px}
-.bigcount{position:absolute;left:50%;transform:translateX(-50%);top:92px;z-index:6;text-align:center;pointer-events:none;
+.bigcount{position:absolute;left:50%;transform:translateX(-50%);top:84px;z-index:6;text-align:center;pointer-events:none;
   color:#fff;background:rgba(23,53,46,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);
-  border-radius:999px;padding:8px 38px 12px;box-shadow:var(--shadow);white-space:nowrap}
-.bigcount b{font-size:clamp(56px,7vw,92px);font-weight:800;line-height:1;letter-spacing:-.02em}
-.bigcount span{font-size:clamp(17px,2.2vw,26px);font-weight:700;opacity:.92}
+  border-radius:999px;padding:2px 30px 8px;box-shadow:var(--shadow);white-space:nowrap}
+.bigcount b{font-size:clamp(44px,4.6vw,64px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.bigcount span{font-size:clamp(15px,1.7vw,20px);font-weight:700;opacity:.92}
 .bigcount.pop-in{animation:countpop .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes countpop{40%{transform:translateX(-50%) scale(1.09)}}
 .progress{position:absolute;left:34px;right:34px;bottom:30px;z-index:6;height:4px;opacity:.55;border-radius:99px;
@@ -120,6 +120,19 @@ body[data-screen="done"] #sunGlow{opacity:1}
   color:#f7efdc;padding:12px 26px;border-radius:999px;font-size:clamp(16px,1.8vw,21px);font-weight:800;white-space:nowrap;
   max-width:calc(100vw - 68px);box-shadow:var(--shadow);backdrop-filter:blur(10px);animation:cuein .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes cuein{from{opacity:0;transform:translateY(10px) scale(.94)}}
+/* 動態平衡：腳下光圈左右移動，夥伴跟著重心走 */
+#balanceUI{opacity:0;transition:opacity .45s ease}
+#balanceUI.show{opacity:1}
+#balanceUI .bal-column{fill:#d9a441;opacity:.10;transition:opacity .3s}
+#balanceUI.in .bal-column{fill:#2e7d68;opacity:.15}
+#balanceUI .bal-zone{fill:#f2c66d;opacity:.55;stroke:#d9a441;stroke-width:3;transition:opacity .3s}
+#balanceUI.in .bal-zone{fill:#8fd0a8;opacity:.85;stroke:#2e7d68}
+#balanceUI .bal-zone-core{fill:#fffaf0;opacity:.5}
+#balanceUI.in .bal-zone-core{opacity:.75}
+#balanceUI .bal-arrow{fill:#b07f3c;opacity:0;transition:opacity .3s}
+#balanceUI.moving .bal-arrow{opacity:.85}
+#balanceUI .bal-marker{fill:#33544c;opacity:.75;transition:fill .3s}
+#balanceUI.in .bal-marker{fill:#2e7d68;opacity:1}
 .pop.great{color:#b07f1e;font-size:44px}
 .particle{position:absolute;z-index:7;width:11px;height:11px;border-radius:70% 8px 70% 8px;pointer-events:none;
   animation:burst .85s cubic-bezier(.16,.84,.44,1) forwards}
@@ -392,7 +405,7 @@ input.code{width:100%;background:rgba(255,253,247,.9);border:1.5px solid var(--l
   .mode{min-height:72px;padding:13px 16px}
   .panel h1{font-size:30px}.panel .sub{margin-bottom:16px}
   #skeleton{width:84px;height:112px;left:14px;bottom:auto;top:150px}
-  .bigcount{top:150px;padding:5px 26px 8px}.bigcount b{font-size:46px}.bigcount span{font-size:15px}
+  .bigcount{top:146px;padding:2px 22px 6px}.bigcount b{font-size:40px}.bigcount span{font-size:14px}
   .cue{top:150px;left:20px;font-size:14.5px;padding:8px 16px;max-width:calc(100vw - 40px)}
   body[data-screen="play"] .panel,body[data-screen="rest"] .panel{left:14px;right:14px;bottom:14px;width:auto}
   .rest-timer{font-size:62px}
@@ -852,6 +865,20 @@ body[data-screen="home"] .logo{display:none}
           <ellipse id="ring" cx="601" cy="410" rx="188" ry="188" fill="none" stroke="#57a874" stroke-width="3" opacity=".34"/>
         </g>
 
+        <!-- 動態平衡：平衡木與左右移動的光圈 -->
+        <g id="balanceUI" aria-hidden="true">
+          <rect x="396" y="586" width="410" height="15" rx="7.5" fill="#b9855a" opacity=".92"/>
+          <rect x="396" y="586" width="410" height="5" rx="2.5" fill="#d3a878" opacity=".9"/>
+          <path d="M438 601 h34 l-6 18 h-22 Z M730 601 h34 l-6 18 h-22 Z" fill="#8a5f43" opacity=".85"/>
+          <g id="balTarget">
+            <rect id="balColumn" class="bal-column" x="532" y="246" width="138" height="348" rx="69"/>
+            <polygon id="balArrow" class="bal-arrow" points="586,196 608,196 608,186 628,204 608,222 608,212 586,212"/>
+            <ellipse id="balZone" class="bal-zone" cx="601" cy="594" rx="69" ry="19"/>
+            <ellipse id="balZoneCore" class="bal-zone-core" cx="601" cy="594" rx="34" ry="10"/>
+          </g>
+          <path id="balMarker" class="bal-marker" d="M601 606 l11 14 h-22 Z"/>
+        </g>
+
         <!-- 動物夥伴（JS 依選擇生成） -->
         <g id="avatar"></g>
       </svg>
@@ -863,7 +890,7 @@ body[data-screen="home"] .logo{display:none}
       <canvas id="skeleton" class="hidden" width="300" height="400"></canvas>
       <div class="sr-only" id="live" aria-live="polite"></div>
       <div class="bigcount hidden" id="bigcount" aria-hidden="true"><b class="num" id="countNow">0</b><span id="countGoal"></span></div>
-      <div id="simHint" class="hidden">鍵盤模擬 · 空白／↑／↓／←→（不計入紀錄）</div>
+      <div id="simHint" class="hidden">鍵盤模擬 · ←→ 移重心 · 空白／↑／↓（不計入紀錄）</div>
       <div class="progress"><i id="progBar"></i></div>
       <div id="countdown" class="hidden"><div class="cd" id="cdBox"><b id="cdNum">3</b><span id="cdLabel"></span></div></div>
     </div>
@@ -927,7 +954,7 @@ const TRAINING=[
  {phase:"主要訓練", name:"轉體", type:"twist",   goal:12, unit:"次", cue:"左右轉動上半身", how:"骨盆不動，上半身左右轉"},
  {phase:"主要訓練", name:"下壓推", type:"press", goal:10, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
  {phase:"主要訓練", name:"左右傾斜", type:"lean", goal:10, unit:"次", cue:"身體左右傾斜", how:"扶穩椅子，身體慢慢左右傾"},
- {phase:"主要訓練", name:"單腳平衡", type:"balance", goal:20, unit:"秒", cue:"扶穩，單腳站好", how:"扶著椅子，抬起一腳，保持穩定"},
+ {phase:"主要訓練", name:"動態平衡", type:"balance", goal:20, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"主要訓練", name:"踏步衝刺", type:"march", goal:36, unit:"步", cue:"加快踏步！", how:"原地踏步，節奏加快"},
  {phase:"緩和", name:"側彎伸展", type:"lean", goal:6, unit:"次", cue:"慢慢側彎，停一下", how:"一手舉高，身體慢慢往另一側彎"},
  {phase:"緩和", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
@@ -937,7 +964,7 @@ const ADVENTURE=[
  {phase:"前進一格", name:"壓下橋面", type:"squat", goal:8, unit:"次", cue:"深蹲，把橋壓下去", how:"臀部往後坐，再站直"},
  {phase:"前進一格", name:"發射星星", type:"press", goal:8, unit:"次", cue:"下壓發射，再推起", how:"雙手握手機，胸前下壓、再推回"},
  {phase:"前進一格", name:"轉動船舵", type:"twist", goal:10, unit:"次", cue:"左右轉，調整方向", how:"骨盆不動，上半身左右轉"},
- {phase:"前進一格", name:"走過鋼索", type:"balance", goal:15, unit:"秒", cue:"扶穩，單腳站好", how:"扶著椅子，抬起一腳，保持穩定"},
+ {phase:"前進一格", name:"走過鋼索", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"前進一格", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
 ];
 const DAILY=[
@@ -951,7 +978,7 @@ const DAILY2=[
  {phase:"今日任務", name:"踏步暖身", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
  {phase:"今日任務", name:"下壓推", type:"press", goal:8, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
  {phase:"今日任務", name:"轉體", type:"twist", goal:10, unit:"次", cue:"左右轉動上半身", how:"骨盆不動，上半身左右轉"},
- {phase:"今日任務", name:"單腳平衡", type:"balance", goal:15, unit:"秒", cue:"扶穩，單腳站好", how:"扶著椅子，抬起一腳，保持穩定"},
+ {phase:"今日任務", name:"動態平衡", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
 ];
 const DAILY3=[
@@ -964,7 +991,7 @@ const DAILY3=[
 const DAILY4=[
  {phase:"今日任務", name:"原地踏步", type:"march", goal:20, unit:"步", cue:"輕快踏步", how:"原地踏步，手臂自然擺動"},
  {phase:"今日任務", name:"深蹲", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
- {phase:"今日任務", name:"單腳平衡", type:"balance", goal:15, unit:"秒", cue:"扶穩，單腳站好", how:"扶著椅子，抬起一腳，保持穩定"},
+ {phase:"今日任務", name:"動態平衡", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"今日任務", name:"下壓推", type:"press", goal:8, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
  {phase:"今日任務", name:"深呼吸", type:"breathe", goal:4, unit:"次", cue:"吸氣舉手，吐氣放下", how:"慢慢吸氣舉手，吐氣放下"},
 ];
@@ -992,7 +1019,7 @@ const BATTLE=[
  {phase:"對戰", name:"節奏踏步", type:"march", goal:30, unit:"步", cue:"跟上節奏，踏起來", how:"原地踏步，節奏穩定"},
  {phase:"對戰", name:"深蹲挑戰", type:"squat", goal:8, unit:"次", cue:"臀部往後坐，再站直", how:"雙腳與肩同寬，臀部往後坐"},
  {phase:"對戰", name:"下壓推", type:"press", goal:10, unit:"次", cue:"雙手下壓再推起", how:"雙手握手機，胸前下壓、再推回"},
- {phase:"對戰", name:"穩定挑戰", type:"balance", goal:15, unit:"秒", cue:"扶穩，單腳站好", how:"扶著椅子，抬起一腳，保持穩定"},
+ {phase:"對戰", name:"穩定挑戰", type:"balance", goal:15, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
 ];
 const REST_SEC=15;
 const ISLAND_ITEMS=["一棵新樹","一座木橋","一座燈塔","一片花園","一座風車","一間小屋"];
@@ -1419,7 +1446,7 @@ function mqttClient(url,opts){
     var ka=opts.keepalive||30;
     var flags=0x02; /* clean session */
     var body=field("MQTT").concat([4]);
-    var payload=field(opts.clientId||("dq-"+Math.random().toString(36).slice(2,12)));
+    var payload=field(opts.clientId||("dq-"+randId(16)));
     if(opts.will){flags|=0x04;payload=payload.concat(field(opts.will.topic),field(opts.will.payload))}
     body=body.concat([flags,ka>>8,ka&255],payload);
     send(packet(0x10,body));
@@ -1567,7 +1594,7 @@ function connectHostBroker(i){
   b.connecting=true;const gen=++b.gen;
   clearTimeout(b.timer);
   const client=mqttClient(BROKERS[i].url,{
-    clientId:"dq-h-"+randId(10),keepalive:15,
+    clientId:"dq-h-"+randId(16),keepalive:15,
     will:{topic:topicBase(roomCode)+"/hostbye",payload:JSON.stringify({t:"host-bye"})},
     onConnect:()=>{
       if(b.gen!==gen)return;
@@ -1625,7 +1652,7 @@ function makeHostConn(brokerIdx,seg,sid){
     _secret:null,_lastReply:null,_counted:false,_seen:now(),
     send(msg){
       if(msg.t==="welcome"){
-        conn._secret=makeCode()+makeCode();
+        if(!conn._secret)conn._secret=makeCode()+makeCode();
         msg=Object.assign({},msg,{secret:conn._secret});
         conn._lastReply=msg;
       }else if(msg.t==="queued"||msg.t==="reject")conn._lastReply=msg;
@@ -1733,12 +1760,30 @@ setInterval(()=>{
   if(changed){G.pendingJoin=G.pendingJoins[0]||null;renderJoinToast()}
   hostKeys.forEach((v,k)=>{if(t>v.exp+15*60*1000)hostKeys.delete(k)});
 },5000);
+/* 槽位是否被另一台裝置佔用且訊號新鮮：是的話新連線一律明確拒絕，
+   絕不踢掉已連線的那台。同裝置重連、訊號已中斷（等重連）才允許接管。 */
+function slotBusy(role,deviceId){
+  const old=conns[role];
+  return !!(old&&old.open&&connState[role]==="on"&&now()-lastSeen[role]<7000&&
+    G.degraded!==role&&!(deviceId&&old._deviceId===deviceId));
+}
 function acceptPhone(conn,role,viaToken,placement){
+  if(slotBusy(role,conn._deviceId)){
+    if(conn.open)conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
+    log(roleName(role)+" 已有人，拒絕同角色新連線（不排擠）");
+    return false;
+  }
   /* 單手機模式角色對不上（手機選體感、主機等影像）舊版會永遠等不到：
-     直接改用手機加入的那個角色，不讓使用者卡在連線頁。 */
-  if((G.mode==="vision"||G.mode==="motion")&&G.mode!==role&&connState[G.mode]!=="on"){
-    G.mode=role;log("改用"+senseName(role)+"（手機加入的角色）");
-    showCue("改用"+senseName(role)+"繼續");
+     直接改用手機加入的那個角色，不讓使用者卡在連線頁。
+     第一台已連線、第二台以另一角色加入時自動升雙手機，兩槽位共存。 */
+  if((G.mode==="vision"||G.mode==="motion")&&G.mode!==role){
+    if(connState[G.mode]==="on"&&["connect","calibrate"].includes(G.screen)){
+      G.mode="dual";log("第二台加入，改雙手機模式");
+      showCue("雙手機模式，兩台一起");
+    }else if(connState[G.mode]!=="on"){
+      G.mode=role;log("改用"+senseName(role)+"（手機加入的角色）");
+      showCue("改用"+senseName(role)+"繼續");
+    }
   }
   const old=conns[role];
   if(old&&old!==conn){old._role=null;try{old.close()}catch(e){}log(roleName(role)+" 舊連線已失效")}
@@ -1773,10 +1818,22 @@ function renderJoinToast(){
 const MAX_PENDING=4;
 function queueJoin(conn,role,placement){
   if(G.pendingJoins.some(j=>j.conn===conn)){if(conn.open)conn.send({t:"queued",role});return}
+  if(slotBusy(role,conn._deviceId)){
+    if(conn.open)conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
+    log(roleName(role)+" 已有人，拒絕同角色加入請求（不排擠）");
+    return;
+  }
   const dupIdx=G.pendingJoins.findIndex(j=>j.role===role);
-  if(dupIdx>=0){ /* 同角色新連線取代舊的等待請求，避免核准到已失效的舊連線 */
-    const old=G.pendingJoins.splice(dupIdx,1)[0];clearTimeout(old.timer);
-    if(old.conn!==conn&&old.conn.open){old.conn.send({t:"reject",code:"superseded",why:"已有新的同角色連線取代這次請求"});old.conn.close(true)}
+  if(dupIdx>=0){
+    const old=G.pendingJoins[dupIdx];
+    if(!(conn._deviceId&&old.conn._deviceId===conn._deviceId)){
+      /* 同角色已有另一台在等確認：先到者保留，後到者明確拒絕，不互相排擠 */
+      if(conn.open)conn.send({t:"reject",code:"pending",why:"已有同角色在等確認"});
+      return;
+    }
+    /* 同一台裝置重送請求：取代自己舊的等待請求 */
+    G.pendingJoins.splice(dupIdx,1);clearTimeout(old.timer);
+    if(old.conn!==conn&&old.conn.open)old.conn.close(true);
   }
   if(G.pendingJoins.length>=MAX_PENDING){
     if(conn.open)conn.send({t:"reject",code:"full",why:"等待確認的請求已滿"});
@@ -1800,7 +1857,11 @@ window.approveJoin=id=>{
   if(idx<0)return;
   const pj=G.pendingJoins.splice(idx,1)[0];clearTimeout(pj.timer);
   G.pendingJoin=G.pendingJoins[0]||null;renderJoinToast();
-  if(pj.conn.open)acceptPhone(pj.conn,pj.role,false,pj.placement);
+  if(pj.conn.open&&slotBusy(pj.role,pj.conn._deviceId)){
+    pj.conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});
+    log(roleName(pj.role)+" 已有人，核准取消（不排擠）");
+  }
+  else if(pj.conn.open)acceptPhone(pj.conn,pj.role,false,pj.placement);
   renderPanel();
 };
 window.rejectJoin=id=>{
@@ -1820,13 +1881,17 @@ function onPhoneData(conn,d){
     if(role!=="vision"&&role!=="motion")return;
     if(conn._role)return; /* 已授權連線不重跑 hello */
     const placement=(d.placement==="hand"||d.placement==="pocket")?d.placement:null;
+    if(typeof d.deviceId==="string"&&/^[A-Za-z0-9-]{4,40}$/.test(d.deviceId))conn._deviceId=d.deviceId;
     const rt=resumeTokens[role];
     if(typeof d.resume==="string"&&d.resume&&rt&&d.resume===rt.k&&Date.now()<rt.exp){
+      if(slotBusy(role,conn._deviceId)){
+        conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});return;
+      }
       resumeTokens[role]=null; /* 一次性：用過即失效，acceptPhone 會發新的 */
       acceptPhone(conn,role,true,placement);return;
     }
     if(tokenValid(role,d.k)){
-      if(conns[role]&&conns[role]!==conn&&conns[role].open){
+      if(slotBusy(role,conn._deviceId)){
         conn.send({t:"reject",code:"full",why:"這個角色已經有人了"});return;
       }
       acceptPhone(conn,role,true,placement);return;
@@ -1915,7 +1980,7 @@ setInterval(()=>{
 function meanStd(arr){const m=arr.reduce((a,b)=>a+b,0)/arr.length;
   return{m,sd:Math.sqrt(arr.reduce((a,b)=>a+(b-m)*(b-m),0)/arr.length)}}
 function defaultBase(role){
-  if(role==="vision"){if(!SIG.poseBase)SIG.poseBase={hipY:SIG.lastPoseHipY!=null?SIG.lastPoseHipY:.55}}
+  if(role==="vision"){if(!SIG.poseBase)SIG.poseBase={hipY:SIG.lastPoseHipY!=null?SIG.lastPoseHipY:.55,hipX:SIG.lastPoseHipX!=null?SIG.lastPoseHipX:.5}}
   else if(!SIG.motionBase){const m=SIG.motion||{};
     SIG.motionBase={gamma:m.gamma||0,beta:m.beta||0,alpha:m.alpha||0}}
 }
@@ -1946,7 +2011,7 @@ function finishHostCalib(role,q){
         G.calibMsg[role]="校準時晃動有點大，站穩再試，或跳過校準";
         sendTo(role,{t:"calibRetry",why:G.calibMsg[role]});
       }else{
-        SIG.poseBase={hipY:st.m};G.calib[role]=true;G.calibMsg[role]="";
+        SIG.poseBase={hipY:st.m,hipX:meanStd(framed.map(x=>x.hipX!=null?x.hipX:.5)).m};G.calib[role]=true;G.calibMsg[role]="";
         log("影像校準完成（"+framed.length+" 幀，穩定）");sfx.rep();
       }
     }
@@ -1996,7 +2061,7 @@ function updatePills(){
 }
 
 /* ---------- 訊號推導 ---------- */
-const D={crouch:0,lean:0,armUp:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0};
+const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0};
 function lm(i){return SIG.pose&&SIG.pose[i]}
 function vis(i){const p=lm(i);return p?p[3]:0}
 function derivePose(){
@@ -2012,6 +2077,10 @@ function derivePose(){
     const drop=(hipY-SIG.poseBase.hipY)/bodyH;
     D.crouch=clamp(drop*2.6,0,1);
     D.lean=clamp((shX-hipX)*2.4,-1,1);
+    D.hipX=hipX;
+    /* 身體重心（畫面座標）：原始 landmark x 與鏡像顯示相反，故用基準減目前值；
+       玩家往自己左邊移重心 → center 為負 → 夥伴往畫面左邊走 */
+    D.center=SIG.poseBase.hipX!=null?clamp((SIG.poseBase.hipX-hipX)/bodyH*3.6,-1,1):0;
     const wristY=Math.min(lw?lw[1]:1,rw?rw[1]:1);
     D.armUp=clamp((shY-wristY)/bodyH*1.6,-1,1);
     D.twist=clamp(((ls[2]||0)-(rs[2]||0))*3.2,-1,1);
@@ -2049,7 +2118,7 @@ function derivePose(){
     D.ankleDiff=Math.abs(D.ankleSigned);
     D.sway=Math.abs(shX-hipX);
   }
-  SIG.lastPoseHipY=hipY;
+  SIG.lastPoseHipY=hipY;SIG.lastPoseHipX=hipX;
   /* 影像側融合證據（依動作類型）：踏步只認左右腳踝高低交替，彈髖（雙腳一起上下、
      腳踝差不交替）不產生踏步證據；平衡認單腳抬起＋重心穩定，不要求踏步。 */
   if(SIG.poseBase){
@@ -2064,12 +2133,12 @@ function derivePose(){
     else if(D.armUp>thr(.32))cand.push(["arm",0,D.armUp/thr(.32)]);
     if(Math.abs(D.lean)>thr(.26))cand.push(["lean",Math.sign(D.lean),Math.abs(D.lean)/thr(.26)]);
     if(Math.abs(D.twist)>thr(.26))cand.push(["twist",Math.sign(D.twist),Math.abs(D.twist)/thr(.26)]);
-    if(D.inFrame&&D.sway<.11&&(D.ankleDiff||0)>thr(.055))cand.push(["stable",0,.72]);
+    if(D.inFrame&&(D.ankleDiff||0)>thr(.055))cand.push(["stable",0,.72]);
     cand.sort((a,b)=>b[2]-a[2]);
     if(cand.length)SIG.evidence.vision[cand[0][0]]={t:now(),sign:cand[0][1]||0};
   }
   D._hipY=hipY;D._bodyH=bodyH;
-  SIG.bufPose.push({hipY,inFrame:D.inFrame,t:now()});
+  SIG.bufPose.push({hipY,hipX,inFrame:D.inFrame,t:now()});
   if(SIG.bufPose.length>60)SIG.bufPose.shift();
   drawSkeleton();
 }
@@ -2172,9 +2241,151 @@ function drawSkeleton(){
   [0,11,12,15,16,23,24,27,28].forEach(i=>{const p=lm(i);if(p&&p[3]>.2){ctx.beginPath();ctx.arc((1-p[0])*300,p[1]*400,6,0,7);ctx.fill()}});
 }
 
+
+/* ---------- 動態平衡：光圈左右移動，重心跟著走 ----------
+   目標區在時限內緩慢移動 3 次（右→左→右→回中，起始方向依動作序號交替），
+   容忍寬度漸進收窄；在區內累積秒數計分，偏出只提示方向、不扣分、
+   不重置連續次數，時間到就完成（獎勵依在區比例 20–50 分），不會卡關。
+   輸入：體感用傾斜（gamma）、影像用髖部重心＋軀幹傾斜、雙手機兩訊號
+   平均且方向需大致一致、鍵盤 ←→ 按住移重心。訊號中斷時凍結計時。 */
+const BAL_RANGE=165; /* 重心 ±1 對應的場景位移（viewBox 單位） */
+const BAL={key:"",elapsed:0,inTime:0,player:0,simPos:0,target:0,tol:.48,error:0,
+  inZone:false,outT:0,lastSec:0,dir:1,finished:false,valid:true,agree:true,
+  keys:{left:false,right:false},cueText:"",warnedEnd:false};
+function balanceTargetAt(elapsed,duration){
+  const p=clamp(elapsed/Math.max(1,duration),0,1);
+  const amp=G.easy?.55:G.boost?.78:.72;
+  const keys=[[0,0],[.24,amp],[.5,-amp*.96],[.76,amp*.8],[1,0]];
+  for(let i=1;i<keys.length;i++){
+    if(p<=keys[i][0]){
+      const p0=keys[i-1][0],v0=keys[i-1][1],p1=keys[i][0],v1=keys[i][1];
+      const k=smooth(clamp((p-p0)/(p1-p0),0,1));
+      return (v0+(v1-v0)*k)*BAL.dir;
+    }
+  }
+  return 0;
+}
+function balanceTol(elapsed,duration){
+  const p=clamp(elapsed/Math.max(1,duration),0,1);
+  const hi=G.easy?.48:G.boost?.36:.40, lo=G.easy?.40:G.boost?.29:.32;
+  return hi+(lo-hi)*p;
+}
+function initBalance(){
+  BAL.key=G.startedAt+"|"+G.exIdx;
+  BAL.elapsed=0;BAL.inTime=0;BAL.player=0;BAL.simPos=0;BAL.target=0;
+  BAL.tol=balanceTol(0,goalOf(cur()));BAL.error=0;BAL.inZone=false;BAL.outT=0;
+  BAL.lastSec=0;BAL.dir=G.exIdx%2?-1:1;BAL.finished=false;BAL.valid=true;
+  BAL.agree=true;BAL.cueText="";BAL.warnedEnd=false;
+  BAL.keys.left=BAL.keys.right=false;
+}
+function balanceInput(hasV,hasM){
+  if(G.mode==="sim")return{valid:true,raw:BAL.simPos,agree:true,lifted:true};
+  const vOK=hasV&&G.calib.vision, mOK=hasM&&G.calib.motion&&D.mag>3&&D.mag<32;
+  const vRaw=clamp(D.center*.95-D.lean*.35,-1,1); /* -D.lean＝畫面方向的軀幹傾斜 */
+  const mRaw=clamp((D.mLean||0)*1.35,-1,1);
+  const lifted=(D.ankleDiff||0)>thr(.07);
+  if(G.mode==="dual"){
+    if(!vOK||!mOK)return{valid:false,missing:!vOK?"vision":"motion",raw:BAL.player,agree:false,lifted};
+    return{valid:true,raw:(vRaw+mRaw)/2,agree:Math.abs(vRaw-mRaw)<=.9,lifted};
+  }
+  if(G.mode==="vision")return vOK?{valid:true,raw:vRaw,agree:true,lifted}
+    :{valid:false,missing:"vision",raw:BAL.player,agree:false,lifted};
+  return mOK?{valid:true,raw:mRaw,agree:true,lifted:false}
+    :{valid:false,missing:"motion",raw:BAL.player,agree:false,lifted:false};
+}
+function balanceCue(s){
+  if(BAL.cueText===s)return;
+  BAL.cueText=s;
+  const c=$("#cue");c.textContent=s;c.classList.remove("hidden");
+  clearTimeout(showCue._t);announce(s);
+}
+function clearBalanceCue(){
+  if(!BAL.cueText)return;
+  BAL.cueText="";$("#cue").classList.add("hidden");
+}
+function updateBalance(dtMs,hasV,hasM){
+  const ex=cur();if(!ex||ex.type!=="balance")return;
+  if(BAL.key!==G.startedAt+"|"+G.exIdx)initBalance();
+  const duration=goalOf(ex);
+  const dt=Math.min(.05,dtMs/1000);
+  if(G.mode==="sim"&&!G.paused){
+    const kd=(BAL.keys.right?1:0)-(BAL.keys.left?1:0);
+    BAL.simPos=clamp(BAL.simPos+kd*dt*.62,-.95,.95);
+    SIG.sim.lean=BAL.simPos;
+  }
+  const inp=balanceInput(hasV,hasM);
+  BAL.valid=inp.valid;BAL.agree=inp.agree;
+  /* 倒數／暫停時夥伴仍跟著重心預備，但不計時、不計分 */
+  if(inp.valid)BAL.player+=(clamp(inp.raw,-.95,.95)-BAL.player)*(1-Math.exp(-dt/.16));
+  BAL.target=balanceTargetAt(BAL.elapsed,duration);
+  BAL.tol=balanceTol(BAL.elapsed,duration);
+  BAL.error=BAL.target-BAL.player;
+  if(G.paused||G.counting||BAL.finished)return;
+  if(!inp.valid){
+    BAL.inZone=false;
+    showCueThrottled(roleName(inp.missing)+"沒訊號，平衡先暫停計時");
+    return;
+  }
+  BAL.elapsed+=dt;
+  BAL.target=balanceTargetAt(BAL.elapsed,duration);
+  BAL.tol=balanceTol(BAL.elapsed,duration);
+  BAL.error=BAL.target-BAL.player;
+  const wasIn=BAL.inZone;
+  BAL.inZone=inp.agree&&Math.abs(BAL.error)<=BAL.tol;
+  if(BAL.inZone){
+    BAL.outT=0;clearBalanceCue();
+    if(!wasIn&&BAL.elapsed>.6){tone(880,.14,"sine",.05);burst(5,false);announce("在光圈裡")}
+    BAL.inTime+=dt;
+    const sec=Math.floor(BAL.inTime);
+    if(sec>BAL.lastSec&&sec<=duration){
+      BAL.lastSec=sec;
+      const centered=Math.abs(BAL.error)<=BAL.tol*.45;
+      countRep(centered||inp.lifted?"great":"good");
+      if(BAL.finished||G.screen!=="play")return;
+    }
+  }else{
+    BAL.outT+=dt;
+    if(BAL.outT>.9&&BAL.elapsed<duration-.4){
+      const dirWord=BAL.error>0?"往右":"往左", arrow=BAL.error>0?"→":"←";
+      const lead=!inp.agree?"兩台一起":Math.abs(BAL.error)>.78?"扶穩，慢慢":"";
+      balanceCue(lead+dirWord+"一點 "+arrow);
+    }
+  }
+  if(!BAL.warnedEnd&&duration-BAL.elapsed<=3&&BAL.elapsed>1){
+    BAL.warnedEnd=true;if(BAL.inZone)showCue("快完成了，穩住");
+  }
+  /* 課程進度條以本動作流逝時間推進，偏出時也看得到快結束 */
+  const total=G.course.reduce((a,e)=>a+goalOf(e),0);
+  const before=G.course.slice(0,G.exIdx).reduce((a,e)=>a+goalOf(e),0);
+  $("#progBar").style.width=clamp((before+duration*clamp(BAL.elapsed/duration,0,1))/total*100,0,100)+"%";
+  if(BAL.elapsed>=duration&&!BAL.finished){
+    BAL.finished=true;clearBalanceCue();
+    const ratio=clamp(BAL.inTime/duration,0,1);
+    finishExercise(true,Math.round(20+30*ratio));
+  }
+}
+function syncBalanceUI(a){
+  const ui=$("#balanceUI");if(!ui)return;
+  const active=G.screen==="play"&&cur()&&cur().type==="balance";
+  ui.classList.toggle("show",!!active);
+  if(!active){ui.classList.remove("in","moving");return}
+  ui.classList.toggle("in",BAL.inZone&&!G.paused&&!G.counting);
+  /* 箭頭只在偏出時出現，指向玩家該移的方向（與提示膠囊一致，不指光圈行進方向） */
+  ui.classList.toggle("moving",!BAL.inZone&&Math.abs(BAL.error)>BAL.tol&&!G.paused&&!G.counting);
+  ui.setAttribute("transform","translate("+a.ox+" 0)");
+  $("#balTarget").setAttribute("transform","translate("+(BAL.target*BAL_RANGE)+" 0)");
+  $("#balMarker").setAttribute("transform","translate("+(BAL.player*BAL_RANGE)+" 0)");
+  const rx=BAL.tol*BAL_RANGE;
+  $("#balZone").setAttribute("rx",rx.toFixed(1));
+  const col=$("#balColumn");
+  col.setAttribute("x",(601-rx).toFixed(1));col.setAttribute("width",(rx*2).toFixed(1));
+  $("#balArrow").setAttribute("transform",BAL.error<0?"translate(1202 0) scale(-1 1)":"");
+}
+
 /* ---------- 動作判定 ---------- */
 const DET={state:"idle",side:0,lastRep:0,holdAcc:0,peak:0,stepSide:0,mStepArm:true,lastSquatRepT:0};
 function resetDet(){DET.state="idle";DET.side=0;DET.holdAcc=0;DET.peak=0;DET.stepSide=0;DET.mStepArm=true;
+  BAL.keys.left=BAL.keys.right=false;SIG.sim.lean=0;
   DET.lastSquatRepT=D.squatRepT; /* 換動作前的深蹲事件不帶進來計次 */
   SIG.evState.mSquat.phase="idle";SIG.evState.mSquat.stepEvT=0;
   SIG.evState.vPress={phase:"idle",t:0,startY:0,lastY:0,lastT:0,holdT:0};D.press=0;D._pressEvent=false;
@@ -2183,7 +2394,7 @@ function resetDet(){DET.state="idle";DET.side=0;DET.holdAcc=0;DET.peak=0;DET.ste
    證據用過即消耗，一次事件只授權一次計次。平衡認穩定佐證，不逼踏步。 */
 const FUSION_WINDOW={step:900,lean:900,twist:900,arm:1600,press:1600,squat:1600,stable:1300};
 const FUSION_CUE={step:"也要踏步",arm:"也要跟著舉手",press:"也要跟著下壓",squat:"也要跟著蹲",
-  lean:"也要跟著左右傾",twist:"也要跟著左右轉",stable:"保持單腳穩定"};
+  lean:"也要跟著左右傾",twist:"也要跟著左右轉",stable:"也要跟著移重心"};
 function fusionOK(primary,kind,sign){
   if(G.mode!=="dual")return true;
   const t=now(), other=primary==="vision"?"motion":"vision";
@@ -2268,27 +2479,7 @@ function detect(){
     case "lean":{
       const v=hasV?D.lean:(D.mLean||0);
       alternate(v,thr(.34),hasV?"vision":"motion","lean");break}
-    case "balance":{
-      if(hasV){
-        const lifted=(D.ankleDiff||0)>thr(.07), stable=D.sway<.11;
-        if(lifted&&stable){DET.holdAcc+=1/30;
-          if(DET.holdAcc>=1){DET.holdAcc=0;if(fusionOK("vision","stable"))countRep("great")}}
-        else if(!lifted)showCueThrottled("抬起一腳，扶穩椅子");
-        else showCueThrottled("穩住，慢慢來");
-      }else if(hasM){
-        /* 單體感無法直接看到腳：要求持續側傾（重心移向支撐腳）＋微晃動特徵，
-           靜止握穩不計秒；此為估算，計分權重降低（good 而非 great） */
-        const leanAbs=Math.abs(D.mLean||0);
-        const recent=SIG.bufMotion.filter(x=>now()-x.t<900).map(x=>x.mag);
-        const sway=recent.length>6?meanStd(recent).sd:0;
-        const liftedProxy=leanAbs>thr(.16)*placeFactor()&&leanAbs<.62;
-        const microSway=sway>.12&&sway<1.5;
-        if(liftedProxy&&microSway){DET.holdAcc+=1/30;
-          if(DET.holdAcc>=1){DET.holdAcc=0;if(fusionOK("motion","stable"))countRep("good")}}
-        else if(!liftedProxy)showCueThrottled("抬起一腳、重心移到另一腳（體感估算）");
-        else showCueThrottled("穩住，慢慢來");
-      }
-      break}
+    case "balance": break; /* 動態平衡由 updateBalance 以 dt 累積在區時間 */
   }
 }
 let cueT=0;
@@ -2302,7 +2493,8 @@ function showCue(s){const c=$("#cue");c.textContent=s;c.classList.remove("hidden
   clearTimeout(showCue._t);showCue._t=setTimeout(()=>c.classList.add("hidden"),2400)}
 function popScore(s,cls){
   const el=document.createElement("div");el.className="pop num"+(cls?" "+cls:"");el.textContent=s;
-  el.style.left=(71+Math.random()*7)+"%";el.style.top=(34+Math.random()*8)+"%";
+  const cx=clamp((601+avatarState.ox+avatarState.bx)/1200*100,16,80);
+  el.style.left=(cx+7+Math.random()*5)+"%";el.style.top=(30+Math.random()*8)+"%";
   $("#scene").appendChild(el);setTimeout(()=>el.remove(),1000);
 }
 function burst(n,big){
@@ -2312,7 +2504,8 @@ function burst(n,big){
   for(let i=0;i<n;i++){
     const el=document.createElement("div");el.className="particle";
     const ang=Math.random()*Math.PI*2,dist=(big?90:55)+Math.random()*(big?130:80);
-    el.style.left=(68+Math.random()*8)+"%";el.style.top=(52+Math.random()*8)+"%";
+    const cx=clamp((601+avatarState.ox+avatarState.bx)/1200*100,16,84);
+    el.style.left=(cx-4+Math.random()*8)+"%";el.style.top=(48+Math.random()*10)+"%";
     el.style.background=cols[i%cols.length];
     el.style.setProperty("--dx",Math.cos(ang)*dist+"px");
     el.style.setProperty("--dy",(Math.sin(ang)*dist-46)+"px");
@@ -2373,7 +2566,7 @@ function runCountdown(n){
       tone(left===1?880:587,.16,"triangle",.1);
       left--;
     }else{
-      num.textContent="開始！";label.textContent=cur()?cur().cue:"";
+      num.textContent="開始！";label.textContent=cur()?cur().cue:"";label.style.display=label.textContent?"":"none";
       tone(1047,.3,"triangle",.12);
       clearInterval(cdTimer);
       setTimeout(()=>{box.classList.add("hidden");G.counting=false;updateHUD()},620);
@@ -2382,9 +2575,10 @@ function runCountdown(n){
   };
   tick();cdTimer=setInterval(tick,640);
 }
-function finishExercise(completed){
+function finishExercise(completed,bonus){
+  BAL.finished=true;
   if(completed===false){G.skipped++}
-  else{G.completedEx++;G.score+=50;popScore("完成 +50","great");burst(22,true);sfx.finish()}
+  else{G.completedEx++;const b=bonus==null?50:bonus;G.score+=b;popScore("完成 +"+b,"great");burst(22,true);sfx.finish()}
   if(G.exIdx>=G.course.length-1){endCourse(false);return}
   G.exIdx++;G.count=0;resetDet();G.restLeft=REST_SEC;setScreen("rest");sfx.rest();
 }
@@ -2457,8 +2651,8 @@ setInterval(()=>{
 function updateHUD(){
   const ex=cur();
   $("#hudEx").textContent=G.screen==="play"?ex.name:"";
-  $("#hudHow").textContent=G.screen==="play"
-    ?ex.how+(ex.type==="balance"&&G.mode==="motion"?"（單體感為估算）":""):"";
+  $("#hudHow").textContent=G.screen==="play"?ex.how:"";
+  document.body.dataset.ex=G.screen==="play"&&ex?ex.type:"";
   $("#hudScore").textContent=G.score;
   $("#hudCombo").textContent=G.combo>2?("連續 "+G.combo+" 次"):(G.simSession?"模擬分數":"分數");
   const sh=$("#simHint");if(sh)sh.classList.toggle("hidden",!(G.mode==="sim"&&G.screen==="play"));
@@ -2474,7 +2668,7 @@ function updateHUD(){
   $("#progBar").style.width=(G.screen==="done"?100:clamp(done/total*100,0,100))+"%";
   $("#skeleton").classList.toggle("hidden",!(connState.vision==="on"&&G.mode!=="motion"&&G.mode!=="sim"));
 }
-let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,hs:1,oy:0};
+let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0};
 let demoClock=0,lastFrameT=0;
 function cyc(t,period){return (Math.sin(t/period*Math.PI*2-Math.PI/2)+1)/2}
 function smooth(k){return k*k*(3-2*k)}
@@ -2540,8 +2734,21 @@ function animate(){
     if(hasM){u.lean=hasV?u.lean:(D.mLean||0);u.twist=Math.abs(u.twist)>.1?u.twist:(D.mTwist||0);
       if(!hasV){u.arm=-(D.mTilt||0);u.crouch=clamp((9.8-(D.mag||9.8))/6,0,.7)}}
   }
+  const balActive=G.screen==="play"&&cur()&&cur().type==="balance";
+  if(balActive)updateBalance(dt,hasV,hasM);
+  const balNow=G.screen==="play"&&cur()&&cur().type==="balance";
   let demo;
-  if(G.screen==="play"&&cur())demo=demoPose(cur().type,demoClock);
+  if(balNow){
+    /* 夥伴即時跟著玩家重心：身體往重心移、雙臂風車式修正、單腳站立 */
+    demo=demoPose("balance",demoClock);
+    const wob=G.reduceMotion?0:Math.sin(t/430)*.035*(1+Math.abs(BAL.error)*1.6);
+    demo.lean=clamp(BAL.player*.52+BAL.error*.30+wob,-.85,.85);
+    demo.armL=clamp(.66-BAL.error*.55+wob*2.2,-.1,1.05);
+    demo.armR=clamp(.66+BAL.error*.55-wob*2.2,-.1,1.05);
+    demo.crouch=.07;demo.bounce=G.reduceMotion?0:Math.abs(Math.sin(t/520))*2.2;
+    u.lean=0;u.arm*=.25; /* 重心已由 BAL.player 表達，不再疊加傾斜輸入 */
+  }
+  else if(G.screen==="play"&&cur())demo=demoPose(cur().type,demoClock);
   else if(G.screen==="rest"){ /* 坐下喝水：身體放低、腳掌向前、雙掌抱水壺 */
     demo=demoPose("idle",demoClock);
     demo.crouch=.3;demo.armL=demo.armR=-.62;demo.legLrot=-24;demo.legRrot=24;
@@ -2568,7 +2775,7 @@ function animate(){
     armR:clamp(demo.armR+u.arm*.35,-1,1),
     twist:clamp(demo.twist+u.twist*.4,-1,1),
     legL:demo.legL,legR:demo.legR,legLrot:demo.legLrot,legRrot:demo.legRrot,
-    bounce:demo.bounce,squeeze:demo.squeeze,
+    bounce:demo.bounce,squeeze:demo.squeeze,bx:balNow?BAL.player*BAL_RANGE:0,
     hs:G.screen==="hero"?(window.innerWidth<=900?.66:.85)
       :window.innerWidth<=900&&G.screen==="home"?.62
       :window.innerWidth<=900&&G.screen==="sense"?.8
@@ -2585,7 +2792,7 @@ function animate(){
   };
   const k=G.reduceMotion?.35:.18,a=avatarState;
   if(G.screen==="hero"||G.screen==="home"||G.screen==="sense"){a.ox=target.ox;a.hs=target.hs;a.oy=target.oy} /* 選角定位即時到位，不與面板轉場錯位 */
-  Object.keys(target).forEach(key=>{a[key]+=(target[key]-a[key])*(key==="ox"?.08:k)});
+  Object.keys(target).forEach(key=>{a[key]+=(target[key]-a[key])*(key==="ox"?.08:key==="bx"?.5:k)});
   const idle=G.reduceMotion?0:Math.sin(t/950)*3;
   const hero=displayedHero();
   const exType=G.screen==="play"&&cur()?cur().type:G.screen;
@@ -2593,7 +2800,7 @@ function animate(){
   const turn=(G.screen==="done"&&hero.species==="dog"&&!G.reduceMotion)
     ?.38+.62*Math.abs(Math.cos(t/460)):1;
   $("#avatar").setAttribute("transform",
-    `translate(${a.ox+a.lean*54} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
+    `translate(${a.ox+a.bx+a.lean*40} ${a.crouch*14-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.055)*turn} ${1-a.crouch*.12}) translate(-601 -572)`);
   $("#armL").setAttribute("transform",`rotate(${a.armL*115-a.twist*18} 532 422)`);
   $("#armR").setAttribute("transform",`rotate(${-a.armR*115-a.twist*18} 670 422)`);
   $("#legL").setAttribute("transform",`rotate(${a.legLrot} 565 505) translate(0 ${-a.legL*34})`);
@@ -2613,7 +2820,7 @@ function animate(){
     let tr=G.reduceMotion?0:hero.species==="dog"
       ?Math.sin(t/((exType==="march"||G.screen==="done")?130:260))*((exType==="march"||G.screen==="done")?18:10)
       :hero.species==="otter"?Math.sin(t/720)*4:Math.sin(t/800)*(hero.species==="cat"?5:3);
-    if(exType==="balance")tr+=-a.lean*42+(G.reduceMotion?0:Math.sin(t/170)*7);
+    if(exType==="balance")tr+=-a.lean*42-BAL.error*26+(G.reduceMotion?0:Math.sin(t/160)*(6+Math.abs(BAL.error)*11));
     if(exType==="twist")tr+=-a.twist*32;
     if(G.screen==="done"&&hero.species==="cat")tr+=-20;
     if(exType==="squat"&&hero.species==="cat")tr+=a.crouch*10;
@@ -2628,20 +2835,37 @@ function animate(){
   if(tongue)tongue.style.opacity=(G.screen==="rest"||G.screen==="done"||exType==="march")?.95:0;
   const armAvg=(a.armL+a.armR)/2;
   const squeeze=clamp(a.squeeze+Math.abs(armAvg)*.07+a.crouch*.06,-.14,.38);
-  $("#ring").setAttribute("rx",188*(1-squeeze*.6));
-  $("#ring").setAttribute("ry",188*(1+squeeze*.35));
+  /* 平衡回饋：在光圈內光環收縮變綠，偏出放鬆變琥珀色（不懲罰） */
+  const ringEl=$("#ring"),haloEl=$("#haloDisc");
+  let ringSqueeze=squeeze;
+  if(balNow){
+    const inNow=BAL.inZone&&!G.counting;
+    ringSqueeze=inNow?.24:-.04;
+    ringEl.setAttribute("stroke",inNow?"#2e7d68":"#d9a441");
+    ringEl.setAttribute("opacity",inNow?.8:.5);
+    ringEl.setAttribute("stroke-width",inNow?4:3);
+    haloEl.setAttribute("fill",inNow?"#2e7d68":"#d9a441");
+    haloEl.setAttribute("opacity",inNow?.14:.07);
+  }else{
+    ringEl.setAttribute("stroke","#57a874");ringEl.setAttribute("opacity",.34);
+    ringEl.setAttribute("stroke-width",3);
+    haloEl.setAttribute("fill","#57a874");haloEl.setAttribute("opacity",.08);
+  }
+  ringEl.setAttribute("rx",188*(1-ringSqueeze*.6));
+  ringEl.setAttribute("ry",188*(1+ringSqueeze*.35));
   $("#ringG").setAttribute("transform",
-    `translate(${a.ox+a.lean*34} ${a.crouch*24-a.bounce*.7-armAvg*24+idle*.6+a.oy}) translate(601 410) scale(${a.hs}) translate(-601 -410) rotate(${a.lean*6} 601 410)`);
+    `translate(${a.ox+a.bx*.96+a.lean*30} ${a.crouch*24-a.bounce*.7-armAvg*24+idle*.6+a.oy}) translate(601 410) scale(${a.hs}) translate(-601 -410) rotate(${a.lean*6} 601 410)`);
   const sh=$("#charShadow");
   if(sh){const lift=clamp(a.bounce,0,30);
-    sh.setAttribute("transform",`translate(${a.ox+a.lean*30} ${a.oy-12*(1-a.hs)})`);
+    sh.setAttribute("transform",`translate(${a.ox+a.bx+a.lean*24} ${a.oy-12*(1-a.hs)})`);
     sh.setAttribute("rx",(122-lift*1.4)*a.hs);
     sh.setAttribute("opacity",(.32-lift*.005).toFixed(3));}
   const mouth=$("#mouth");
-  if(mouth){const happy=G.combo>=8||G.screen==="done"||G.screen==="hero";
+  if(mouth){const happy=G.combo>=8||G.screen==="done"||G.screen==="hero"||(balNow&&BAL.inZone);
     mouth.setAttribute("d",hero.species==="cat"
       ?(happy?"M586 358 Q594 370 601 361 Q608 370 616 358":"M588 359 Q595 367 601 360 Q607 367 614 359")
       :(happy?"M587 360 Q601 376 615 360":"M590 362 Q601 370 612 362"));}
+  syncBalanceUI(a);
 }
 
 /* ---------- 鍵盤 / 滑鼠模擬 ---------- */
@@ -2654,15 +2878,18 @@ function simAction(act){
   if(act==="left"){pulse("lean",-1);pulse("twist",-1)}
   if(act==="right"){pulse("lean",1);pulse("twist",1)}
   if(act==="step"){D.stepPhase^=1;pulse("crouch",.35)}
+  if(ex.type==="balance"&&(act==="left"||act==="right")){
+    BAL.simPos=clamp(BAL.simPos+(act==="right"?.14:-.14),-.95,.95);return;
+  }
   const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],
-    twist:["left","right"],press:["down","up"],lean:["left","right"],balance:["step","up"]}[ex.type]||[];
+    twist:["left","right"],press:["down","up"],lean:["left","right"],balance:[]}[ex.type]||[];
   if(match.includes(act)){
     if(ex.type==="twist"||ex.type==="lean"){
       if(DET.side!==act){DET.side=act;countRep("good")}
     }else countRep("good");
     if(G.combo>0&&G.combo%10===0)showCue("連續 "+G.combo+" 次，太棒了");
   }else showCue("試試："+({march:"空白鍵踏步",raise:"↑ 上舉",breathe:"↑ 上舉",squat:"↓ 下蹲",
-    twist:"← → 轉體",press:"↓ 下壓",lean:"← → 傾斜",balance:"空白鍵保持"}[ex.type]||""));
+    twist:"← → 轉體",press:"↓ 下壓",lean:"← → 傾斜",balance:"← → 移重心跟光圈"}[ex.type]||""));
 }
 document.addEventListener("keydown",e=>{
   if(isPhone||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -2677,9 +2904,19 @@ document.addEventListener("keydown",e=>{
   }
   if(G.mode!=="sim"||G.screen!=="play")return; /* 只在鍵盤模擬遊戲畫面攔截 */
   const map={ArrowDown:"down",ArrowUp:"up",ArrowLeft:"left",ArrowRight:"right"," ":"step"};
-  if(map[e.key]){e.preventDefault();simAction(map[e.key])}
+  if(cur()&&cur().type==="balance"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+    e.preventDefault();
+    BAL.keys[e.key==="ArrowLeft"?"left":"right"]=true;
+    if(!e.repeat)simAction(map[e.key]); /* 輕點先挪一步，按住持續移重心 */
+  }
+  else if(map[e.key]){e.preventDefault();simAction(map[e.key])}
   if(e.key==="p"||e.key==="P")togglePause();
 });
+document.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft")BAL.keys.left=false;
+  if(e.key==="ArrowRight")BAL.keys.right=false;
+});
+window.addEventListener("blur",()=>{BAL.keys.left=BAL.keys.right=false});
 
 /* ---------- 分享碼（接力 / 挑戰 / 進度） ---------- */
 function checksum(n){return ((n*7+13)%36).toString(36).toUpperCase()}
@@ -3132,7 +3369,7 @@ function renderPanel(){
   requestAnimationFrame(updateScrollFade);
 }
 function simKeysHTML(){
-  return `<p class="keyhint">空白踏步 · ↑舉手 · ↓蹲壓 · ←→傾斜</p>`;
+  return `<p class="keyhint">空白踏步 · ↑舉手 · ↓蹲壓 · ←→ 移重心</p>`;
 }
 let qrFallbackTried=false;
 function drawQRs(){
@@ -3324,6 +3561,19 @@ function loadResume(){
 }
 function clearResume(){
   const s=resumeStore();if(s)try{s.removeItem(RESUME_STORE_KEY)}catch(e){}
+}
+/* 裝置識別：同分頁穩定，讓主機分辨「同一台重連」與「另一台同角色」，
+   後者不排擠先連上的那台。只放 sessionStorage，關分頁清除。 */
+function phoneDeviceId(){
+  const s=resumeStore();
+  try{
+    let id=s&&s.getItem("dongqilai-device-v1");
+    if(!id||!/^[A-Za-z0-9-]{4,40}$/.test(id)){
+      id=randId(12);
+      if(s)s.setItem("dongqilai-device-v1",id);
+    }
+    return id;
+  }catch(e){return P._deviceId||(P._deviceId=randId(12))}
 }
 /* resume-store:end */
 const P={role:params.get("role")==="vision"?"vision":"motion",room:roomParam.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6),k:params.get("k")||params.get("token")||"",resume:"",resumeExp:0,stopArm:false,calibWhy:"",
@@ -3631,7 +3881,7 @@ async function connectPhone(auto){
     phoneFail(title,hint,seq,code);
   };
   const client=mqttClient(broker.url,{
-    clientId:"dq-p-"+randId(10),keepalive:15,
+    clientId:"dq-p-"+randId(16),keepalive:15,
     will:{topic:upTopic(P.room,seg,sid),payload:JSON.stringify({t:"bye"})},
     onConnect:()=>{
       if(seq!==P.connSeq)return;
@@ -3641,7 +3891,7 @@ async function connectPhone(auto){
       setStage("找電腦中…（房間 "+P.room+"）");
       const hello=async()=>{
         if(seq!==P.connSeq||P.connected||P.waiting)return;
-        const msg={t:"hello",role:P.role,k:P.k,resume:P.resume,placement:P.placement};
+        const msg={t:"hello",role:P.role,k:P.k,resume:P.resume,placement:P.placement,deviceId:phoneDeviceId()};
         try{
           const payload=P._key?await encMsg(P._key,msg)
             :JSON.stringify(Object.assign(msg,{pub:P._ecdhPub}));
@@ -3695,10 +3945,10 @@ async function connectPhone(auto){
         P.waiting=false;P.stage="";P.errCode=d.code||"";setDiag("reject:"+(d.code||"unknown"));
         const R={timeout:["電腦端逾時未確認","請重新連線，並在電腦上按允許"],
           denied:["電腦端沒有允許加入","確認是自己的電腦，再重新連線"],
-          full:["這個角色已經有人了","掃另一張 QR，或等對方離開"],
+          full:["這個角色已經有人了","掃另一張 QR，或改選另一角色"],
           expired:["QR 已到期或已使用","掃電腦畫面上最新的 QR，或改輸入房間碼等電腦確認"],
           superseded:["已有新的連線","用最新那台手機，或重新連線"],
-          pending:["已有同角色在等確認","等電腦確認，或稍後再試"]}[d.code];
+          pending:["已有同角色在等確認","等那台確認完，或改選另一角色"]}[d.code];
         if(R)showPhoneErr(R[0],R[1]);else showPhoneErr(d.why||"無法加入","重新連線再試");
       }
       else if(d.t==="state"){const old=P.hostState;
