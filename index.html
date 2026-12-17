@@ -237,6 +237,26 @@ body[data-screen="home"] .panel{top:auto;right:auto;left:64px;bottom:56px;width:
 .entry svg{width:26px;height:26px}
 .entry small{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.05em}
 .entry.e-adv svg{color:var(--teal)} .entry.e-train svg{color:var(--vision)} .entry.e-battle svg{color:var(--coral-d)}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.brand-mark{width:58px;height:58px;flex:none;border-radius:17px;background:#17352e;display:grid;place-items:center;
+  box-shadow:0 10px 26px rgba(23,53,46,.28)}
+.brand-mark svg{width:46px;height:46px}
+.brand-word{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;font-weight:900;font-size:34px;color:var(--ink);line-height:1.05;letter-spacing:.03em}
+.brand-word small{display:block;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:13px;font-weight:800;color:#3a6391;letter-spacing:.22em;margin-top:5px}
+.weekmap{display:flex;align-items:center;gap:10px;width:min(410px,100%);margin-top:10px;padding:0 2px}
+.weekmap .wm-label{font-size:12.5px;font-weight:900;color:var(--ink2);letter-spacing:.08em;white-space:nowrap}
+.weekmap .wm-days{display:flex;gap:5px;flex:1}
+.weekmap .wm-day{flex:1;text-align:center}
+.weekmap .wm-day i{display:block;height:8px;border-radius:99px;background:rgba(23,53,46,.14)}
+.weekmap .wm-day.done i{background:#2e9e6b}
+.weekmap .wm-day.rest i{background:#b9d8c2}
+.weekmap .wm-day.today i{outline:2px solid #3a6391;outline-offset:2px}
+.weekmap .wm-day span{display:none}
+.entry.e-check svg{color:#b98a2e}
+.entry.e-train svg{color:#3a6391}
+.entry.e-battle svg{color:#b0563f}
+.done-brand{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:12.5px;font-weight:800;letter-spacing:.18em;margin-top:14px}
+.done-brand svg{width:22px;height:22px}
 .home-links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .home-links .linkbtn{background:var(--glass);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.65);
   border-radius:999px;padding:9px 18px;color:var(--ink2);box-shadow:var(--shadow-s)}
@@ -985,6 +1005,45 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
             </g>
             <g id="mgFlowers"></g>
           </g>
+          <g class="mg" id="mgSumo" opacity="0">
+            <path d="M250 612 Q420 586 560 606 M640 606 Q800 586 950 612" stroke="#8fce9f" stroke-width="14" fill="none" stroke-linecap="round" opacity=".7"/>
+            <g id="mgBushL"><ellipse cx="356" cy="566" rx="86" ry="46" fill="#57a874"/><ellipse cx="316" cy="540" rx="52" ry="34" fill="#478f63"/>
+              <g fill="#e4664a"><circle cx="322" cy="552" r="13"/><circle cx="376" cy="570" r="12"/><circle cx="348" cy="530" r="11"/></g>
+              <path d="M322 539 q8 -10 16 -8 M376 558 q8 -10 16 -8" stroke="#2e7d68" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+            <g id="mgBushR"><ellipse cx="846" cy="566" rx="86" ry="46" fill="#57a874"/><ellipse cx="886" cy="540" rx="52" ry="34" fill="#478f63"/>
+              <g fill="#f2a03d"><circle cx="818" cy="556" r="13"/><circle cx="872" cy="572" r="12"/><circle cx="852" cy="532" r="11"/></g></g>
+            <g id="mgBasket">
+              <path d="M792 470 Q838 424 884 470" stroke="#8a5f43" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M786 472 h104 l-14 66 q-3 14 -18 14 h-40 q-15 0 -18 -14Z" fill="#c98d5f"/>
+              <path d="M792 498 h92 M798 524 h80" stroke="#a9744a" stroke-width="6" stroke-linecap="round"/>
+              <g id="mgBasketFruit"><circle cx="816" cy="466" r="15" fill="#e4664a"/><circle cx="846" cy="458" r="16" fill="#f2a03d"/><circle cx="872" cy="468" r="14" fill="#e4664a"/></g>
+            </g>
+          </g>
+          <g class="mg" id="mgJack" opacity="0">
+            <g id="mgJackStarL"><circle class="mg-glow" cx="330" cy="330" r="66" fill="#ffd98a" opacity=".45"/>
+              <polygon transform="translate(330 330)" points="0,-46 12,-15 46,-15 18,7 28,40 0,20 -28,40 -18,7 -46,-15 -12,-15" fill="#f2c66d" stroke="#d9a441" stroke-width="3.5" stroke-linejoin="round"/></g>
+            <g id="mgJackStarR"><circle class="mg-glow" cx="872" cy="330" r="66" fill="#ffd98a" opacity=".45"/>
+              <polygon transform="translate(872 330)" points="0,-46 12,-15 46,-15 18,7 28,40 0,20 -28,40 -18,7 -46,-15 -12,-15" fill="#f2c66d" stroke="#d9a441" stroke-width="3.5" stroke-linejoin="round"/></g>
+            <ellipse id="mgJackRing" cx="601" cy="596" rx="120" ry="18" fill="none" stroke="#d9a441" stroke-width="4" opacity=".55"/>
+          </g>
+          <g class="mg" id="mgLunge" opacity="0">
+            <path d="M210 640 Q420 606 601 630 Q790 606 992 640 L992 680 L210 680Z" fill="#7fb3c8" opacity=".75"/>
+            <path d="M250 648 Q360 634 470 646 M700 646 Q820 632 940 646" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>
+            <g id="mgStones"></g>
+            <g id="mgChair" opacity=".9"><rect x="884" y="452" width="14" height="104" rx="7" fill="#8a5f43"/>
+              <rect x="884" y="548" width="86" height="14" rx="7" fill="#b9855a"/>
+              <rect x="952" y="548" width="13" height="66" rx="6" fill="#8a5f43"/><rect x="890" y="548" width="13" height="66" rx="6" fill="#8a5f43"/>
+              <rect x="884" y="486" width="60" height="11" rx="5.5" fill="#b9855a"/></g>
+          </g>
+          <g class="mg" id="mgClap" opacity="0">
+            <g id="mgClapL"><circle class="mg-glow" cx="420" cy="520" r="52" fill="#ffd98a" opacity=".4"/>
+              <polygon transform="translate(420 520)" points="0,-30 8,-10 30,-10 12,4 18,26 0,13 -18,26 -12,4 -30,-10 -8,-10" fill="#f2c66d" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/></g>
+            <g id="mgClapR"><circle class="mg-glow" cx="782" cy="520" r="52" fill="#ffd98a" opacity=".4"/>
+              <polygon transform="translate(782 520)" points="0,-30 8,-10 30,-10 12,4 18,26 0,13 -18,26 -12,4 -30,-10 -8,-10" fill="#f2c66d" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/></g>
+          </g>
+          <g class="mg" id="mgKnees" opacity="0">
+            <g id="mgStairs"></g>
+          </g>
           <g class="mg" id="mgBreathe" opacity="0">
             <circle id="mgBreathRing" cx="601" cy="410" r="168" fill="none" stroke="#2e7d68" stroke-width="5" opacity=".5"/>
             <circle id="mgBreathRing2" cx="601" cy="410" r="205" fill="none" stroke="#d9a441" stroke-width="3" opacity=".35"/>
@@ -1027,7 +1086,7 @@ body[data-sprint="1"] .bigcount{background:rgba(160,88,20,.92)}
       <canvas id="skeleton" class="hidden" width="300" height="400"></canvas>
       <div class="sr-only" id="live" aria-live="polite"></div>
       <div class="bigcount hidden" id="bigcount" aria-hidden="true"><b class="num" id="countNow">0</b><span id="countGoal"></span></div>
-      <div id="simHint" class="hidden">鍵盤模擬 · 空白踏步 · ←→ 對目標 · ↓蹲壓（不計入紀錄）</div>
+      <div id="simHint" class="hidden">鍵盤模擬 · 空白踏步/開合 · ←→ 對目標 · ↓蹲壓 · ↑開合（不計入紀錄）</div>
       <div class="progress"><i id="progBar"></i></div>
       <div id="countdown" class="hidden"><div class="cd" id="cdBox"><b id="cdNum">3</b><span id="cdLabel"></span></div></div>
     </div>
@@ -1073,6 +1132,8 @@ const EMBEDDED=(()=>{try{if(window.self!==window.top)return true}catch(e){return
   return false})();
 
 /* ================= 圖示（SVG） ================= */
+/* 「動了嗎？」原 Logo 向量（GU 自己的作品，授權續作沿用）：「動」字筆畫化作奔跑運動員 */
+const LOGO_MARK=(color)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="${color||"#8fb2d4"}" stroke-linecap="round" stroke-linejoin="round"><path d="M15 16H28M13 24H25" stroke-width="4.6"/><path d="M42 16L36 33" stroke-width="5.8"/><path d="M40 21L27 32M41 20L50 26L47 18" stroke-width="4.8"/><path d="M36 33L48 40L45 54M36 33L25 43L16 52" stroke-width="5.4"/></g><circle cx="43" cy="9" r="5" fill="${color||"#8fb2d4"}"/></svg>`;
 const IC={
   island:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v-4"/><path d="M12 9c-2.6 0-4.4-1.8-4.6-4.4C10 4.8 11.8 6.4 12 9Z"/><path d="M12 9c2.6 0 4.4-1.8 4.6-4.4C14 4.8 12.2 6.4 12 9Z"/><path d="M4 17.5c2.4 1.8 5.2 2.7 8 2.7s5.6-.9 8-2.7"/><path d="M2.5 21c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/></svg>',
   train:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
@@ -1080,6 +1141,7 @@ const IC={
   dual:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/><circle cx="6.8" cy="9" r="1" fill="currentColor"/><path d="M16.2 15.5h2.6"/></svg>',
   vision:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>',
   motion:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>',
+  check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v5M7 10.5h10M12 13l-3.2 7M12 13l3.2 7"/><path d="M4 4v3h3M20 4v3h-3M4 20v-3h3M20 20v-3h-3"/></svg>',
   phone:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
 };
 
@@ -1090,88 +1152,187 @@ const IC={
 const TRAINING=[
  {phase:"暖身", name:"踏步小路", type:"march", goal:56, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
  {phase:"暖身", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
- {phase:"主訓練 · 第 1 輪", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練 · 第 1 輪", name:"相撲蹲採果", type:"sumo", goal:12, unit:"次", cue:"寬站距蹲下採果，站起舉手放籃", how:"腳站寬、蹲下摸果，站直舉手"},
  {phase:"主訓練 · 第 1 輪", name:"打氣球", type:"press", goal:16, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起，壓越滿升越高"},
+ {phase:"主訓練 · 第 1 輪", name:"跨步過河", type:"lunge", goal:16, unit:"次", cue:"左右腳交替前跨踩石頭", how:"扶椅子也可以，小步前跨就好"},
  {phase:"主訓練 · 第 1 輪", name:"風車發電", type:"twist", goal:24, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
- {phase:"主訓練 · 第 1 輪", name:"左右摘星", type:"lean", goal:18, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
- {phase:"主訓練 · 第 2 輪", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練 · 第 2 輪", name:"星星開合", type:"jack", goal:24, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
  {phase:"主訓練 · 第 2 輪", name:"走過鋼索", type:"balance", goal:35, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"主訓練 · 第 2 輪", name:"打氣球", type:"press", goal:16, unit:"次", cue:"再壓高一點", how:"雙手下壓再推起"},
- {phase:"主訓練 · 第 2 輪", name:"風車發電", type:"twist", goal:24, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"主訓練 · 第 2 輪", name:"抬膝登階", type:"knees", goal:36, unit:"次", cue:"抬膝爬樓梯，收集台階星星", how:"左右交替抬膝，慢速踏步也算"},
+ {phase:"主訓練 · 第 2 輪", name:"左右摘星", type:"lean", goal:18, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+ {phase:"主訓練 · 第 2 輪", name:"腿下拍拍", type:"clap", goal:18, unit:"次", cue:"抬腿，雙手在腿下拍一下", how:"抬低一點、手碰膝蓋也算"},
+ {phase:"主訓練 · 第 2 輪", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:84, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:6, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
-const TRAINING_SHORT=[
+const TRAINING_SHORT_SETS=[
+[
  {phase:"暖身", name:"踏步小路", type:"march", goal:40, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
- {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+ {phase:"主訓練", name:"相撲蹲採果", type:"sumo", goal:10, unit:"次", cue:"寬站距蹲下採果，站起舉手放籃", how:"腳站寬、蹲下摸果，站直舉手"},
  {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
+],
+[
+ {phase:"暖身", name:"踏步小路", type:"march", goal:40, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"星星開合", type:"jack", goal:20, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
+ {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+ {phase:"衝刺", name:"抬膝登階", type:"knees", goal:32, unit:"次", sprint:true, cue:"衝刺！抬膝爬樓梯收集星星", how:"左右交替抬膝，慢速踏步也算"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
+],
+[
+ {phase:"暖身", name:"踏步小路", type:"march", goal:40, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+ {phase:"主訓練", name:"跨步過河", type:"lunge", goal:14, unit:"次", cue:"左右腳交替前跨踩石頭", how:"扶椅子也可以，小步前跨就好"},
+ {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+ {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+ {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
+]];
+function shortCourse(){
+  const d=new Date(),start=new Date(d.getFullYear(),0,0);
+  return TRAINING_SHORT_SETS[Math.floor((d-start)/86400000)%TRAINING_SHORT_SETS.length];
+}
 const ADVENTURE=[
  {phase:"出發", name:"踏步小路", type:"march", goal:48, unit:"步", cue:"踏步，往小島深處走", how:"原地踏步，踩準節奏前進"},
- {phase:"過橋", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，把橋壓下去", how:"臀部往後坐，站直時跳起來"},
+ {phase:"採果", name:"相撲蹲採果", type:"sumo", goal:12, unit:"次", cue:"寬站距蹲下採果，站起舉手放籃", how:"腳站寬、蹲下摸果，站直舉手"},
  {phase:"升空", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
- {phase:"轉向", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"過河", name:"跨步過河", type:"lunge", goal:16, unit:"次", cue:"左右腳交替前跨踩石頭", how:"扶椅子也可以，小步前跨就好"},
  {phase:"鋼索", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"最後衝刺，收集星星", how:"加快踏步，膝蓋抬高"},
  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 /* 每日主題輪替：5 站約 3 分鐘，每天聚焦兩個主訓練小遊戲 */
-const DAILY=[
- {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
- {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
- {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
- {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
- {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
-const DAILY2=[
- {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
- {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
- {phase:"主訓練", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
- {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
-const DAILY3=[
- {phase:"暖身", name:"點亮燈籠", type:"raise", goal:10, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
- {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
- {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
- {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
- {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
-const DAILY4=[
- {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
- {phase:"主訓練", name:"彈簧橋", type:"squat", goal:14, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
- {phase:"主訓練", name:"走過鋼索", type:"balance", goal:30, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
- {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
- {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
-const DAILY5=[
- {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
- {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
- {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
- {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
- {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
-];
 const DAILY_SETS=[
- {focus:"彈簧橋與燈籠",course:DAILY},
- {focus:"氣球與鋼索",course:DAILY2},
- {focus:"燈籠與摘星",course:DAILY3},
- {focus:"彈簧橋與鋼索",course:DAILY4},
- {focus:"風車與摘星",course:DAILY5},
+ {focus:"採果與燈籠",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"相撲蹲採果", type:"sumo", goal:12, unit:"次", cue:"寬站距蹲下採果，站起舉手放籃", how:"腳站寬、蹲下摸果，站直舉手"},
+  {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"星星開合與鋼索",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"星星開合", type:"jack", goal:22, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
+  {phase:"主訓練", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"過河與氣球",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"跨步過河", type:"lunge", goal:16, unit:"次", cue:"左右腳交替前跨踩石頭", how:"扶椅子也可以，小步前跨就好"},
+  {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"拍拍與摘星",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"腿下拍拍", type:"clap", goal:18, unit:"次", cue:"抬腿，雙手在腿下拍一下", how:"抬低一點、手碰膝蓋也算"},
+  {phase:"主訓練", name:"左右摘星", type:"lean", goal:16, unit:"次", cue:"往星星那邊傾", how:"扶穩椅子，身體左右傾"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"登階與風車",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"抬膝登階", type:"knees", goal:34, unit:"次", cue:"抬膝爬樓梯，收集台階星星", how:"左右交替抬膝，慢速踏步也算"},
+  {phase:"主訓練", name:"風車發電", type:"twist", goal:20, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"彈簧橋與燈籠",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"蹲下，再跳過木頭", how:"臀部往後坐，站直時跳起來"},
+  {phase:"主訓練", name:"點亮燈籠", type:"raise", goal:12, unit:"次", cue:"跟箭頭舉手", how:"舉起亮燈那邊的手"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
+ {focus:"氣球與鋼索",course:[
+  {phase:"暖身", name:"踏步小路", type:"march", goal:44, unit:"步", cue:"跟著節奏踏，收集果實", how:"原地踏步，踩準節奏前進"},
+  {phase:"主訓練", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
+  {phase:"主訓練", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
+  {phase:"衝刺", name:"星星衝刺", type:"march", goal:72, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+  {phase:"緩和", name:"光圈呼吸", type:"breathe", goal:4, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"}]},
 ];
+const DAILY=DAILY_SETS[0].course;
 function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+/* 夥伴專長課表：今日任務以所選夥伴專長為主（約六成），
+   中間一站依日期輪替補齊其他型態（推/蹲/平衡/轉體每週不缺席），無能力差異 */
+const ST={
+ march:(g,cue)=>({phase:"暖身",name:"踏步小路",type:"march",goal:g||44,unit:"步",cue:cue||"跟著節奏踏，收集果實",how:"原地踏步，踩準節奏前進"}),
+ sprint:g=>({phase:"衝刺",name:"星星衝刺",type:"march",goal:g||64,unit:"步",sprint:true,cue:"衝刺！踩準節奏收集星星",how:"加快踏步，膝蓋抬高"}),
+ raise:()=>({phase:"主訓練",name:"點亮燈籠",type:"raise",goal:12,unit:"次",cue:"跟箭頭舉手",how:"舉起亮燈那邊的手"}),
+ lean:()=>({phase:"主訓練",name:"左右摘星",type:"lean",goal:16,unit:"次",cue:"往星星那邊傾",how:"扶穩椅子，身體左右傾"}),
+ twist:()=>({phase:"主訓練",name:"風車發電",type:"twist",goal:20,unit:"次",cue:"轉向星星那邊",how:"骨盆不動，上半身左右轉"}),
+ press:()=>({phase:"主訓練",name:"打氣球",type:"press",goal:14,unit:"次",cue:"壓幫浦，讓氣球升空",how:"雙手下壓再推起"}),
+ sumo:()=>({phase:"主訓練",name:"相撲蹲採果",type:"sumo",goal:12,unit:"次",cue:"寬站距蹲下採果，站起舉手放籃",how:"腳站寬、蹲下摸果，站直舉手"}),
+ squat:()=>({phase:"主訓練",name:"彈簧橋",type:"squat",goal:12,unit:"次",cue:"蹲下，再跳過木頭",how:"臀部往後坐，站直時跳起來"}),
+ jack:()=>({phase:"主訓練",name:"星星開合",type:"jack",goal:22,unit:"次",cue:"手腳打開像星星，收集星光",how:"跳不起來就左右踏；膝蓋不舒服就停"}),
+ knees:()=>({phase:"主訓練",name:"抬膝登階",type:"knees",goal:34,unit:"次",cue:"抬膝爬樓梯，收集台階星星",how:"左右交替抬膝，慢速踏步也算"}),
+ clap:()=>({phase:"主訓練",name:"腿下拍拍",type:"clap",goal:18,unit:"次",cue:"抬腿，雙手在腿下拍一下",how:"抬低一點、手碰膝蓋也算"}),
+ lunge:()=>({phase:"主訓練",name:"跨步過河",type:"lunge",goal:16,unit:"次",cue:"左右腳交替前跨踩石頭",how:"扶椅子也可以，小步前跨就好"}),
+ balance:()=>({phase:"主訓練",name:"走過鋼索",type:"balance",goal:25,unit:"秒",cue:"",how:"抬一腳或腳尖輕點，扶椅子跟光圈移"}),
+ breathe:g=>({phase:"緩和",name:"光圈呼吸",type:"breathe",goal:g||4,unit:"次",cue:"跟著光圈慢慢呼吸",how:"吸氣舉手，吐氣放下"}),
+};
+const HERO_PLAN={
+ gan:{focus:"伸展放鬆",core:["raise","lean"],comp:["press","sumo","balance"],end:"breathe"},
+ fu:{focus:"有氧體能",core:["jack","knees"],comp:["press","balance","twist"],end:"sprint"},
+ mian:{focus:"下肢力量",core:["sumo","lunge"],comp:["raise","press","twist"],end:"breathe"},
+ ta:{focus:"核心平衡",core:["balance","twist"],comp:["sumo","jack","raise"],end:"lean"},
+ kaka:{focus:"上肢力量",core:["press","raise"],comp:["sumo","balance","twist"],end:"breathe"},
+};
+function heroDailyCourse(heroId,doy){
+  const plan=HERO_PLAN[heroId]||HERO_PLAN.gan;
+  const comp=ST[plan.comp[doy%plan.comp.length]]();
+  const core1=heroId==="fu"&&doy%2?"clap":plan.core[1];
+  const course=[ST.march(44),ST[plan.core[0]](),comp,ST[core1](),
+    plan.end==="sprint"?ST.sprint(64):plan.end==="lean"?ST.lean():ST.breathe(4)];
+  if(heroId==="ta")course.push(ST.breathe(3));
+  return{focus:plan.focus,course};
+}
 function dailySet(date){
   const d=date||new Date(), start=new Date(d.getFullYear(),0,0);
   const doy=Math.floor((d-start)/86400000);
-  return DAILY_SETS[doy%DAILY_SETS.length];
+  const heroId=(typeof G!=="undefined"&&G.hero)||"gan";
+  const base=heroDailyCourse(heroId,doy), kind=dayKind(d);
+  if(kind!=="恢復")return{...base,kind};
+  /* 小島休息日：同一主題輕鬆版，目標減三成、不衝刺 */
+  return{focus:base.focus+" · 小島休息日",kind,
+    course:base.course.map(e=>({...e,goal:Math.max(4,Math.round(e.goal*.7)),sprint:false,
+      cue:e.sprint?"輕鬆踏，收集果實就好":e.cue}))};
+}
+function weekMapHTML(){
+  const nowD=new Date(), dow=(nowD.getDay()+6)%7; /* 週一=0 */
+  const monday=new Date(nowD);monday.setDate(nowD.getDate()-dow);
+  const done=new Set(G.doneDates||[]);
+  let cells="",count=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const isDone=done.has(todayKey(d));if(isDone)count++;
+    const isRest=dayKind(d)==="恢復";
+    cells+=`<div class="wm-day ${isDone?"done":isRest?"rest":""} ${i===dow?"today":""}"><i></i><span>${"一二三四五六日"[i]}</span></div>`;
+  }
+  return `<div class="weekmap" aria-label="本週小島地圖，本週完成 ${count} 天"><span class="wm-label">本週小島 ${count}/7</span><div class="wm-days">${cells}</div></div>`;
 }
 const BATTLE=[
  {phase:"對戰", name:"節奏踏步", type:"march", goal:56, unit:"步", cue:"踩準節奏，收集果實", how:"原地踏步，跟著節奏點"},
- {phase:"對戰", name:"彈簧橋", type:"squat", goal:12, unit:"次", cue:"金色目標蹲深一點", how:"臀部往後坐，站直時跳起來"},
+ {phase:"對戰", name:"星星開合", type:"jack", goal:22, unit:"次", cue:"手腳打開像星星，收集星光", how:"跳不起來就左右踏；膝蓋不舒服就停"},
  {phase:"對戰", name:"打氣球", type:"press", goal:14, unit:"次", cue:"壓幫浦，讓氣球升空", how:"雙手下壓再推起"},
  {phase:"對戰", name:"走過鋼索", type:"balance", goal:25, unit:"秒", cue:"", how:"抬一腳或腳尖輕點，扶椅子跟光圈移"},
  {phase:"衝刺", name:"星星衝刺", type:"march", goal:64, unit:"步", sprint:true, cue:"衝刺！踩準節奏收集星星", how:"加快踏步，膝蓋抬高"},
+];
+/* 身體檢查小遊戲：沿用「動了嗎？」動作檢測（站姿/肩上舉/轉體/過頭深蹲/單腳平衡），
+   做成收集小站，只給溫和建議與下週重點，不是醫療診斷 */
+const CHECK=[
+ {phase:"檢查 1/5", name:"站姿呼吸", type:"breathe", goal:4, unit:"次", cue:"站直，跟光圈呼吸", how:"雙腳站穩，吸氣舉手、吐氣放下"},
+ {phase:"檢查 2/5", name:"肩上舉摘星", type:"raise", goal:8, unit:"次", cue:"跟箭頭舉手摘星", how:"舉起亮燈那邊的手"},
+ {phase:"檢查 3/5", name:"轉體風車", type:"twist", goal:12, unit:"次", cue:"轉向星星那邊", how:"骨盆不動，上半身左右轉"},
+ {phase:"檢查 4/5", name:"過頭蹲採果", type:"sumo", goal:8, unit:"次", cue:"雙手舉高，蹲下再站起", how:"腳站寬、手舉高，蹲一點也算"},
+ {phase:"檢查 5/5", name:"單腳鋼索", type:"balance", goal:20, unit:"秒", cue:"", how:"扶椅子，抬一腳跟光圈移"},
+];
+/* 本週安排藏進每日輪替：強度日/活動日/恢復日（恢復日目標自動減量） */
+function dayKind(date){
+  const dow=(date||new Date()).getDay();
+  return [1,4].includes(dow)?"強度":[3,0].includes(dow)?"恢復":"活動";
+}
+/* 久坐放鬆（延續「動了嗎？」）：辦公室 3 分鐘、椅子旁、坐著版也能玩，不流汗 */
+const DESK=[
+ {phase:"放鬆", name:"肩膀畫圈", type:"raise", goal:10, unit:"次", cue:"肩膀慢慢畫圈，點亮星星", how:"坐著也可以，舉手畫大圈"},
+ {phase:"放鬆", name:"胸椎轉體", type:"twist", goal:16, unit:"次", cue:"轉向左右光點", how:"坐姿轉體也可以，骨盆不動"},
+ {phase:"活動", name:"髖部活動", type:"knees", goal:20, unit:"次", cue:"慢慢抬膝，活動髖部", how:"站著扶椅或坐著抬膝都算"},
+ {phase:"伸展", name:"手腕伸展", type:"lean", goal:12, unit:"次", cue:"手腕慢慢轉，往光點伸展", how:"身體左右傾，手腕放鬆轉圈"},
+ {phase:"收尾", name:"深呼吸", type:"breathe", goal:5, unit:"次", cue:"跟著光圈慢慢呼吸", how:"吸氣舉手，吐氣放下"},
 ];
 const REST_SEC=12;
 const ISLAND_ITEMS=["一棵新樹","一座木橋","一座燈塔","一片花園","一座風車","一間小屋"];
@@ -1180,6 +1341,8 @@ const PLAY={
   adventure:{title:"冒險",sub:"一起蓋島"},
   training:{title:"訓練",sub:"暖身到緩和，完整一堂"},
   battle:{title:"對戰",sub:"短回合，比節奏與穩定"},
+  check:{title:"身體檢查",sub:"五個小站，看看今天的身體"},
+  desk:{title:"久坐放鬆",sub:"辦公室 3 分鐘，椅子旁就好"},
 };
 
 
@@ -1187,23 +1350,29 @@ const PLAY={
    定位：不是使用者的化身，是陪你把小島蓋起來的夥伴。
    約 2.1 頭身、頭大身體圓、短手短腳；只換耳朵、口鼻、尾巴、花紋與領巾／背心。 */
 const HEROES=[
- {id:"gan",name:"柑柑",species:"cat",trait:"安靜專注 · 陪你慢慢來",
+ {id:"gan",name:"柑柑",species:"cat",trait:"伸展放鬆 · 陪你慢慢來",
   fur:"#df8a52",shade:"#c96f3e",cream:"#fff1dc",cloth:"#24584c",clothD:"#1b463d",
   accent:"#e4664a",inner:"#f4cdb2",mark:"#b85f34",dark:"#39423e",
-  earL:[548,262],earR:[654,262],tailPivot:[668,512],thumbScale:.36,thumbY:54,bustScale:.56},
- {id:"fu",name:"阿福",species:"dog",trait:"熱情滿滿 · 踏步最有勁",
+  outfit:"default",earL:[548,262],earR:[654,262],tailPivot:[668,512],thumbScale:.36,thumbY:54,bustScale:.56},
+ {id:"fu",name:"阿福",species:"dog",trait:"有氧體能 · 汪教練接班人",
   fur:"#e7c298",shade:"#cfa06f",cream:"#fff4e2",cloth:"#7fa3b5",clothD:"#64879a",
   accent:"#7fa3b5",inner:"#d9a878",mark:"#b97f52",dark:"#39423e",
-  earL:[552,258],earR:[650,258],tailPivot:[672,508],thumbScale:.34,thumbY:56,bustScale:.56},
- {id:"mian",name:"棉棉",species:"rabbit",trait:"溫柔輕盈 · 伸展最舒服",
+  outfit:"default",earL:[552,258],earR:[650,258],tailPivot:[672,508],thumbScale:.34,thumbY:56,bustScale:.56},
+ {id:"mian",name:"棉棉",species:"rabbit",trait:"下肢力量 · 穩穩蹲下去",
   fur:"#f3e6d2",shade:"#dcc7ab",cream:"#fffaf0",cloth:"#8fae94",clothD:"#74967c",
   accent:"#d98a9a",inner:"#f3cdd4",mark:"#cbb894",dark:"#39423e",
-  earL:[558,264],earR:[644,264],tailPivot:[690,512],thumbScale:.26,thumbY:58,bustScale:.50},
- {id:"ta",name:"阿獺",species:"otter",trait:"悠游穩定 · 平衡最安心",
+  outfit:"default",earL:[558,264],earR:[644,264],tailPivot:[690,512],thumbScale:.26,thumbY:58,bustScale:.50},
+ {id:"ta",name:"阿獺",species:"otter",trait:"核心平衡 · 穩住每一步",
   fur:"#7d5a43",shade:"#5f4230",cream:"#f3e2c8",cloth:"#5b8699",clothD:"#476c7d",
   accent:"#5b8699",inner:"#c9a586",mark:"#5f4230",dark:"#3d2c22",
-  earL:[534,266],earR:[668,266],tailPivot:[664,512],thumbScale:.40,thumbY:54,bustScale:.58},
+  outfit:"default",earL:[534,266],earR:[668,266],tailPivot:[664,512],thumbScale:.40,thumbY:54,bustScale:.58},
 ];
+HEROES.push({id:"kaka",name:"卡卡",species:"capybara",trait:"上肢力量 · 療癒穩定",
+  fur:"#b08968",shade:"#8f6b4a",cream:"#f3e2c8",cloth:"#b0563f",clothD:"#8f4230",
+  accent:"#b0563f",inner:"#d9b48f",mark:"#8f6b4a",dark:"#3d2c22",unlockDays:14,
+  outfit:"default",earL:[540,258],earR:[662,258],tailPivot:[601,520],thumbScale:.38,thumbY:54,bustScale:.56});
+function heroUnlocked(h){return !h.unlockDays||((typeof G!=="undefined"&&G.doneDates)||[]).length>=h.unlockDays}
+function unlockProgress(){return Math.min(14,((typeof G!=="undefined"&&G.doneDates)||[]).length)}
 /* 舊人型存檔／進度碼／手機連結自動對應動物，進度不遺失 */
 const LEGACY_HERO={sprout:"gan",kai:"fu",silver:"mian",curly:"ta",tuan:"ta"}; /* tuan＝舊熊貓存檔，自動對應阿獺 */
 function heroById(id){return HEROES.find(h=>h.id===id)||HEROES.find(h=>h.id===LEGACY_HERO[id])||HEROES[0]}
@@ -1256,11 +1425,13 @@ function tailSVG(h){
     <path d="M672 508 Q724 496 748 448" stroke="${h.fur}" stroke-width="38" fill="none" stroke-linecap="round"/>
     <circle cx="716" cy="478" r="12" fill="${h.mark}" opacity=".65"/>
     <circle cx="748" cy="448" r="20" fill="${h.cream}"/></g>`;
+  if(h.species==="capybara")return `<g id="tail"></g>`; /* 水豚無尾巴 */
   if(h.species==="rabbit")return `<g id="tail"><circle cx="690" cy="512" r="31" fill="${h.fur}"/>
     <path d="M668 496 q22 -14 44 0" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
-  return `<g id="tail"><path d="M658 500 Q736 500 782 540 Q800 556 788 568 Q742 584 692 556 Q660 538 650 518Z" fill="${h.fur}"/>
-    <path d="M672 530 Q724 558 776 560" stroke="${h.shade}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".5"/>
-    <path d="M664 510 Q730 514 772 544" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".28"/></g>`;
+  /* 水獺尾：圓柱狀、基部粗向末端漸細，長而靈活垂在身側輔助平衡（非河狸扁槳） */
+  return `<g id="tail"><path d="M652 492 Q716 506 762 548 Q792 576 786 590 Q780 602 758 588 Q706 554 660 534 Q644 514 652 492Z" fill="${h.fur}"/>
+    <path d="M668 512 Q720 532 758 566" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>
+    <path d="M662 502 Q714 518 752 550" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".3"/></g>`;
 }
 function legsSVG(h){
   const leg=h.fur;
@@ -1282,22 +1453,64 @@ function bodySVG(h){
   if(h.species==="cat")s+=`<path d="M522 440 q18 8 30 2 M522 486 q18 8 30 2 M680 440 q-18 8 -30 2 M680 486 q-18 8 -30 2"
     stroke="${h.mark}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>`;
   if(h.species==="dog")s+=`<ellipse cx="532" cy="514" rx="15" ry="22" fill="${h.mark}" opacity=".45"/>`;
-  if(h.species==="rabbit"||h.species==="otter")s+=`
-    <path d="M528 398 Q498 458 518 532 Q544 550 568 542 Q552 470 560 408 Q544 396 528 398Z" fill="${h.cloth}"/>
-    <path d="M674 398 Q704 458 684 532 Q658 550 634 542 Q650 470 642 408 Q658 396 674 398Z" fill="${h.cloth}"/>
-    <path d="M530 392 Q601 428 672 392 Q684 406 672 420 Q601 450 530 420 Q518 406 530 392Z" fill="${h.clothD}"/>
-    <path d="M560 412 Q552 472 566 538 M642 412 Q650 472 636 538" stroke="${h.cream}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>
-    <circle cx="540" cy="452" r="6" fill="${h.cream}" opacity=".9"/><circle cx="662" cy="452" r="6" fill="${h.cream}" opacity=".9"/>`;
+  if(h.species==="rabbit")s+=`
+    <path d="M540 402 L662 402 L706 548 Q601 574 496 548Z" fill="${h.cloth}"/>
+    <path d="M540 402 L662 402 L672 452 Q601 472 530 452Z" fill="${h.clothD}" opacity=".55"/>
+    <path d="M496 548 Q601 574 706 548 L700 526 Q601 550 502 526Z" fill="${h.cream}" opacity=".85"/>
+    <rect x="548" y="378" width="20" height="42" rx="9" fill="${h.clothD}"/>
+    <rect x="634" y="378" width="20" height="42" rx="9" fill="${h.clothD}"/>
+    <circle cx="558" cy="416" r="7" fill="#f2c66d"/><circle cx="644" cy="416" r="7" fill="#f2c66d"/>
+    <ellipse cx="601" cy="492" rx="34" ry="26" fill="${h.cream}" opacity=".9"/>`;
+  if(h.species==="capybara")s+=`
+    <path d="M524 398 Q498 468 524 538 Q556 554 586 542 L586 410 Q554 394 524 398Z" fill="${h.cloth}"/>
+    <path d="M678 398 Q704 468 678 538 Q646 554 616 542 L616 410 Q648 394 678 398Z" fill="${h.cloth}"/>
+    <rect x="592" y="406" width="18" height="136" rx="8" fill="${h.clothD}"/>
+    <path d="M528 470 Q556 482 586 476 L586 498 Q554 504 526 492Z" fill="${h.cream}" opacity=".85"/>
+    <path d="M674 470 Q646 482 616 476 L616 498 Q648 504 676 492Z" fill="${h.cream}" opacity=".85"/>`;
+  if(h.species==="otter")s+=`
+    <path d="M522 396 Q496 470 522 540 Q552 556 584 544 L584 410 Q552 392 522 396Z" fill="${h.cloth}"/>
+    <path d="M680 396 Q706 470 680 540 Q650 556 618 544 L618 410 Q650 392 680 396Z" fill="${h.cloth}"/>
+    <path d="M516 452 Q552 466 584 458 L584 482 Q548 490 514 476Z" fill="#f2c66d"/>
+    <path d="M686 452 Q650 466 618 458 L618 482 Q654 490 688 476Z" fill="#f2c66d"/>
+    <path d="M520 506 Q552 518 584 512 L584 532 Q550 538 522 528Z" fill="${h.cream}" opacity=".9"/>
+    <path d="M682 506 Q650 518 618 512 L618 532 Q652 538 680 528Z" fill="${h.cream}" opacity=".9"/>
+    <rect x="592" y="404" width="18" height="140" rx="8" fill="${h.clothD}"/>
+    <circle cx="601" cy="424" r="6" fill="#f2c66d"/>`;
   return s;
 }
 /* 領巾（貓／狗）：垂尾會跟著踏步與傾斜擺動 */
 function scarfSVG(h,ids){
-  if(h.species!=="cat"&&h.species!=="dog")return "";
+  if(h.species!=="cat")return "";
   return `<path d="M522 394 Q601 428 680 394 Q694 410 682 428 Q601 460 520 428 Q508 410 522 394Z" fill="${h.cloth}"/>
     <path d="M518 404 Q601 440 684 404" stroke="${h.clothD}" stroke-width="7" fill="none" opacity=".55"/>
     <g${ids?' id="scarfEnd"':""}><path d="M648 438 L678 438 L672 502 Q657 513 645 500Z" fill="${h.cloth}"/>
       <path d="M652 492 v12 M664 494 v12" stroke="${h.clothD}" stroke-width="4" stroke-linecap="round"/></g>
-    <circle cx="650" cy="430" r="17" fill="${h.clothD}"/>`;
+    <circle cx="650" cy="430" r="17" fill="${h.clothD}"/>
+    <g><path d="M601 436 v14" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="601" cy="466" r="16" fill="#f08a2e"/>
+      <path d="M601 450 q10 -12 22 -10 q-3 12 -22 10Z" fill="#57a874"/>
+      <circle cx="595" cy="460" r="4" fill="#ffd98a" opacity=".85"/></g>`;
+}
+/* 專屬配件（剪影區分、灰階也分得出）：阿福紅領結＋哨子、阿獺貝殼項鍊 */
+function outfitSVG(h,ids){
+  if(h.species==="cat")return scarfSVG(h,ids);
+  if(h.species==="dog")return `<g>
+    <path d="M601 416 L556 396 Q544 416 556 436Z" fill="#c94f35"/>
+    <path d="M601 416 L646 396 Q658 416 646 436Z" fill="#c94f35"/>
+    <circle cx="601" cy="416" r="11" fill="#a93e28"/>
+    <path d="M601 427 v16" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/>
+    <g><rect x="584" y="443" width="34" height="17" rx="8" fill="#d9a441"/>
+      <rect x="610" y="447" width="14" height="9" rx="4" fill="#b07f1e"/>
+      <circle cx="594" cy="451" r="4.5" fill="#8a5f43"/></g></g>`;
+  if(h.species==="capybara")return `<g>
+    <path d="M548 392 Q601 424 654 392 L646 420 Q601 448 556 420Z" fill="#f3e2c8"/>
+    <path d="M640 414 L664 414 L658 478 Q647 486 638 476Z" fill="#e8d3ae"/>
+    <path d="M642 462 h18" stroke="#b0563f" stroke-width="5" stroke-linecap="round"/></g>`;
+  if(h.species==="otter")return `<g>
+    <path d="M556 398 Q601 436 646 398" stroke="#8a5f43" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M601 424 L578 452 Q601 466 624 452Z" fill="#f3e2c8" stroke="#c9a586" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M601 428 v30 M588 436 l8 22 M614 436 l-8 22" stroke="#c9a586" stroke-width="3" stroke-linecap="round"/></g>`;
+  return "";
 }
 function armsSVG(h,ids){
   const arm=h.fur;
@@ -1319,12 +1532,20 @@ function headSVG(h,ids){
   if(h.species==="dog")marks=`<ellipse cx="562" cy="318" rx="34" ry="40" fill="${h.mark}" opacity=".8" transform="rotate(-12 562 318)"/>`;
   if(h.species==="rabbit")marks=`<path d="M584 254 q8 -12 17 -4 q9 -8 17 4" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   if(h.species==="otter")marks=`<ellipse cx="601" cy="366" rx="54" ry="32" fill="${h.cream}" opacity=".92"/>`;
+  if(h.species==="capybara")marks=`<rect x="556" y="332" width="90" height="58" rx="24" fill="${h.shade}" opacity=".55"/>`;
   const nose=
     h.species==="cat"?`<path d="M592 345 h18 l-9 11Z" fill="#b85f4a" stroke="#b85f4a" stroke-width="5" stroke-linejoin="round"/>`:
     h.species==="dog"?`<ellipse cx="601" cy="348" rx="13" ry="9" fill="#4a3a32"/>`:
     h.species==="rabbit"?`<ellipse cx="601" cy="347" rx="8" ry="6" fill="#d98a9a"/>`:
     `<ellipse cx="601" cy="348" rx="12" ry="8" fill="${h.dark}"/>`;
   const mouthD=h.species==="cat"?"M588 359 Q595 367 601 360 Q607 367 614 359":"M590 362 Q601 370 612 362";
+  const headwear=
+    h.species==="dog"?`<path d="M516 296 Q601 252 686 296 L680 322 Q601 282 522 322Z" fill="#5b84a3"/>
+      <path d="M516 296 Q601 252 686 296" stroke="#476c7d" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="601" cy="272" r="10" fill="#f2c66d"/>`:
+    h.species==="rabbit"?`<g transform="translate(656 262)">
+      <g fill="#f2a7b8"><circle cx="0" cy="-13" r="9"/><circle cx="12" cy="-4" r="9"/><circle cx="8" cy="10" r="9"/><circle cx="-8" cy="10" r="9"/><circle cx="-12" cy="-4" r="9"/></g>
+      <circle r="7" fill="#f2c66d"/></g>`:"";
   const extra=
     h.species==="cat"?`<path d="M548 350 L512 342 M548 362 L514 366 M654 350 L690 342 M654 362 L688 366"
       stroke="#a86a48" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`:
@@ -1336,7 +1557,7 @@ function headSVG(h,ids){
   return `<g${ids?' id="headG"':""}>${earsSVG(h,ids,false)}
     <ellipse cx="601" cy="322" rx="89" ry="81" fill="${h.fur}"/>
     ${earsSVG(h,ids,true)}
-    ${marks}
+    ${marks}${headwear}
     <ellipse cx="601" cy="356" rx="${h.species==="otter"?44:h.species==="dog"?40:36}" ry="26" fill="${h.species==="rabbit"?"#fffdf6":h.cream}"/>
     <ellipse cx="540" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:.28}"/>
     <ellipse cx="662" cy="350" rx="13" ry="8" fill="#e8907a" opacity="${h.species==="otter"?.22:.28}"/>
@@ -1348,7 +1569,7 @@ function headSVG(h,ids){
     ${extra}</g>`;
 }
 function heroAvatarSVG(h){
-  return `${tailSVG(h)}${legsSVG(h)}${bodySVG(h)}${headSVG(h,true)}${scarfSVG(h,true)}${armsSVG(h,true)}
+  return `${tailSVG(h)}${legsSVG(h)}${bodySVG(h)}${headSVG(h,true)}${outfitSVG(h,true)}${armsSVG(h,true)}
   <g id="bottle" opacity="0" style="transition:opacity .35s">
     <path d="M606 448 L624 424" stroke="#e4664a" stroke-width="8" stroke-linecap="round"/>
     <rect x="589" y="442" width="24" height="24" rx="7" fill="#24584c"/>
@@ -1357,6 +1578,11 @@ function heroAvatarSVG(h){
     <path d="M588 472 v52" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" opacity=".55"/></g>`;
 }
 function heroThumb(h){
+  if(!heroUnlocked(h))return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="#17352e" opacity=".14"/>
+    <ellipse cx="50" cy="58" rx="26" ry="30" fill="#17352e" opacity=".45"/>
+    <circle cx="34" cy="30" r="7" fill="#17352e" opacity=".45"/><circle cx="66" cy="30" r="7" fill="#17352e" opacity=".45"/>
+    <text x="50" y="68" text-anchor="middle" font-size="30" font-weight="900" fill="#fffaf0">？</text></svg>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
     <rect width="100" height="100" fill="${h.accent}" opacity=".16"/>
     <ellipse cx="50" cy="98" rx="31" ry="24" fill="${h.cloth}"/>
@@ -1366,11 +1592,13 @@ function heroBust(id){
   const h=heroById(id);
   return `<g transform="translate(260 190) scale(${h.bustScale}) translate(-601 -360)">
     <circle cx="601" cy="392" r="150" fill="${h.accent}" opacity=".13"/>
-    ${bodySVG(h)}${headSVG(h,false)}${scarfSVG(h,false)}${armsSVG(h,false)}</g>`;
+    ${bodySVG(h)}${headSVG(h,false)}${outfitSVG(h,false)}${armsSVG(h,false)}</g>`;
 }
 function applyHero(id){
   const h=heroById(id);
-  const av=$("#avatar"); if(av)av.innerHTML=heroAvatarSVG(h);
+  const av=$("#avatar"); if(av){av.innerHTML=heroAvatarSVG(h);
+    const locked=G.screen==="hero"&&!heroUnlocked(h);
+    av.style.filter=locked?"brightness(0)":"";av.style.opacity=locked?.32:"";}
   const disc=$("#haloDisc"),ring=$("#ring");
   if(disc)disc.setAttribute("fill",h.accent);
   if(ring)ring.setAttribute("stroke",h.accent);
@@ -1385,7 +1613,11 @@ function syncHeroPanel(){
   const hh=HEROES[heroPreviewIdx];
   const name=$("#heroName"),trait=$("#heroTrait");
   if(!name||!trait){renderPanel();return}
-  name.textContent=hh.name;trait.textContent=hh.trait;
+  const locked=!heroUnlocked(hh);
+  name.textContent=locked?"？？？":hh.name;
+  trait.textContent=locked?"完成 14 天解鎖（已 "+unlockProgress()+"/14）":hh.trait;
+  const confirmBtn=document.querySelector(".hero-confirm");
+  if(confirmBtn){confirmBtn.disabled=locked;confirmBtn.textContent=locked?"未解鎖":"就選牠"}
   document.querySelectorAll(".hero-thumb").forEach((el,i)=>{
     el.classList.toggle("sel",i===heroPreviewIdx);
     el.setAttribute("aria-pressed",String(i===heroPreviewIdx));
@@ -1397,6 +1629,7 @@ window.heroNav=d=>{
 };
 window.heroPick=i=>{heroPreviewIdx=i;applyHero(HEROES[i].id);syncHeroPanel();sfx.click()};
 window.confirmHero=()=>{
+  if(!heroUnlocked(HEROES[heroPreviewIdx])){showCue("完成 14 天解鎖新夥伴（已 "+unlockProgress()+"/14）");return}
   G.hero=HEROES[heroPreviewIdx].id;saveGame();applyHero(G.hero);
   sfx.finish();setScreen("home");showCue(heroById(G.hero).name+"陪你一起蓋島");burst(16,true);
 };
@@ -1413,7 +1646,7 @@ const G={
   startedAt:0, paused:false, restLeft:0, degraded:"",
   calib:{vision:false,motion:false}, placement:"hand",
   islandStep:0, lastReward:"", recorded:false,
-  lastDailyDate:"", lastRestDate:"", lastIslandDate:"",
+  lastDailyDate:"", lastRestDate:"", lastIslandDate:"", lastCheckDate:"",
   totalSessions:0, bestScore:0, totalStars:0,
   skipped:0, completedEx:0, maxScore:0, stopped:false, grewToday:false, plannedReps:0, courseFinished:false, resumeCountdown:false,
   relayMsg:"", peerError:false,
@@ -1438,6 +1671,7 @@ function loadSave(){
     G.lastDailyDate=cleanDate(d.lastDailyDate);
     G.lastRestDate=cleanDate(d.lastRestDate);
     G.lastIslandDate=cleanDate(d.lastIslandDate);
+    G.lastCheckDate=cleanDate(d.lastCheckDate);
     G.totalSessions=cleanInt(d.totalSessions,0,100000,0);
     G.bestScore=cleanInt(d.bestScore,0,100000000,0);
     G.totalStars=cleanInt(d.totalStars,0,1000000,0);
@@ -1453,7 +1687,7 @@ function loadSave(){
 function saveGame(){
   if(isPhone)return;
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({
-    islandStep:G.islandStep,lastDailyDate:G.lastDailyDate,lastRestDate:G.lastRestDate,
+    islandStep:G.islandStep,lastDailyDate:G.lastDailyDate,lastRestDate:G.lastRestDate,lastCheckDate:G.lastCheckDate,
     lastIslandDate:G.lastIslandDate,totalSessions:G.totalSessions,bestScore:G.bestScore,
     totalStars:G.totalStars,sound:G.sound,reduceMotion:G.reduceMotion,easy:G.easy,
     doneDates:(G.doneDates||[]).slice(-60),islandLevel:G.islandLevel|0,hero:G.hero,
@@ -1487,9 +1721,10 @@ function neededRoles(){return G.mode==="dual"?["vision","motion"]:G.mode==="sim"
 function roleName(r){return r==="vision"?"影像手機":"體感手機"}
 function roleColor(r){return r==="vision"?"var(--vision)":"var(--motion)"}
 const PART={march:"下肢 · 心肺",squat:"下肢",raise:"肩膀",twist:"核心",press:"手臂 · 胸",
-  lean:"核心 · 側腹",balance:"平衡",breathe:"放鬆"};
+  lean:"核心 · 側腹",balance:"平衡",breathe:"放鬆",sumo:"下肢 · 髖",jack:"全身 · 心肺",
+  lunge:"下肢 · 單腳",clap:"下肢 · 核心",knees:"下肢 · 心肺"};
 function estMinutes(course){
-  const per={march:.55,squat:3.2,raise:3,twist:1.5,press:2.8,lean:2,balance:1,breathe:5.5};
+  const per={march:.55,squat:3.2,raise:3,twist:1.5,press:2.8,lean:2,balance:1,breathe:5.5,sumo:3.4,jack:1.6,lunge:2.6,clap:2.2,knees:1.1};
   let sec=REST_SEC*Math.max(0,course.length-1);
   course.forEach(e=>{sec+=goalOf(e)*(per[e.type]||2.5)});
   return Math.max(1,Math.round(sec/60));
@@ -1503,10 +1738,12 @@ function completionRatio(){
   return total?clamp(G.totalReps/total,0,1):0;
 }
 function buildCourse(){
+  if(G.playMode==="check")return CHECK;
+  if(G.playMode==="desk")return DESK;
   if(G.playMode==="adventure")return ADVENTURE;
   if(G.playMode==="daily")return dailySet().course;
   if(G.playMode==="battle")return BATTLE;
-  return G.trainTime==="short"?TRAINING_SHORT:TRAINING;
+  return G.trainTime==="short"?shortCourse():TRAINING;
 }
 /* ================= 小遊戲狀態 =================
    每個動作立刻改變世界：踏步前進收集、深蹲彈跳、舉手點燈、
@@ -1516,21 +1753,21 @@ const MG={
   key:"",targetSide:1,golden:false,sprintActive:false,sprintAnnounced:false,
   collect:{star:0,fruit:0,light:0},perfects:0,goods:0,perfectStreak:0,
   worldX:0,jumpY:0,jumpV:0,windAngle:0,windTarget:0,balloonY:0,flowers:0,lanterns:0,
-  beatStart:0,lastBeat:0,lastRepAt:0,repTimes:[],warnedSlow:false,happyUntil:0,comboLostAt:0,
+  beatStart:0,lastBeat:0,lastRepAt:0,repTimes:[],warnedSlow:false,happyUntil:0,comboLostAt:0,basket:0,river:0,stair:0,
 };
 const MG_PATTERN=[1,-1,-1,1,1,-1,1,-1,-1,1,-1,1];
 function mgTargetFor(count,exIdx){return MG_PATTERN[(count+exIdx*3)%MG_PATTERN.length]}
 function resetMG(){
   MG.key="";MG.collect={star:0,fruit:0,light:0};MG.perfects=0;MG.goods=0;MG.perfectStreak=0;
   MG.worldX=0;MG.jumpY=0;MG.jumpV=0;MG.windAngle=0;MG.windTarget=0;MG.balloonY=0;
-  MG.flowers=0;MG.lanterns=0;MG.happyUntil=0;
+  MG.flowers=0;MG.lanterns=0;MG.happyUntil=0;MG.basket=0;MG.river=0;MG.stair=0;
 }
 function ensureMG(){
   const ex=cur();if(!ex)return MG;
   const key=G.startedAt+"|"+G.exIdx+"|"+ex.type;
   if(MG.key!==key){
     MG.key=key;ADAPT.f=1;ADAPT.miss=0;
-    MG.targetSide=mgTargetFor(G.count,G.exIdx);
+    MG.targetSide=["lunge","clap","knees"].includes(ex.type)?(G.exIdx%2?1:-1):mgTargetFor(G.count,G.exIdx);
     MG.golden=ex.type==="squat"&&(G.count+1)%4===0;
     MG.sprintActive=!!ex.sprint;
     MG.sprintAnnounced=!!ex.sprint;
@@ -1542,13 +1779,15 @@ function ensureMG(){
 }
 function mgBeatInterval(ex){
   if(MG.sprintActive)return 460;
-  return ex&&ex.phase==="暖身"?620:540;
+  return ex&&ex.phase==="暖身"?620:ex&&(ex.type==="jack"||ex.type==="knees")?500:540;
 }
 function mgIsSprint(ex){
   if(!ex)return false;
   if(ex.sprint)return true;
   /* 踏步最後約 10 秒自動進入衝刺段 */
-  return ex.type==="march"&&goalOf(ex)-G.count<=20&&G.count>0;
+  if(ex.type==="march")return goalOf(ex)-G.count<=20&&G.count>0;
+  if(ex.type==="jack"||ex.type==="knees")return G.count>0&&goalOf(ex)-G.count<=Math.ceil(goalOf(ex)/4);
+  return false;
 }
 function mgHow(ex){
   if(!ex)return "";
@@ -1562,6 +1801,11 @@ function mgHow(ex){
     case "press":return ex.phase+" · 壓幫浦升氣球";
     case "breathe":return ex.phase+" · 跟光圈慢慢呼吸";
     case "balance":return ex.phase+" · 跟光圈移重心";
+    case "sumo":return ex.phase+" · 蹲下採果，站起舉手放籃";
+    case "jack":return ex.phase+(MG.sprintActive?" · 衝刺！打開像星星":" · 打開像星星，左右踏也算");
+    case "lunge":return ex.phase+" · "+(MG.targetSide>0?"右腳前跨 →":"← 左腳前跨");
+    case "clap":return ex.phase+" · "+(MG.targetSide>0?"抬右腿，腿下拍":"抬左腿，腿下拍");
+    case "knees":return ex.phase+(MG.sprintActive?" · 衝刺！抬膝登階":" · "+(MG.targetSide>0?"抬右膝 →":"← 抬左膝"));
     default:return ex.phase+" · "+ex.how;
   }
 }
@@ -1585,7 +1829,7 @@ function mgOnRep(ex,quality,peak,countAfter){
   ensureMG();
   const t=now();
   MG.sprintActive=mgIsSprint(ex);
-  if(MG.sprintActive&&!MG.sprintAnnounced&&ex.type==="march"){
+  if(MG.sprintActive&&!MG.sprintAnnounced&&["march","jack","knees"].includes(ex.type)){
     MG.sprintAnnounced=true;showCue("最後衝刺！踩準節奏");tone(880,.2,"triangle",.1);burst(14,true);
   }
   let perfect=quality==="great"||quality==="perfect";
@@ -1621,6 +1865,30 @@ function mgOnRep(ex,quality,peak,countAfter){
     if(countAfter%3===0)mgCollect("fruit",1,"花");
   }else if(ex.type==="balance"){
     if(countAfter%5===0)mgCollect("star",1,"星星");
+  }else if(ex.type==="sumo"){
+    if(peak!=null&&peak>=1.7)perfect=true;
+    MG.basket++;MG.jumpV=perfect?300:170;
+    mgCollect("fruit",1,"果實進籃");
+    if(perfect)MG.collect.light++;
+  }else if(ex.type==="jack"){
+    const iv=mgBeatInterval(ex),off=(t-MG.beatStart)%iv;
+    if(Math.min(off,iv-off)<=205)perfect=true;
+    if(peak!=null&&peak>=1.8)perfect=true;
+    MG.jumpV=perfect?430:300;
+    if(countAfter%2===0)mgCollect("star",1,"星光");
+  }else if(ex.type==="lunge"){
+    if(peak!=null&&peak>=1.65)perfect=true;
+    MG.river=countAfter;
+    if(perfect||countAfter%4===0)mgCollect("star",1,"過河星星");
+  }else if(ex.type==="clap"){
+    if(peak!=null&&peak>=1.6)perfect=true;
+    if(perfect)burst(10,true);
+    if(countAfter%3===0)mgCollect("light",1,"拍拍星光");
+    else if(perfect)mgCollect("star",1,"星星");
+  }else if(ex.type==="knees"){
+    if(peak!=null&&peak>=1.6)perfect=true;
+    MG.stair=countAfter;
+    if(countAfter%6===0)mgCollect("star",1,"台階星星");
   }else if(ex.type==="breathe"){
     if(peak!=null&&peak>=1.7)perfect=true;
     mgCollect("light",1,"燈光");
@@ -1638,7 +1906,7 @@ function mgOnRep(ex,quality,peak,countAfter){
   if(MG.lastRepAt)MG.repTimes.push(t-MG.lastRepAt);
   if(MG.repTimes.length>24)MG.repTimes.shift();
   MG.lastRepAt=t;
-  MG.targetSide=mgTargetFor(countAfter,G.exIdx);
+  MG.targetSide=["lunge","clap","knees"].includes(ex.type)?-MG.targetSide:mgTargetFor(countAfter,G.exIdx);
   MG.golden=ex.type==="squat"&&(countAfter+1)%4===0;
   const bonus=(G.combo>=10?10:G.combo>=5?5:0)+(MG.sprintActive?10:0);
   const pts=(perfect?20:10)+bonus;
@@ -1648,7 +1916,7 @@ function mgTick(dtMs){
   const ex=cur();
   const active=G.screen==="play"&&ex&&!G.paused&&!G.counting;
   document.body.dataset.sprint=active&&MG.sprintActive?"1":"";
-  if(active&&ex.type==="march"){
+  if(active&&["march","jack","knees"].includes(ex.type)){
     const iv=mgBeatInterval(ex),t=now();
     const beat=Math.floor((t-MG.beatStart)/iv);
     if(beat>MG.lastBeat){MG.lastBeat=beat;
@@ -1683,6 +1951,26 @@ function buildMiniItems(){
     }
     items.innerHTML=h;
   }
+  const stones=$("#mgStones");
+  if(stones){
+    let h="";const pos=[[330,612],[452,592],[574,612],[696,592],[818,612]];
+    pos.forEach(([x,y],i)=>{
+      h+=`<g class="mg-stone"><ellipse cx="${x}" cy="${y}" rx="62" ry="20" fill="#b9c4bd"/>
+        <ellipse cx="${x}" cy="${y-6}" rx="52" ry="15" fill="#d8e2da"/>
+        <circle class="mg-stone-glow" cx="${x}" cy="${y-8}" r="30" fill="#ffd98a" opacity="0"/></g>`;
+    });
+    stones.innerHTML=h;
+  }
+  const stairs=$("#mgStairs");
+  if(stairs){
+    let h="";
+    for(let i=0;i<5;i++){
+      const x=742+i*52,y=612-i*44;
+      h+=`<g class="mg-step"><rect x="${x}" y="${y}" width="150" height="20" rx="9" fill="${i%2?"#c9a86a":"#b9855a"}"/>
+        <polygon class="mg-step-star" transform="translate(${x+26} ${y-26})" points="0,-17 5,-6 17,-6 7,3 11,15 0,8 -11,15 -7,3 -17,-6 -5,-6" fill="#f2c66d" stroke="#d9a441" stroke-width="2" stroke-linejoin="round" opacity=".45"/></g>`;
+    }
+    stairs.innerHTML=h;
+  }
   if(flowers){
     let h="";const cols=["#f2a7b8","#ffd98a","#f08a68","#f2a7b8","#ffd98a","#f08a68"];
     for(let i=0;i<6;i++){
@@ -1712,6 +2000,11 @@ function syncMiniGame(a,t){
   show("#mgWindmill",type==="twist");
   show("#mgPress",type==="press");
   show("#mgBreathe",type==="breathe");
+  show("#mgSumo",type==="sumo");
+  show("#mgJack",type==="jack");
+  show("#mgLunge",type==="lunge");
+  show("#mgClap",type==="clap");
+  show("#mgKnees",type==="knees");
   show("#mgStars",type==="twist"||type==="lean");
   show("#mgGold",type==="squat"&&MG.golden);
   show("#mgSprintLines",!!(play&&MG.sprintActive&&!G.reduceMotion));
@@ -1779,6 +2072,51 @@ function syncMiniGame(a,t){
       el.setAttribute("opacity",bloomed?1:.55);
     });
   }
+  if(type==="sumo"){
+    const bf=$("#mgBasketFruit");
+    if(bf)bf.setAttribute("opacity",MG.basket>0?1:.25);
+    const bk=$("#mgBasket");
+    if(bk)bk.setAttribute("transform",G.reduceMotion?"":"translate(0 "+(Math.sin(t/600)*3).toFixed(1)+")");
+  }
+  if(type==="jack"){
+    const iv=mgBeatInterval(ex),phase=((t-MG.beatStart)%iv)/iv;
+    const ring=$("#mgJackRing");
+    if(ring){const sc=.8+phase*.4;
+      ring.setAttribute("transform",`translate(601 596) scale(${sc.toFixed(2)} 1) translate(-601 -596)`);
+      ring.setAttribute("opacity",(.7-phase*.45).toFixed(2));}
+    [["#mgJackStarL",330],["#mgJackStarR",872]].forEach(([sel,cx])=>{
+      const el=$(sel);if(!el)return;
+      const sc=1+(G.reduceMotion?0:Math.sin(t/300+(cx>600?1.5:0))*.07);
+      el.setAttribute("transform",`translate(${cx} 330) scale(${sc.toFixed(2)}) translate(${-cx} -330)`);
+    });
+  }
+  if(type==="lunge"){
+    const goal=Math.max(1,goalOf(ex));
+    const lit=Math.floor(G.count/goal*5);
+    document.querySelectorAll("#mgStones .mg-stone").forEach((el,i)=>{
+      const glow=el.querySelector(".mg-stone-glow");
+      if(glow)glow.setAttribute("opacity",i<lit?.75:i===lit?.45+.25*Math.sin(t/280):0);
+      el.setAttribute("opacity",i<=lit?1:.72);
+    });
+  }
+  if(type==="clap"){
+    [["#mgClapL",-1,420],["#mgClapR",1,782]].forEach(([sel,side,cx])=>{
+      const el=$(sel);if(!el)return;
+      const on=MG.targetSide===side;
+      const glow=el.querySelector(".mg-glow");
+      if(glow)glow.setAttribute("opacity",on?.85:.12);
+      const sc=on?1.15+(G.reduceMotion?0:Math.sin(t/280)*.07):.8;
+      el.setAttribute("transform",`translate(${cx} 520) scale(${sc.toFixed(2)}) translate(${-cx} -520)`);
+      el.setAttribute("opacity",on?1:.55);
+    });
+  }
+  if(type==="knees"){
+    const goal=Math.max(1,goalOf(ex));
+    const lit=Math.floor(G.count/goal*5);
+    document.querySelectorAll("#mgStairs .mg-step-star").forEach((el,i)=>{
+      el.setAttribute("opacity",i<lit?1:i===lit?.75:.4);
+    });
+  }
   if(type==="breathe"){
     const k=smooth(cyc(demoClock,4400));
     const r1=$("#mgBreathRing"),r2=$("#mgBreathRing2");
@@ -1796,6 +2134,9 @@ function syncMiniGame(a,t){
     else if(type==="twist"||type==="lean"){ax=MG.targetSide>0?815:357;ay=232}
     else if(type==="squat"&&MG.golden){ax=771;ay=164}
     else if(type==="march"&&G.count<3){ax=586;ay=128}
+    else if(type==="lunge"){ax=MG.targetSide>0?700:472;ay=520}
+    else if(type==="clap"){ax=MG.targetSide>0?767:405;ay=428}
+    else if(type==="knees"&&G.count<4){ax=MG.targetSide>0?700:472;ay=470}
     if(ax==null)arrow.setAttribute("opacity",0);
     else{
       const bob=G.reduceMotion?0:Math.abs(Math.sin(t/320))*10;
@@ -2525,7 +2866,7 @@ function updatePills(){
 }
 
 /* ---------- 訊號推導 ---------- */
-const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0};
+const D={crouch:0,lean:0,center:0,hipX:.5,armUp:0,armLeft:0,armRight:0,twist:0,press:0,stepPhase:0,sway:0,poseOK:false,inFrame:false,mag:9.8,mLean:0,mTilt:0,mTwist:0,ankleDiff:0,ankleSigned:0,squatRepT:0,squatDepth:0,sumo:0,jack:0,lunge:0,clap:0,knees:0,kneeLiftL:0,kneeLiftR:0};
 function lm(i){return SIG.pose&&SIG.pose[i]}
 function vis(i){const p=lm(i);return p?p[3]:0}
 function derivePose(){
@@ -2581,6 +2922,28 @@ function derivePose(){
     }
     vp.lastY=wristAvg;vp.lastT=tNow;
     D.press=vp.phase==="spent"?(tNow-(vp.spentT||tNow)<=220?.82:0):vp.phase==="down"?clamp(disp/.24,0,.82):0; /* 壓到底短暫保持後回落，手放身側也完成計次 */
+    const lk=lm(25),rk=lm(26);
+    const lift=k=>k?clamp(((hipY+bodyH*.30)-k[1])/(bodyH*.30),0,1.5):0;
+    D.kneeLiftL=lift(lk);D.kneeLiftR=lift(rk);
+    const ankleSpread=la&&ra?Math.abs(la[0]-ra[0])/bodyH:0;
+    const wristSpread=lw&&rw?Math.abs(lw[0]-rw[0])/bodyH:0;
+    const ankleOpen=clamp((ankleSpread-.16)/.30,0,1.5);
+    const wristOpen=clamp((wristSpread-.28)/.55,0,1.5);
+    /* 開合：手腳打開；低衝擊左右踏只有腳開、手半開也累積到門檻 */
+    D.jack=clamp(ankleOpen*.62+wristOpen*.48+Math.max(0,D.armUp)*.18,0,1.6);
+    /* 相撲蹲：寬站距＋手往下採果加成，蹲深為主 */
+    const handLow=clamp((wristAvg-hipY)/bodyH*2.2,0,.6);
+    D.sumo=clamp(D.crouch*(0.92+Math.min(.35,ankleOpen*.3))+handLow*.22,0,1.6);
+    /* 弓箭步：前腳靠近鏡頭（z 小）且腳踝較低；小步幅也有訊號，髖下降加成 */
+    const fwdR=la&&ra?((la[2]||0)-(ra[2]||0))*2.4+(ra[1]-la[1])/bodyH*1.15:0;
+    D.lunge=clamp(fwdR*(1+D.crouch*.6),-1.4,1.4);
+    /* 胯下擊掌：抬膝為主，雙腕靠近且在髖下加成；手碰膝（腕近膝）也加成 */
+    const wristClose=lw&&rw?clamp(1-Math.abs(lw[0]-rw[0])/bodyH*2.6,0,1):0;
+    const wristLow=clamp((wristAvg-hipY)/bodyH*2.4,0,1);
+    const clapBoost=.72+wristClose*wristLow*.55;
+    const clapL=D.kneeLiftL*clapBoost,clapR=D.kneeLiftR*clapBoost;
+    D.clap=clapR>=clapL?clapR:-clapL;
+    D.knees=D.kneeLiftR>=D.kneeLiftL?D.kneeLiftR:-D.kneeLiftL;
     D.ankleSigned=la&&ra?(la[1]-ra[1])/bodyH:0;
     D.ankleDiff=Math.abs(D.ankleSigned);
     D.sway=Math.abs(shX-hipX);
@@ -2600,6 +2963,10 @@ function derivePose(){
     else if(D.armUp>thr(.32))cand.push(["arm",0,D.armUp/thr(.32)]);
     if(Math.abs(D.lean)>thr(.26))cand.push(["lean",Math.sign(D.lean),Math.abs(D.lean)/thr(.26)]);
     if(Math.abs(D.twist)>thr(.26))cand.push(["twist",Math.sign(D.twist),Math.abs(D.twist)/thr(.26)]);
+    if(D.jack>thr(.4))cand.push(["jack",0,D.jack/thr(.4)]);
+    if(Math.abs(D.lunge)>thr(.3))cand.push(["lunge",Math.sign(D.lunge),Math.abs(D.lunge)/thr(.3)]);
+    if(Math.abs(D.clap)>thr(.36))cand.push(["clap",Math.sign(D.clap),Math.abs(D.clap)/thr(.36)]);
+    if(Math.abs(D.knees)>thr(.38))cand.push(["knees",Math.sign(D.knees),Math.abs(D.knees)/thr(.38)]);
     if(D.inFrame&&(D.ankleDiff||0)>thr(.055))cand.push(["stable",0,.72]);
     cand.sort((a,b)=>b[2]-a[2]);
     if(cand.length)SIG.evidence.vision[cand[0][0]]={t:now(),sign:cand[0][1]||0};
@@ -2874,13 +3241,18 @@ function resetDet(){DET.side=0;DET.stepSide=0;DET.mStepArm=true;DET.lastMStepT=0
   ensureMG()}
 /* 雙手機佐證加分：另一台在時間窗內出現同動作（傾斜/轉體同方向）證據就 +5 分，
    證據用過即消耗；沒有佐證照樣計次，絕不否決。 */
-const FUSION_WINDOW={step:1300,lean:1400,twist:1400,arm:2200,press:2200,squat:2200,stable:1800};
+const FUSION_WINDOW={step:1300,lean:1400,twist:1400,arm:2200,press:2200,squat:2200,stable:1800,jack:1500,lunge:1600,clap:1500,knees:1300};
 function fusionBonus(primary,kind,sign){
   if(G.mode!=="dual"||!primary||!kind)return 0;
   const other=primary==="vision"?"motion":"vision";
-  const ev=SIG.evidence[other][kind];
+  let ev=SIG.evidence[other][kind];
+  if(!ev&&["jack","clap","knees"].includes(kind))ev=SIG.evidence[other].step;
+  if(!ev&&kind==="sumo")ev=SIG.evidence[other].squat;
   if(ev&&now()-ev.t<=(FUSION_WINDOW[kind]||1200)&&(!sign||!ev.sign||ev.sign===sign)){
-    delete SIG.evidence[other][kind];return 5;
+    if(SIG.evidence[other][kind]===ev)delete SIG.evidence[other][kind];
+    else if(SIG.evidence[other].step===ev)delete SIG.evidence[other].step;
+    else if(SIG.evidence[other].squat===ev)delete SIG.evidence[other].squat;
+    return 5;
   }
   return 0;
 }
@@ -3036,6 +3408,52 @@ function detect(){
       if(hasV)alternate(D.lean,thr(.34),"vision","lean");
       if(hasM)alternate(D.mLean||0,thr(.34),"motion","lean");
       break}
+    case "sumo":{
+      if(hasV)cycle(D.sumo,thr(.38),.08,"vision","squat");
+      if(hasM&&D.squatRepT&&D.squatRepT!==DET.lastSquatRepT){
+        DET.lastSquatRepT=D.squatRepT;
+        if(now()-DET.lastRep>650)
+          countRep(D.squatDepth>=.92?"perfect":"good",D.squatDepth,null,"squat","motion");
+      }
+      break}
+    case "jack":{
+      /* 影像：打開→收攏週期；體感：節奏衝擊（跳或左右踏都算），左右擺動加完美 */
+      if(hasV)cycle(D.jack,thr(.46),.10,"vision","jack");
+      if(hasM){
+        if(D.mag<9.8+0.8*placeFactor())DET.jackArm=true;
+        if(DET.jackArm&&D.mag>9.8+thr(1.7)*placeFactor()&&now()-(DET.lastJackT||0)>400){
+          DET.jackArm=false;DET.lastJackT=now();
+          const sway=Math.abs(D.mLean||0);
+          countRep(sway>.20?"perfect":"good",1+sway,360,"jack","motion");
+        }
+      }
+      break}
+    case "lunge":{
+      /* 影像分左右腳、錯邊只提示；體感分不出腳，前後重心週期計次 */
+      if(hasV)alternate(D.lunge,thr(.30),"vision","lunge");
+      if(hasM)cycle(Math.abs(D.mTilt||0),thr(.32),.05,"motion","lunge");
+      break}
+    case "clap":{
+      /* 影像抬膝＋手在腿下；體感手持手機不要求擊掌，判抬膝節奏衝擊 */
+      if(hasV)alternate(D.clap,thr(.36),"vision","clap");
+      if(hasM){
+        if(D.mag<9.8+0.8*placeFactor())DET.clapArm=true;
+        if(DET.clapArm&&D.mag>9.8+thr(1.9)*placeFactor()&&now()-(DET.lastClapT||0)>420){
+          DET.clapArm=false;DET.lastClapT=now();
+          countRep("good",1.1,380,"clap","motion");
+        }
+      }
+      break}
+    case "knees":{
+      if(hasV)alternate(D.knees,thr(.38),"vision","knees");
+      if(hasM){
+        if(D.mag<9.8+0.8*placeFactor())DET.kneesArm=true;
+        if(DET.kneesArm&&D.mag>9.8+thr(1.9)*placeFactor()&&now()-(DET.lastKneesT||0)>300){
+          DET.kneesArm=false;DET.lastKneesT=now();D.stepPhase^=1;
+          countRep("good",1.1,280,"knees","motion");
+        }
+      }
+      break}
     case "balance": break; /* 動態平衡由 updateBalance 以 dt 累積在區時間 */
   }
 }
@@ -3186,9 +3604,10 @@ function endCourse(stopped){
       G.totalSessions++;
       G.bestScore=Math.max(G.bestScore,G.score);
       G.totalStars+=starCount();
-      if(G.playMode==="daily"&&enough)G.lastDailyDate=todayKey();
-      if((G.playMode==="daily"||G.playMode==="adventure")&&enough)growIsland();
+      if((G.playMode==="daily"||G.playMode==="desk")&&enough)G.lastDailyDate=todayKey();
+      if((G.playMode==="daily"||G.playMode==="adventure"||G.playMode==="desk")&&enough)growIsland();
       if(G.playMode==="battle")G.battle.scores.push(G.score);
+      if(G.playMode==="check"&&enough)G.lastCheckDate=todayKey();
       if(enough&&G.playMode!=="battle")markDay();
       saveGame();
     }
@@ -3285,6 +3704,38 @@ function demoPose(type,t){
       const k=smooth(cyc(t,2000));
       d.armL=d.armR=.45-1.0*k;d.crouch=.3*k;d.squeeze=.3*k;d.lean=.06*k;
       break}
+    case "sumo":{
+      const k=smooth(cyc(t,2800));
+      d.crouch=.9*k;d.legLrot=-(13+7*k);d.legRrot=13+7*k;
+      d.armL=d.armR=-.78*k+.92*(1-k);d.squeeze=.12*k;d.lean=.05*k;
+      break}
+    case "jack":{
+      const k=smooth(cyc(t,1150));
+      d.armL=d.armR=-.12+1.12*k;d.legLrot=-24*k;d.legRrot=24*k;
+      d.bounce=k*24;d.crouch=.14*(1-k);d.squeeze=-.05*k;
+      break}
+    case "lunge":{
+      const side=Math.floor(t/1700)%2?1:-1;
+      const k=smooth(cyc(t,1700));
+      d.crouch=.58*k;d.lean=side*.20*k;
+      if(side>0){d.legR=.42*k;d.legRrot=27*k;d.legLrot=9*k;d.armL=.5*k;d.armR=-.35*k}
+      else{d.legL=.42*k;d.legLrot=-27*k;d.legRrot=-9*k;d.armR=.5*k;d.armL=-.35*k}
+      d.squeeze=.1*k;
+      break}
+    case "clap":{
+      const side=Math.floor(t/1400)%2?1:-1;
+      const k=smooth(cyc(t,1400));
+      d.crouch=.20*k;d.armL=d.armR=.1-.95*k;d.lean=side*.13*k;
+      if(side>0){d.legR=.98*k;d.legRrot=-30*k}
+      else{d.legL=.98*k;d.legLrot=30*k}
+      d.bounce=k*5;
+      break}
+    case "knees":{
+      const w=t/150,sl=Math.max(0,Math.sin(w)),sr=Math.max(0,-Math.sin(w));
+      d.legL=sl*1.02;d.legR=sr*1.02;d.legLrot=-sl*26;d.legRrot=sr*26;
+      d.armL=-.05+sr*.8;d.armR=-.05+sl*.8;
+      d.bounce=Math.abs(Math.sin(w))*11;d.crouch=.1;d.lean=Math.sin(w)*.06;
+      break}
     case "balance":{
       const v=Math.sin(t/1500);
       d.legR=.9;d.legRrot=-34;d.armL=d.armR=.62;
@@ -3327,7 +3778,7 @@ function animate(){
     u.lean=0;u.arm*=.25; /* 重心已由 BAL.player 表達，不再疊加傾斜輸入 */
   }
   else if(G.screen==="play"&&cur()){demo=demoPose(cur().type,demoClock);
-    if(cur().type==="squat")demo.bounce+=MG.jumpY*.16; /* 蹲完真的跳起來 */
+    if(["squat","sumo","jack"].includes(cur().type))demo.bounce+=MG.jumpY*.16; /* 蹲完/打開真的跳起來 */
     if(cur().type==="march"&&MG.sprintActive)demo.bounce*=1.7;
     if(cur().type==="press")demo.bounce+=MG.balloonY*.04;
   }
@@ -3465,16 +3916,17 @@ function simAction(act){
     BAL.simPos=clamp(BAL.simPos+(act==="right"?.14:-.14),-.95,.95);return;
   }
   const side=act==="left"?-1:act==="right"?1:0;
-  if((ex.type==="twist"||ex.type==="lean"||ex.type==="raise")&&side){
+  if((["twist","lean","raise","lunge","clap","knees"].includes(ex.type))&&side){
     if(side!==MG.targetSide){showCue(MG.targetSide>0?"往右邊 →":"← 往左邊");return}
     DET.side=act;countRep("perfect",1.7);return;
   }
-  const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],
-    twist:[],press:["down"],lean:[],balance:[]}[ex.type]||[];
+  const match={march:["step"],raise:["up"],breathe:["up"],squat:["down"],sumo:["down"],
+    jack:["up","step"],twist:[],press:["down"],lean:[],balance:[],lunge:[],clap:[],knees:[]}[ex.type]||[];
   if(match.includes(act)){
     countRep(ex.type==="squat"&&MG.golden?"perfect":"good",ex.type==="squat"?1.6:1.2,ex.type==="march"?240:380);
   }else showCue("試試："+({march:"空白鍵踏步",raise:"← → 舉對邊的手",breathe:"↑ 上舉",squat:"↓ 下蹲",
-    twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈"}[ex.type]||""));
+    sumo:"↓ 蹲下採果",jack:"↑ 或空白 打開像星星",lunge:"← → 前跨踩石頭",clap:"← → 抬腿拍拍",
+    knees:"← → 抬膝登階",twist:"← → 轉向星星",press:"↓ 下壓",lean:"← → 往星星傾",balance:"← → 移重心跟光圈"}[ex.type]||""));
 }
 document.addEventListener("keydown",e=>{
   if(isPhone||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -3609,7 +4061,9 @@ function renderPanel(){
         :restedToday?`今天休息也算前進 · 明天解鎖${nextItem}`
         :`今天完成，小島長出${nextItem} · ${G.islandStep}/6`)
       :`小島蓋滿了 · 明天季節裝飾 Lv.${(G.islandLevel|0)+1}`;
-    h+=`<p class="home-line">今天也前進一格<span>${islandLine}</span></p>
+    h+=`<div class="brand"><span class="brand-mark">${LOGO_MARK()}</span>
+        <span class="brand-word">動起來！<small>動了嗎？續作</small></span></div>
+      <p class="home-line">今天也前進一格<span>${islandLine} · ${dailySet().kind}日</span></p>
       <button class="btn today" onclick="pickPlay('daily')"><span>今日任務</span><small>${doneToday?"已完成 · 再練":"約 "+estMinutes(dailySet().course)+" 分鐘"}</small><span class="arr">→</span></button>
       <div class="home-entries">
         <button class="entry e-adv" onclick="pickPlay('adventure')">${IC.island}冒險<small>一起蓋島</small></button>
@@ -3617,25 +4071,28 @@ function renderPanel(){
         <button class="entry e-battle" onclick="pickPlay('battle')">${IC.battle}對戰<small>輪流比</small></button>
       </div>
       <button class="btn joinbig" onclick="goJoin()">${IC.phone}<span>手機加入遊戲</span><small>輸入房間碼</small></button>
-      <p class="home-next">${nextLine}</p>
+      <p class="home-next">${nextLine}${unlockProgress()<14?" · 新夥伴 "+unlockProgress()+"/14 天":""}</p>
+      ${weekMapHTML()}
       <div class="home-links">
         ${streakDays()>=2?`<span class="home-stat">連續 ${streakDays()} 天</span>`:""}
+        <button class="linkbtn" onclick="pickPlay('desk')">久坐放鬆 · 3 分鐘${dailySet().kind==="恢復"?"（休息日推薦）":""}</button>
         <button class="linkbtn" onclick="setScreen('howto')">第一次玩？</button>
         ${!doneToday&&!restedToday?`<button class="linkbtn" onclick="restDay()">今天休息</button>`:""}
         <button class="linkbtn joinlink" onclick="goJoin()">手機加入遊戲</button>
       </div>`;
   }
   else if(G.screen==="hero"){
-    const hh=HEROES[heroPreviewIdx];
+    const hh=HEROES[heroPreviewIdx], hhLocked=!heroUnlocked(hh);
     h+=`<div class="hero-row">
         <button class="hero-arrow" onclick="heroNav(-1)" aria-label="上一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
-        <div><p class="hero-name" id="heroName">${hh.name}</p><p class="hero-trait" id="heroTrait">${hh.trait}</p></div>
+        <div><p class="hero-name" id="heroName">${hhLocked?"？？？":hh.name}</p><p class="hero-trait" id="heroTrait">${hhLocked?"完成 14 天解鎖（已 "+unlockProgress()+"/14）":hh.trait}</p></div>
         <button class="hero-arrow" onclick="heroNav(1)" aria-label="下一隻夥伴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
       </div>
       <div class="hero-thumbs" role="group" aria-label="夥伴列表">
         ${HEROES.map((x,i)=>`<button class="hero-thumb ${i===heroPreviewIdx?"sel":""}" aria-pressed="${i===heroPreviewIdx}" aria-label="${x.name}" onclick="heroPick(${i})">${heroThumb(x)}</button>`).join("")}
       </div>
-      <div class="hero-actions"><button class="btn hero-confirm" onclick="confirmHero()">就選牠</button>
+      <p class="safety" style="margin:2px 0 10px">汪教練帶出的夥伴們，阿福是牠的接班人。</p>
+      <div class="hero-actions"><button class="btn hero-confirm" ${hhLocked?"disabled":""} onclick="confirmHero()">${hhLocked?"未解鎖":"就選牠"}</button>
       <button class="linkbtn hero-back" onclick="closeHero()">回首頁</button></div>`;
   }
   else if(G.screen==="howto"){
@@ -3656,9 +4113,11 @@ function renderPanel(){
   else if(G.screen==="preview"){
     const play=PLAY[G.playMode];
     const meta={
-      adventure:{line:"過橋、升空、衝刺收集；完成度 60% 小島長大。"},
+      adventure:{line:"採果、升空、過河、鋼索、衝刺收集；完成度 60% 小島長大。"},
       training:{line:"暖身、間歇主訓練、衝刺到緩和。"},
-      battle:{line:"節奏、彈簧橋、氣球、鋼索、衝刺，比完美與連續。"},
+      battle:{line:"節奏、星星開合、氣球、鋼索、衝刺，比完美與連續。"},
+      check:{line:"站姿、肩上舉、轉體、過頭蹲、單腳平衡，五站收集星星。不是醫療診斷，疼痛頭暈就停。"},
+      desk:{line:"不用換衣服、不流汗，坐著版也能玩。完成也算今日進度。"},
     }[G.playMode];
     const course=buildCourse();
     h+=`<h1>${play.title}</h1><p class="sub">${meta.line}</p>
@@ -3694,6 +4153,8 @@ function renderPanel(){
           <p class="safety" style="text-align:left;margin:0 0 14px">本機代碼，非雲端同步；輸入錯誤會提示。</p>`
         :`<button class="btn ghost" style="margin-bottom:6px" onclick="toggleCode('battle')">有朋友的挑戰碼？</button>`;
     }
+    if(G.playMode==="training")
+      h+=`<button class="linkbtn" onclick="pickPlay('check')">身體檢查 · 每週一次${G.lastCheckDate?"（上次 "+G.lastCheckDate.slice(5).replace("-","/")+"）":""}</button>`;
     h+=`<div class="spacer"></div><button class="btn" style="margin-top:10px" onclick="goSense()">選感測方式</button>
       <button class="linkbtn" onclick="setScreen('home')">← 回首頁</button>`;
   }
@@ -3708,7 +4169,7 @@ function renderPanel(){
     h+=`</div><div class="spacer"></div>
       <button class="btn" onclick="goConnect()">連手機</button>
       <button class="linkbtn" onclick="startSim()">沒有手機？鍵盤試玩</button>
-      <p class="safety kb-hint" style="margin-top:0">鍵盤：空白踏步 · ←→ 對目標 · ↓蹲壓。模擬成績不計入紀錄。</p>
+      <p class="safety kb-hint" style="margin-top:0">鍵盤：空白踏步/開合 · ←→ 對目標 · ↓蹲壓 · ↑開合。模擬成績不計入紀錄。</p>
       <button class="linkbtn" onclick="setScreen('${G.playMode==="daily"?"home":"preview"}')">← 回上一步</button>`;
   }
   else if(G.screen==="connect"&&G.peerError){
@@ -3829,7 +4290,7 @@ function renderPanel(){
         <span><b>✦</b>${MG.collect.light} 燈光</span>
       </div>
       <p class="sub" style="text-align:center;margin:8px 0 14px">完美 ${MG.perfects} 次 · 最長連續 ${G.bestCombo} 次 · 明天主題：${dailySet(new Date(Date.now()+86400000)).focus}</p>`;
-    if((G.playMode==="daily"||G.playMode==="adventure")&&G.recorded&&!G.simSession){
+    if((G.playMode==="daily"||G.playMode==="adventure"||G.playMode==="desk")&&G.recorded&&!G.simSession){
       const next=G.islandStep<6?ISLAND_ITEMS[G.islandStep]:"季節裝飾 Lv."+((G.islandLevel|0)+1);
       const pct=Math.round((G.lastRatio||0)*100);
       if(G.grewToday)
@@ -3885,16 +4346,23 @@ function renderPanel(){
       detail+=`<p class="sub" style="text-align:center;font-size:14px">接力碼給朋友輸入，他的小島就接上這一步。本機代碼，非雲端同步。</p>`;
     if(G.playMode==="battle"&&G.recorded&&!G.simSession)
       detail+=`<p class="sub" style="text-align:center;font-size:14px">挑戰碼是本機代碼，非雲端成績，無法防偽造。</p>`;
-    detail+=`<p class="safety">一般運動參考，不是醫療診斷。</p>`;
+    if(G.playMode==="check"&&!G.stopped){
+      const ratio=MG.perfects+MG.goods?MG.perfects/(MG.perfects+MG.goods):0;
+      const focus=ratio>=.5?"下週重點：維持節奏，挑戰完美判定":"下週重點：多練平衡與轉體，慢慢來";
+      detail+=`<p class="sub" style="text-align:center">檢查完成 ✓ ${focus}。這是遊戲估算，不是醫療診斷。</p>`;
+    }
+    detail+=`<p class="safety">一般運動參考，不是醫療診斷。</p>
+      <p class="done-brand">${LOGO_MARK("#3a6391")}動起來！· 動了嗎？續作</p>`;
     h+=`<div class="spacer"></div><details class="setfold" data-fold="done-detail" ontoggle="foldToggled(this)" ${openFolds.has("done-detail")?"open":""}>
       <summary>這次紀錄</summary>${detail}</details>`;
   }
   else if(G.screen==="about"){
     const fold=(id,title,body)=>`<details class="setfold" data-fold="${id}" ontoggle="foldToggled(this)" ${openFolds.has(id)?"open":""}>
       <summary>${title}</summary>${body}</details>`;
-    h+=`<h1>設定</h1><p class="sub">動起來！v1.0</p>
+    h+=`<h1>設定</h1><p class="sub">動起來！· 動了嗎？續作 v1.1</p>
       <button class="btn ghost" style="margin-bottom:10px" onclick="setScreen('home')">回首頁</button>
-      <button class="btn ghost" style="margin-bottom:16px" onclick="openHero()">夥伴 · ${heroById(G.hero).name}（換一隻）</button>
+      <button class="btn ghost" style="margin-bottom:10px" onclick="openHero()">夥伴 · ${heroById(G.hero).name}（換一隻）</button>
+      <button class="btn ghost" style="margin-bottom:16px" onclick="pickPlay('check')">身體檢查 · 每週一次</button>
       <div class="setsec">
         <div class="setrow"><span class="setlabel">音效</span>
           <div class="seg">
@@ -3931,6 +4399,9 @@ function renderPanel(){
           <button class="btn ghost" onclick="restoreProgress()">還原進度</button>
           <button class="btn danger" onclick="resetProgress()">${resetArm?"確定重置？再按一次":"重置小島"}</button>
         </div>`);
+    h+=fold("sources","處方來源與聲明",`
+        <p class="setnote">課表為原創編排，只參考公開原則：ACSM（頻率、強度、時間、類型、總量、漸進；主要部位每週至少 2 天，銀髮加平衡與柔軟度）、AFAA（暖身、主訓練、緩和；進階與退階）、TPI（活動度與穩定度，檢測為自我評估非正式檢測）、EXOS／IUSCA（需求、動作種類、評估、訓練、恢復）、Yoga Alliance／Pilates Method Alliance／NPCP／MBSR／NCCIH（呼吸緩和原則）。</p>
+        <p class="setnote">不是認證、背書或正式課程，也不是醫療診斷；機構名稱為其所有。疼痛、頭暈、胸悶請立刻停止，必要時諮詢醫師或物理治療師。Logo 與主題沿用 GU 自己的「動了嗎？」。</p>`);
     h+=fold("privacy","隱私",`
         <p class="setnote">影像只在手機上處理、不離開裝置，電腦只收到關節座標與感測訊息。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
         <p class="setnote">進度存在這台瀏覽器，清除瀏覽資料會消失；進度碼可跨裝置還原。接力／挑戰／進度碼是本機代碼，非雲端同步，無法防偽造。</p>
@@ -3961,7 +4432,7 @@ function renderPanel(){
   requestAnimationFrame(updateScrollFade);
 }
 function simKeysHTML(){
-  return `<p class="keyhint">空白踏步 · ←→ 對目標 · ↓蹲壓</p>`;
+  return `<p class="keyhint">空白踏步/開合 · ←→ 對目標 · ↓蹲壓 · ↑開合</p>`;
 }
 let qrFallbackTried=false;
 function drawQRs(){
