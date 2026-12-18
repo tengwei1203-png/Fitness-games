@@ -1994,17 +1994,11 @@ function earsSVG(h,ids,front){
     <g${idL} ${EAR_SHADOW}><circle cx="532" cy="264" r="17" fill="${h.fur}"/><circle cx="527" cy="264" r="7.5" fill="${h.inner}" opacity=".85"/></g>
     <g${idR} ${EAR_SHADOW}><circle cx="670" cy="264" r="17" fill="${h.fur}"/><circle cx="675" cy="264" r="7.5" fill="${h.inner}" opacity=".85"/></g>`;
 }
-/* 正面尾巴：全夥伴原則無尾巴（GU 定案，最簡潔、不像第三隻腿），
-   只有阿福例外——短尾藏在身體後面，左右搖時尾尖輪流從身體
-   左右兩側探出來（#fTail 繞尾根 601,512 左右掃，見 animate），
-   狗搖尾巴一眼可讀；靜止／減少動態時完全藏在身體後不露。
-   其餘物種靠耳朵、臉與配件辨識。 */
-function tailSVG(h,ids){
-  if(!h||h.species!=="dog")return "";
-  return `<g${ids?' id="fTail"':""}>
-    <path d="M601 512 L601 372" stroke="${h.fur}" stroke-width="32" fill="none" stroke-linecap="round"/>
-    <path d="M601 425 L601 372" stroke="${h.mark}" stroke-width="32" fill="none" stroke-linecap="round"/></g>`;
-}
+/* 正面尾巴：全夥伴一律不顯示、不搖（GU 定案，最簡潔、不像第三隻腿；
+   阿福也不例外——正面探出的尾尖太長、干擾動作判讀）。
+   尾巴只在側面出現（見 heroSideSVG），阿福側面左右搖尾是招牌。
+   正面靠耳朵、臉與配件辨識。保留函式讓呼叫端不用改。 */
+function tailSVG(h,ids){return "";}
 /* 腿：一體成形的粗短腿（大腿→小腿→腳掌同一條漸層，毛色慢慢
    過渡到襪子／腳掌色，沒有異色扁橢圓的硬接縫）；髖膝踝都用
    比肢體更寬的同色圓形覆蓋，任何角度都不露背景縫、不捏腰；
@@ -2295,17 +2289,17 @@ function heroSideSVG(h){
   const paw=h.species==="otter"?h.shade:h.cream;
   /* 短尾（身後、臀部高度，形狀一眼是尾巴不是腿） */
   const tail=
-    h.species==="cat"?`<path d="M538 488 Q492 490 476 446" stroke="${h.fur}" stroke-width="27" fill="none" stroke-linecap="round"/>
-      <path d="M492 478 Q480 466 476 450" stroke="${h.mark}" stroke-width="27" fill="none" stroke-linecap="round" opacity=".85"/>
-      <path d="M476 446 Q474 440 476 434" stroke="${h.cream}" stroke-width="24" fill="none" stroke-linecap="round"/>`:
-    h.species==="dog"?`<path d="M538 482 Q504 468 492 430" stroke="${h.fur}" stroke-width="25" fill="none" stroke-linecap="round"/>
-      <path d="M500 448 Q494 438 492 430" stroke="${h.mark}" stroke-width="25" fill="none" stroke-linecap="round"/>`:
-    h.species==="rabbit"?`<circle cx="522" cy="492" r="26" fill="#fffdf6"/>
-      <path d="M504 478 Q522 466 540 478" stroke="${h.shade}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>`:
-    /* 水獺：短厚尾、尾尖圓鈍上抬離地（尾尖 y≈515，遠高於腳底 y≈586），
+    h.species==="cat"?`<path d="M538 488 Q505 488 494 458" stroke="${h.fur}" stroke-width="25" fill="none" stroke-linecap="round"/>
+      <path d="M502 476 Q496 468 494 460" stroke="${h.mark}" stroke-width="25" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M494 458 Q493 452 495 447" stroke="${h.cream}" stroke-width="22" fill="none" stroke-linecap="round"/>`:
+    h.species==="dog"?`<path d="M538 482 Q514 472 505 446" stroke="${h.fur}" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <path d="M509 458 Q506 451 505 446" stroke="${h.mark}" stroke-width="24" fill="none" stroke-linecap="round"/>`:
+    h.species==="rabbit"?`<circle cx="528" cy="492" r="21" fill="#fffdf6"/>
+      <path d="M513 481 Q528 471 543 481" stroke="${h.shade}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>`:
+    /* 水獺：短厚尾、尾尖圓鈍上抬離地（尾尖 y≈510，遠高於腳底 y≈586），
        橫向小水滴形、沒有腳掌、不垂到地面，不會看成斷腿或第三隻腿 */
-    `<path d="M546 488 Q502 486 482 504 Q470 515 482 525 Q512 538 548 524Z" fill="${h.shade}"/>
-     <path d="M540 496 Q514 496 498 508" stroke="${h.fur}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".65"/>`;
+    `<path d="M546 488 Q518 488 503 500 Q494 510 503 519 Q524 530 548 522Z" fill="${h.shade}"/>
+     <path d="M540 496 Q522 497 510 506" stroke="${h.fur}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".65"/>`;
   const leg=(id,hip,knee,ank,fx,col,footCol)=>`<g id="${id}">
       <path d="M${hip[0]} ${hip[1]} L${knee[0]} ${knee[1]}" stroke="${col}" stroke-width="50" fill="none" stroke-linecap="round"/>
       <circle cx="${hip[0]}" cy="${hip[1]}" r="25" fill="${col}"/>
@@ -5572,10 +5566,10 @@ function animate(){
   avEl.style.visibility=sideShown?"hidden":"visible";
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572) translate(601 0) scale(${flipSx} 1) translate(-601 0)`);
-  /* 尾巴左右搖（不是上下搖）：尾巴繞垂直軸左右擺。阿福是招牌——
-     平常輕搖、開心（Perfect／慶祝／連擊）明顯更快更大；柑柑、棉棉、
-     阿獺只輕微律動。amp＝左右擺角（度），相位連續累積不跳格。
-     正面阿福：尾尖輪流從身體左右探出；側面：透視縮放（見下）。 */
+  /* 尾巴左右搖（不是上下搖）：只在側面、尾巴繞垂直軸左右擺，
+     正面不顯示尾巴也不搖。阿福是招牌——平常輕搖、開心
+     （Perfect／慶祝／連擊）明顯更快更大；柑柑、棉棉、阿獺只
+     輕微律動。amp＝左右擺角（度），相位連續累積不跳格。 */
   const wagHappy=t<MG.happyUntil||t<MG.celebrateUntil||G.combo>=5;
   const wag=hero.species==="dog"?{amp:wagHappy?52:38,period:wagHappy?300:540}
     :hero.species==="cat"?{amp:wagHappy?20:14,period:900}
@@ -5584,11 +5578,7 @@ function animate(){
   if(!G.reduceMotion&&!(G.screen==="play"&&G.paused))
     tailPhase+=dt/wag.period*Math.PI*2;
   tailAmp+=((G.reduceMotion?0:wag.amp)-tailAmp)*.12;
-  const wagSin=Math.sin(tailPhase), wagK=clamp(tailAmp/wag.amp,0,1);
-  const fTail=$("#fTail");
-  if(fTail) /* 正面：繞尾根左右掃，尾尖左右交替探出身體兩側 */
-    fTail.setAttribute("transform",
-      `rotate(${(wagSin*wagK*(wagHappy?55:47)).toFixed(2)} 601 512)`);
+  const wagSin=Math.sin(tailPhase);
   const avSide=$("#avatarSide");
   if(avSide){
     avSide.style.visibility=sideShown?"visible":"hidden";
@@ -5615,12 +5605,12 @@ function animate(){
       if(tailEl){
         const th=wagSin*tailAmp*Math.PI/180, depth=Math.sin(th);
         const sx=Math.pow(Math.cos(th),1.5), sy=1+.16*depth;
-        const root=hero.species==="rabbit"?[536,492]
+        const root=hero.species==="rabbit"?[540,492]
           :hero.species==="otter"?[546,505]
           :hero.species==="cat"?[538,488]:[538,482]; /* 阿福 */
         const tipY=hero.species==="rabbit"?492
-          :hero.species==="otter"?515
-          :hero.species==="cat"?434:430;
+          :hero.species==="otter"?510
+          :hero.species==="cat"?447:446;
         tailEl.setAttribute("transform",
           `translate(0 ${((root[1]-tipY)*(sy-1)).toFixed(2)}) translate(${root[0]} ${root[1]}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-root[0]} ${-root[1]})`);
         tailEl.style.opacity=(.84+.16*(depth*.5+.5)).toFixed(3);
@@ -5933,7 +5923,7 @@ async function buildShareCard(d){
   ctx.fillStyle="#1c3833";ctx.font='900 104px "Noto Serif TC","Songti TC",serif';
   ctx.fillText(d.headline,W/2+2,242);
   try{ctx.letterSpacing="0px"}catch(e){}
-  /* 小島＋夥伴大圖（阿福正面尾巴靜止時藏在身體後，viewBox 框住全身） */
+  /* 小島＋夥伴大圖（正面無尾巴，viewBox 框住全身） */
   ctx.fillStyle="rgba(143,188,143,.85)";
   ctx.beginPath();ctx.ellipse(W/2,884,308,44,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(200,228,190,.95)";
