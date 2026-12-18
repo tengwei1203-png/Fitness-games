@@ -577,6 +577,9 @@ details.setfold summary,details.courselist summary{min-height:44px;display:flex;
 .setrow{display:flex;align-items:center;gap:14px;margin:0 0 10px}
 .setrow .setlabel{flex:1;margin:0;font-size:15px;font-weight:800;color:var(--ink2)}
 .setrow .seg{width:168px;flex:none}
+.setrow.stack{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:14px}
+.setrow.stack .seg{width:100%}
+.setrow.stack .setnote{margin:0}
 body[data-screen="about"] .panel{padding:24px 30px 24px}
 body[data-screen="about"] .panel h1{font-size:34px;margin-bottom:2px}
 body[data-screen="about"] .panel .sub{margin-bottom:12px}
@@ -1496,6 +1499,8 @@ body[data-screen="home"] .btn.today{margin-top:18px}
 
         <!-- 動物夥伴示範（JS 依選擇生成；正常比例示範動作，你的即時影像在旁邊小窗比對） -->
         <g id="avatar"></g>
+        <!-- 側面示範（深蹲／弓步／前踢等看深度的動作；柑柑、阿福、棉棉、阿獺先行） -->
+        <g id="avatarSide" aria-hidden="true" style="visibility:hidden"></g>
 
         <!-- 小遊戲目標（前層）：箭頭、星星、金色目標、衝刺線 -->
         <g id="miniFront" aria-hidden="true">
@@ -2263,6 +2268,223 @@ function heroAvatarSVG(h){
     <rect x="577" y="494" width="48" height="22" fill="#fff4df" opacity=".92"/>
     <path d="M588 472 v52" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" opacity=".55"/></g>`;
 }
+/* ================= 側面示範（先行四隻：柑柑、阿福、棉棉、阿獺） =================
+   與正面同一隻：同色票、同配件（領巾／帽子領結／吊帶褲／背心扇貝）、
+   同錨點（腳底 y≈586、頭心 y≈320），晨光大色塊、圓潤短肢。
+   側面保留短尾：貓狗短尾上翹、兔子圓尾球、水獺短厚尾上抬離地，
+   都接在身後臀部、形狀與腿完全不同，不會看成第三隻腿。
+   尾巴律動（#sTail 繞尾根擺）：阿福搖尾最明顯、開心時更快更大；
+   柑柑、棉棉、阿獺只輕輕律動，減少動態時靜止。
+   腿一樣一體連續：髖→膝→踝同色粗線＋關節圓覆蓋，腳掌朝前。
+   其他夥伴側面站暫用正面示範（見 demoViewFor）。 */
+const SIDE_HEROES=new Set(["gan","fu","mian","ta"]);
+function heroSideSVG(h){
+  if(!SIDE_HEROES.has(h.id))return "";
+  const foot=h.species==="otter"?h.shade:h.cream;
+  const paw=h.species==="otter"?h.shade:h.cream;
+  /* 短尾（身後、臀部高度，形狀一眼是尾巴不是腿） */
+  const tail=
+    h.species==="cat"?`<path d="M538 488 Q492 490 476 446" stroke="${h.fur}" stroke-width="27" fill="none" stroke-linecap="round"/>
+      <path d="M492 478 Q480 466 476 450" stroke="${h.mark}" stroke-width="27" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M476 446 Q474 440 476 434" stroke="${h.cream}" stroke-width="24" fill="none" stroke-linecap="round"/>`:
+    h.species==="dog"?`<path d="M538 482 Q504 468 492 430" stroke="${h.fur}" stroke-width="25" fill="none" stroke-linecap="round"/>
+      <path d="M500 448 Q494 438 492 430" stroke="${h.mark}" stroke-width="25" fill="none" stroke-linecap="round"/>`:
+    h.species==="rabbit"?`<circle cx="522" cy="492" r="26" fill="#fffdf6"/>
+      <path d="M504 478 Q522 466 540 478" stroke="${h.shade}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>`:
+    /* 水獺：短厚尾、尾尖圓鈍上抬離地（尾尖 y≈515，遠高於腳底 y≈586），
+       橫向小水滴形、沒有腳掌、不垂到地面，不會看成斷腿或第三隻腿 */
+    `<path d="M546 488 Q502 486 482 504 Q470 515 482 525 Q512 538 548 524Z" fill="${h.shade}"/>
+     <path d="M540 496 Q514 496 498 508" stroke="${h.fur}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".65"/>`;
+  const leg=(id,hip,knee,ank,fx,col,footCol)=>`<g id="${id}">
+      <path d="M${hip[0]} ${hip[1]} L${knee[0]} ${knee[1]}" stroke="${col}" stroke-width="50" fill="none" stroke-linecap="round"/>
+      <circle cx="${hip[0]}" cy="${hip[1]}" r="25" fill="${col}"/>
+      <circle cx="${knee[0]}" cy="${knee[1]}" r="24" fill="${col}"/>
+      <g id="sShin${id.slice(4)}">
+        <path d="M${knee[0]} ${knee[1]} L${ank[0]} ${ank[1]}" stroke="${col}" stroke-width="45" fill="none" stroke-linecap="round"/>
+        <circle cx="${knee[0]}" cy="${knee[1]}" r="23" fill="${col}"/>
+        <circle cx="${ank[0]}" cy="${ank[1]}" r="21" fill="${col}"/>
+        <ellipse cx="${fx}" cy="570" rx="28" ry="17" fill="${footCol}"/>
+        <ellipse cx="${fx+2}" cy="580" rx="20" ry="6" fill="${h.shade}" opacity=".16"/></g></g>`;
+  const arm=(id,sh,el,wr,col,sleeve)=>`<g id="${id}">
+      <path d="M${sh[0]} ${sh[1]} L${el[0]} ${el[1]}" stroke="${col}" stroke-width="43" fill="none" stroke-linecap="round"/>
+      <circle cx="${sh[0]}" cy="${sh[1]}" r="22" fill="${sleeve?h.cloth:col}"/>
+      ${sleeve?`<path d="M${sh[0]} ${sh[1]} L${sh[0]+(el[0]-sh[0])*.45} ${sh[1]+(el[1]-sh[1])*.45}" stroke="${h.cloth}" stroke-width="47" fill="none" stroke-linecap="round"/>`:""}
+      <circle cx="${el[0]}" cy="${el[1]}" r="21" fill="${col}"/>
+      <g id="sFore${id.slice(4)}">
+        <path d="M${el[0]} ${el[1]} L${wr[0]} ${wr[1]}" stroke="${col}" stroke-width="37" fill="none" stroke-linecap="round"/>
+        <circle cx="${el[0]}" cy="${el[1]}" r="20" fill="${col}"/>
+        <circle cx="${wr[0]}" cy="${wr[1]}" r="19" fill="${col}"/>
+        <circle cx="${wr[0]+3}" cy="${wr[1]+8}" r="22" fill="${paw}"/></g></g>`;
+  /* 身體＋服裝（與正面同款） */
+  let body=`<ellipse cx="594" cy="450" rx="80" ry="74" fill="${h.fur}"/>
+    <path d="M532 402 Q514 452 534 500 Q518 472 520 446 Q522 420 532 402Z" fill="${h.shade}" opacity=".32"/>
+    <ellipse cx="626" cy="468" rx="45" ry="46" fill="${h.cream}"/>`;
+  if(h.species==="cat")body+=`<path d="M528 438 q16 6 26 0 M526 478 q16 6 26 0" stroke="${h.mark}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>
+    <path d="M532 394 Q596 424 664 398 Q676 414 662 430 Q596 456 534 430 Q522 412 532 394Z" fill="${h.cloth}"/>
+    <path d="M532 408 Q596 438 662 410" stroke="${h.clothD}" stroke-width="7" fill="none" opacity=".55"/>
+    <path d="M634 436 L662 432 L658 494 Q644 504 634 492Z" fill="${h.cloth}"/>
+    <path d="M640 484 v11 M652 484 v11" stroke="${h.clothD}" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="640" cy="428" r="15" fill="${h.clothD}"/>
+    <circle cx="606" cy="460" r="15" fill="#f08a2e"/>
+    <path d="M606 445 q9 -11 20 -9 q-3 11 -20 9Z" fill="#57a874"/>
+    <circle cx="600" cy="454" r="4" fill="#ffd98a" opacity=".85"/>`;
+  if(h.species==="dog")body+=`<ellipse cx="540" cy="486" rx="16" ry="21" fill="${h.mark}" opacity=".45"/>
+    <path d="M648 418 L614 400 Q604 418 614 436Z" fill="#c94f35"/>
+    <path d="M648 418 L676 402 Q684 418 676 434Z" fill="#c94f35"/>
+    <circle cx="648" cy="418" r="10" fill="#a93e28"/>
+    <path d="M648 428 v14" stroke="#8a5f43" stroke-width="4" stroke-linecap="round"/>
+    <rect x="634" y="442" width="32" height="16" rx="8" fill="#d9a441"/>
+    <rect x="658" y="446" width="13" height="8" rx="4" fill="#b07f1e"/>
+    <circle cx="644" cy="450" r="4" fill="#8a5f43"/>`;
+  if(h.species==="rabbit")body+=`
+    <path d="M542 404 Q596 390 650 404 Q662 408 664 424 L666 498 Q596 522 526 498 L530 424 Q532 408 542 404Z" fill="${h.cloth}"/>
+    <path d="M542 404 Q596 390 650 404 Q658 408 660 420 L658 448 Q596 466 534 448 L532 420 Q534 408 542 404Z" fill="${h.clothD}" opacity=".55"/>
+    <path d="M526 498 Q596 522 666 498 L660 478 Q596 500 532 478Z" fill="${h.cream}" opacity=".85"/>
+    <rect x="608" y="376" width="20" height="42" rx="9" fill="${h.clothD}"/>
+    <circle cx="618" cy="420" r="7" fill="#f2c66d"/>
+    <ellipse cx="606" cy="478" rx="30" ry="21" fill="${h.cream}" opacity=".9"/>`;
+  if(h.species==="otter")body+=`
+    <path d="M530 404 Q512 454 532 504 Q556 514 578 508 L578 412 Q552 398 530 404Z" fill="${h.cloth}"/>
+    <path d="M650 408 Q676 450 664 500 Q646 510 630 506 L630 418 Q640 410 650 408Z" fill="${h.cloth}"/>
+    <path d="M518 448 Q548 458 578 452 L578 470 Q546 476 520 466Z" fill="#f2c66d"/>
+    <path d="M630 452 Q650 456 668 448 L666 466 Q648 472 630 468Z" fill="#f2c66d"/>
+    <path d="M522 480 Q550 490 578 486 L578 500 Q550 504 526 496Z" fill="${h.cream}" opacity=".9"/>
+    <path d="M560 400 Q612 438 652 404" stroke="#8a5f43" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <g transform="translate(644 452) scale(.62) translate(-601 -445)"><path d="M601 422 L565 450 Q601 480 637 450Z" fill="#f6c3ac" stroke="#d98a72" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#f6c3ac"><circle cx="571" cy="454" r="8"/><circle cx="586" cy="464" r="8"/>
+      <circle cx="601" cy="467" r="8"/><circle cx="616" cy="464" r="8"/><circle cx="631" cy="454" r="8"/></g>
+    <path d="M601 428 L571 452 M601 428 L586 462 M601 428 v37 M601 428 L616 462 M601 428 L631 452"
+      stroke="#d98a72" stroke-width="3" stroke-linecap="round" opacity=".75"/></g>`;
+  /* 頭（側面：一隻眼睛、口鼻朝前、耳朵自然） */
+  const earBack=
+    h.species==="cat"?`<path d="M556 276 Q546 226 564 204 Q572 195 583 205 Q606 230 612 258 Q580 254 556 276Z" fill="${h.shade}"/>`:
+    h.species==="rabbit"?`<path d="M568 270 Q552 192 562 144 Q567 126 582 130 Q596 134 598 158 Q600 216 596 270Z" fill="${h.shade}"/>
+      <path d="M576 246 Q568 196 572 158 Q575 146 582 148 Q590 150 591 170 Q592 212 590 246Z" fill="${h.inner}" opacity=".7"/>`:
+    h.species==="otter"?`<circle cx="540" cy="290" r="14" fill="${h.shade}"/>`:"";
+  const earFront=
+    h.species==="cat"?`<path d="M592 266 Q588 212 608 191 Q617 182 627 193 Q646 221 648 252 Q618 247 592 266Z" fill="${h.fur}"/>
+      <path d="M606 244 Q604 218 614 205 Q628 222 634 238 Q618 237 606 244Z" fill="${h.inner}"/>`:
+    h.species==="dog"?`<path d="M580 260 Q540 282 538 338 Q538 382 562 394 Q585 402 595 377 Q603 340 597 296 Q593 271 580 260Z" fill="${h.mark}"/>
+      <path d="M568 296 Q554 308 554 340 Q554 366 568 374 Q580 352 578 320 Q577 305 568 296Z" fill="${h.inner}" opacity=".55"/>`:
+    h.species==="rabbit"?`<path d="M602 264 Q594 178 606 128 Q612 109 626 115 Q639 121 639 147 Q638 212 634 264Z" fill="${h.fur}"/>
+      <path d="M611 240 Q606 188 612 146 Q615 133 622 136 Q630 139 630 160 Q629 206 627 240Z" fill="${h.inner}"/>`:
+    `<circle cx="552" cy="262" r="16" fill="${h.fur}"/><circle cx="548" cy="262" r="7.5" fill="${h.inner}" opacity=".85"/>`;
+  const marks=
+    h.species==="cat"?`<path d="M594 254 v20 M620 249 v22" stroke="${h.mark}" stroke-width="8" stroke-linecap="round" opacity=".75"/>
+      <path d="M556 332 h22" stroke="${h.mark}" stroke-width="7" stroke-linecap="round" opacity=".5"/>`:
+    h.species==="dog"?`<ellipse cx="640" cy="318" rx="31" ry="37" fill="${h.mark}" opacity=".8" transform="rotate(-10 640 318)"/>`:
+    h.species==="rabbit"?`<path d="M596 254 q8 -12 16 -4 q9 -8 16 4" stroke="${h.shade}" stroke-width="7" fill="none" stroke-linecap="round"/>`:"";
+  const headwear=
+    h.species==="dog"?`<path d="M538 294 Q546 224 620 220 Q684 224 694 290 Q616 262 538 294Z" fill="#d4573c"/>
+      <path d="M620 224 Q596 244 588 272 M620 224 Q646 244 654 272" stroke="#b84a32" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/>
+      <circle cx="620" cy="256" r="12" fill="#fff1dc"/><circle cx="620" cy="256" r="5" fill="#d4573c"/>
+      <ellipse cx="668" cy="292" rx="56" ry="13" fill="#b84a32" transform="rotate(-4 668 292)"/>
+      <circle cx="620" cy="224" r="7" fill="#f2c66d"/>`:
+    h.species==="rabbit"?`<g transform="translate(664 264)">
+      <g fill="#f2a7b8"><circle cx="0" cy="-13" r="9"/><circle cx="12" cy="-4" r="9"/><circle cx="8" cy="10" r="9"/><circle cx="-8" cy="10" r="9"/><circle cx="-12" cy="-4" r="9"/></g>
+      <circle r="7" fill="#f2c66d"/></g>`:"";
+  const nose=
+    h.species==="cat"?`<path d="M688 343 h17 l-8 11Z" fill="#b85f4a" stroke="#b85f4a" stroke-width="5" stroke-linejoin="round"/>`:
+    h.species==="dog"?`<ellipse cx="697" cy="350" rx="12" ry="9" fill="#4a3a32"/>`:
+    h.species==="rabbit"?`<ellipse cx="697" cy="350" rx="8" ry="6" fill="#d98a9a"/>`:
+    `<ellipse cx="699" cy="350" rx="12" ry="8" fill="${h.dark}"/>`;
+  const extra=
+    h.species==="cat"?`<path d="M674 354 L708 346 M674 364 L706 366" stroke="#a86a48" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`:
+    h.species==="rabbit"?`<rect x="678" y="368" width="15" height="13" rx="4" fill="#fffdf6" stroke="${h.shade}" stroke-width="2.5"/>
+      <path d="M685 369 v11" stroke="${h.shade}" stroke-width="2.5"/>`:
+    h.species==="otter"?`<path d="M676 354 L708 346 M676 364 L706 366" stroke="${h.cream}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`:"";
+  const head=`<g id="sHead">${earBack}
+    <ellipse cx="614" cy="320" rx="84" ry="80" fill="${h.fur}"/>
+    ${earFront}${marks}${headwear}
+    <ellipse cx="664" cy="358" rx="${h.species==="otter"?42:36}" ry="${h.species==="otter"?30:26}" fill="${h.species==="rabbit"?"#fffdf6":h.cream}"/>
+    <ellipse cx="626" cy="352" rx="12" ry="7" fill="#e8907a" opacity="${h.species==="otter"?.22:.3}"/>
+    <ellipse class="eye" cx="646" cy="318" rx="7.5" ry="11" fill="#26332f"/>
+    <circle cx="648.5" cy="314" r="2.4" fill="#fff"/>
+    ${nose}
+    <path d="M670 367 Q680 375 690 367" stroke="#4a3a32" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    ${extra}</g>`;
+  return `<g id="sTail">${tail}</g>
+    ${leg("sLegB",[574,500],[568,538],[570,562],582,h.shade,foot)}
+    ${arm("sArmB",[606,430],[622,464],[616,494],h.shade,h.species==="otter")}
+    <g id="sBody">${body}</g>
+    ${leg("sLegF",[602,502],[608,538],[606,562],618,h.fur,foot)}
+    ${head}
+    ${arm("sArmF",[624,432],[644,466],[640,498],h.fur,h.species==="otter")}`;
+}
+/* 示範視角：自動＝看深度的動作側面（深蹲、相撲蹲、弓步、前踢、膝撞、
+   直拳、肘擊、抬膝登階、踏步、下壓、腿下拍），左右對稱的動作正面
+   （開合、平衡、側彎、舉手、轉體、呼吸）。正面／側面為手動覆寫；
+   尚未有側面圖的夥伴，側面站暫用正面。 */
+const SIDE_TYPES=new Set(["squat","sumo","lunge","kick","kneestrike","punch","elbow","knees","march","press","clap"]);
+function demoViewFor(type){
+  const want=G.demoView==="side"?"side":G.demoView==="front"?"front":
+    (SIDE_TYPES.has(type)?"side":"front");
+  return want==="side"&&SIDE_HEROES.has(displayedHero().id)?"side":"front";
+}
+/* 側面示範姿勢（角度制）：腿／手往前擺為負角、小腿後折為正角、
+   前臂前折為負角；與正面示範同節奏、同週期。 */
+function sidePose(type,t){
+  const d={legF:-4,shinF:6,legB:7,shinB:9,armF:-8,foreF:-18,armB:9,foreB:-18,
+    crouch:.04,bounce:0,tilt:2};
+  if(G.reduceMotion)t=t*.35;
+  const stance=()=>{d.legF=-16;d.shinF=15;d.legB=19;d.shinB=9;d.crouch=.15};
+  switch(type){
+    case "march":{const w=t/175+Math.PI/2,sf=Math.max(0,Math.sin(w)),sb=Math.max(0,-Math.sin(w));
+      d.legF=-4-40*sf;d.shinF=6+34*sf;d.legB=7-44*sb;d.shinB=9+32*sb;
+      d.armF=-8-30*sb+16*sf;d.foreF=-44;d.armB=9-34*sf+12*sb;d.foreB=-44;
+      d.bounce=Math.abs(Math.sin(w))*7;d.crouch=.07;d.tilt=4;break}
+    case "knees":{const w=t/160+Math.PI*1.5,sf=Math.max(0,Math.sin(w)),sb=Math.max(0,-Math.sin(w));
+      /* 膝蓋抬起、腳掌往前送出身體輪廓像踩上階梯，登階一眼可讀
+         （跟膝撞小腿垂下的收腿不同） */
+      d.legF=-4-82*sf;d.shinF=6+30*sf;d.legB=7-86*sb;d.shinB=9+28*sb;
+      d.armF=-14-44*sb+20*sf;d.foreF=-52;d.armB=4-48*sf+16*sb;d.foreB=-52;
+      d.bounce=Math.abs(Math.sin(w))*9;d.crouch=.1;d.tilt=6;break}
+    case "squat":{const k=smooth(cyc(t,2000));
+      d.crouch=.95*k;d.legF=-4-38*k;d.shinF=6+34*k;d.legB=7+9*k;d.shinB=9+2*k;
+      d.armF=-8-68*k;d.foreF=-12;d.armB=2-58*k;d.foreB=-14;d.tilt=2+12*k;break}
+    case "sumo":{const k=smooth(cyc(t,2400));
+      d.crouch=.92*k;d.legF=-14-20*k;d.shinF=12+24*k;d.legB=18+10*k;d.shinB=10;
+      d.armF=-116+98*k;d.foreF=-10;d.armB=-104+88*k;d.foreB=-12;d.tilt=2+10*k;break}
+    case "lunge":{const k=strikeK(t,1700);
+      d.crouch=.58*k;d.legF=-4-42*k;d.shinF=6+36*k;d.legB=7+30*k;d.shinB=9+4*k;
+      d.armF=-8-32*k;d.foreF=-34;d.armB=9+24*k;d.foreB=-30;d.tilt=2+8*k;break}
+    case "punch":{const k=strikeK(t,1400);stance();
+      d.armF=-16-76*k;d.foreF=-74+70*k;d.armB=6;d.foreB=-64;d.tilt=4+6*k;d.bounce=3*k;break}
+    case "elbow":{const k=strikeK(t,1500);stance();
+      d.armF=-12-68*k;d.foreF=-30+118*k;d.armB=6;d.foreB=-64;d.tilt=4+9*k;d.bounce=3*k;break}
+    case "kneestrike":{const k=strikeK(t,1500);
+      d.legF=-4-78*k;d.shinF=6+70*k;d.legB=7;d.shinB=9;
+      d.armF=-98+66*k;d.foreF=-26+12*k;d.armB=-88+58*k;d.foreB=-28+12*k;
+      d.crouch=.22*k;d.tilt=3+8*k;d.bounce=4*k;break}
+    case "kick":{const k=strikeK(t,1600);stance();
+      /* 前踢：腿伸直往前踢出（小腿打直），跟膝撞的收腿明顯不同 */
+      d.legF=-4-58*k;d.shinF=20-26*k;d.armF=-20;d.foreF=-56;d.armB=8;d.foreB=-56;
+      d.tilt=2-8*k;d.bounce=3*k;break}
+    case "clap":{const k=strikeK(t,1500);
+      d.legF=-4-72*k;d.shinF=6+58*k;d.armF=-6+22*k;d.foreF=-10;
+      d.armB=4+18*k;d.foreB=-10;d.crouch=.18*k;d.tilt=2+7*k;d.bounce=4*k;break}
+    case "press":{const k=smooth(cyc(t,1800));
+      d.armF=-74+46*k;d.foreF=-58+50*k;d.armB=-64+40*k;d.foreB=-54+46*k;
+      d.crouch=.38*k;d.tilt=3+11*k;d.legF=-8;d.legB=10;break}
+    case "raise":{const k=smooth(cyc(t,2000));
+      d.armF=-8-150*k;d.foreF=-10;d.crouch=.08*(1-k);d.bounce=3*k;d.tilt=2-3*k;break}
+    case "breathe":{const k=smooth(cyc(t,breathPeriod()));
+      d.armF=-10-132*k;d.foreF=-12;d.armB=2-116*k;d.foreB=-14;d.crouch=.04*(1-k);break}
+    case "jack":{const k=smooth(cyc(t,1000));
+      d.armF=-10-142*k;d.foreF=-8;d.armB=4-126*k;d.foreB=-10;
+      d.legF=-4-24*k;d.shinF=6+8*k;d.legB=7+22*k;d.shinB=9+6*k;
+      d.bounce=26*k;d.crouch=.16*(1-k);break}
+    case "lean":{const k=smooth(cyc(t,1800));
+      d.tilt=2+16*k;d.armF=-8-118*k;d.foreF=-10;d.crouch=.1*k;break}
+    case "twist":{d.tilt=2+Math.sin(t/900)*11;d.armF=-24;d.foreF=-62;d.armB=2;d.foreB=-62;
+      d.crouch=.12;d.legF=-10;d.legB=12;break}
+    case "balance":{d.legB=44;d.shinB=58;d.armF=-86;d.foreF=-10;d.armB=46;d.foreB=-12;
+      d.tilt=2+(G.reduceMotion?0:Math.sin(t/650)*5);d.crouch=.08;break}
+    default:{d.armF=-8+Math.sin(t/1600)*7;d.armB=9+Math.sin(t/1600+1.2)*7;
+      d.crouch=.04+Math.sin(t/1600)*.02;d.tilt=2+Math.sin(t/2100)*2}
+  }
+  return d;
+}
 function heroThumb(h){
   if(!heroUnlocked(h)){
     /* 剪影分得出誰是誰：水豚方圓臉無尾、土撥鼠圓胖＋軟帽帽簷 */
@@ -2291,6 +2513,7 @@ function applyHero(id){
   const av=$("#avatar"); if(av){av.innerHTML=heroAvatarSVG(h);
     const locked=(G.screen==="hero"||G.screen==="home")&&!heroUnlocked(h);
     av.style.filter=locked?"brightness(0)":"";av.style.opacity=locked?.32:"";}
+  const avS=$("#avatarSide"); if(avS)avS.innerHTML=heroSideSVG(h);
   const disc=$("#haloDisc"),ring=$("#ring");
   if(disc)disc.setAttribute("fill",h.accent);
   if(ring)ring.setAttribute("stroke",h.accent);
@@ -2399,6 +2622,8 @@ const G={
   hero:"gan",             // 陪練夥伴 id（見 HEROES）；保存後下次開啟預設就是上次運動選的那隻
   sessionHero:"",         // 本堂運動實際用的夥伴 id（開課時鎖定，結算圖卡用這隻，不受之後瀏覽影響）
   mode:"dual",            // dual | vision | motion | sim（感測方式）
+  demoView:"auto",        // auto | front | side（示範視角，預設依動作自動選）
+  judgeMode:"count",      // count 計次 | follow 跟練（不判分、跟節奏）| off 關閉判定
   easy:false, trainTime:"full",
   screen:"home",          // home hero howto sense connect calibrate play rest done about
   course:DAILY, exIdx:0, count:0, score:0, combo:0, bestCombo:0, totalReps:0,
@@ -2452,6 +2677,8 @@ function loadSave(){
     G.islandLevel=cleanInt(d.islandLevel,0,10000,0);
     G.hero=heroById(d.hero).id; /* 舊人型存檔自動對應動物夥伴，進度不遺失（舊存檔的玩家欄位忽略） */
     G.mode=["dual","vision","motion"].includes(d.mode)?d.mode:"dual";
+    G.demoView=["auto","front","side"].includes(d.demoView)?d.demoView:"auto";
+    G.judgeMode=["count","follow","off"].includes(d.judgeMode)?d.judgeMode:"count";
   }catch(e){}
 }
 function saveGame(){
@@ -2461,7 +2688,7 @@ function saveGame(){
     lastIslandDate:G.lastIslandDate,totalSessions:G.totalSessions,bestScore:G.bestScore,
     totalStars:G.totalStars,sound:G.sound,reduceMotion:G.reduceMotion,easy:G.easy,
     doneDates:(G.doneDates||[]).slice(-60),dayMinutes:cleanDayMinutes(G.dayMinutes),
-    islandLevel:G.islandLevel|0,hero:G.hero,
+    islandLevel:G.islandLevel|0,hero:G.hero,demoView:G.demoView,judgeMode:G.judgeMode,
     mode:G.mode==="sim"?"vision":G.mode}))}catch(e){}
 }
 const SIG={pose:null,poseT:0,motion:null,motionT:0,poseBase:null,motionBase:null,bufPose:[],bufMotion:[],
@@ -2722,6 +2949,27 @@ function mgTick(dtMs){
       const half=Math.floor((t-MG.beatStart)/(iv/2));
       if(half>MG.lastHalfBeat){MG.lastHalfBeat=half;
         if(half%2===1)tone(523,.05,"sine",.02)}
+    }
+  }
+  /* 跟練／關閉判定：不判分，依示範節奏自動推進次數，時間到換站。
+     跟練有節拍音與提示；關閉安安靜靜只看示範。平衡站由 updateBalance 計時。 */
+  if(active&&G.judgeMode!=="count"&&ex.type!=="balance"){
+    const key=G.startedAt+"|"+G.exIdx+"|"+ex.type;
+    const iv={march:mgBeatInterval(ex),jack:mgBeatInterval(ex),knees:mgBeatInterval(ex),
+      squat:2000,sumo:2400,raise:2000,lean:1800,twist:1800,press:1800,lunge:1700,
+      clap:1500,elbow:1500,kneestrike:1500,punch:1400,kick:1600,
+      breathe:breathPeriod()}[ex.type]||1800;
+    if(MG.followKey!==key){MG.followKey=key;MG.followNext=now()+iv}
+    else if(now()>=MG.followNext){
+      MG.followNext=now()+iv;
+      if(G.count<goalOf(ex)){
+        G.count++;G.totalReps++;
+        MG.targetSide=["lunge","clap","knees",...MARTIAL].includes(ex.type)?-MG.targetSide:mgTargetFor(G.count,G.exIdx);
+        if(["raise","lean","twist","lunge","clap",...MARTIAL].includes(ex.type))demoClock=0;
+        if(G.judgeMode==="follow"){tone(660,.07,"sine",.035);announce(G.count+" / "+goalOf(ex))}
+        updateHUD();sendStateToPhones();
+        if(G.count>=goalOf(ex))finishExercise(true,0);
+      }
     }
   }
   /* combo 緩降不歸零：閒置 9 秒後每 3.5 秒降一小級（休息／暫停不算），
@@ -4365,6 +4613,22 @@ function updateBalance(dtMs,hasV,hasM){
   BAL.target=balanceTargetAt(BAL.elapsed,duration);
   BAL.tol=balanceTol(BAL.elapsed,duration);
   BAL.error=BAL.target-BAL.player;
+  if(G.judgeMode!=="count"){
+    /* 跟練／關閉：平衡只計時跟光圈，不要求訊號、不判分，時間到換站 */
+    if(G.paused||G.counting||BAL.finished)return;
+    BAL.elapsed+=dt;BAL.inZone=true;
+    BAL.target=balanceTargetAt(BAL.elapsed,duration);
+    BAL.error=BAL.target-BAL.player;
+    const sec=Math.min(duration,Math.floor(BAL.elapsed));
+    if(sec!==G.count){G.count=sec;G.totalReps++;updateHUD();sendStateToPhones()}
+    const total=G.course.reduce((a,e)=>a+goalOf(e),0);
+    const before=G.course.slice(0,G.exIdx).reduce((a,e)=>a+goalOf(e),0);
+    $("#progBar").style.width=clamp((before+duration*clamp(BAL.elapsed/duration,0,1))/total*100,0,100)+"%";
+    if(BAL.elapsed>=duration&&!BAL.finished){
+      BAL.finished=true;clearBalanceCue();finishExercise(true,0);
+    }
+    return;
+  }
   if(G.paused||G.counting||BAL.finished)return;
   if(!inp.valid){
     BAL.inZone=false;
@@ -4471,6 +4735,7 @@ function fusionBonus(primary,kind,sign){
   return 0;
 }
 function countRep(quality,peak,minGap,kind,primary,sign){
+  if(G.judgeMode!=="count")return; /* 跟練／關閉：不判分，進度由節奏推進（見 mgTick） */
   const t=now();
   /* 雙機同一次動作兩台都判定到：只算一次，後到的一台改給佐證 +5，不重複計次 */
   if(G.mode==="dual"&&kind&&primary&&kind===DET.lastKind&&DET.lastPrimary&&
@@ -4612,6 +4877,7 @@ function alternate(value,hi,primary,kind){
 }
 function detect(){
   if(G.screen!=="play"||G.paused||G.counting)return;
+  if(G.judgeMode!=="count")return; /* 跟練／關閉：感測不判定 */
   const ex=cur();if(!ex)return;
   const hasV=!!SIG.pose&&now()-SIG.poseT<2500&&G.calib.vision,
         hasM=!!SIG.motion&&now()-SIG.motionT<2500&&G.calib.motion&&D.mag>2&&D.mag<40;
@@ -4824,6 +5090,8 @@ function startCourse(){
   G.maxScore=G.course.reduce((a,e)=>a+goalOf(e)*32+50,0);
   demoClock=0;setScreen("play");sfx.click();
   runCountdown(3);
+  if(G.judgeMode==="follow")showCue("跟練模式：跟著節奏動，不判分");
+  else if(G.judgeMode==="off")showCue("判定關閉：看示範動，時間到換站");
 }
 window.resumeAfterCalib=()=>{
   const back=(G.resumeCalib&&G.resumeCalib.screen)||"play";
@@ -4864,7 +5132,8 @@ function finishExercise(completed,bonus){
   BAL.finished=true;G.demoNext=false;hideStationCue();
   G.plannedReps=(G.plannedReps||0)+goalOf(cur());
   if(completed===false){G.skipped++}
-  else{G.completedEx++;const b=bonus==null?50:bonus;G.score+=b;popScore("完成 +"+b,"great");
+  else{G.completedEx++;const b=G.judgeMode!=="count"?0:(bonus==null?50:bonus);G.score+=b;
+    popScore(b>0?"完成 +"+b:"完成！","great");
     burst(22,true);confetti(26);sfx.finish();MG.celebrateUntil=now()+1300;
     const done=$("#stationDone");
     if(done){done.classList.remove("show");void done.offsetWidth;done.classList.add("show");
@@ -4877,6 +5146,9 @@ function nextExercise(){
   runCountdown(1);
 }
 function starCount(){
+  /* 跟練／關閉不判分：星星看完成度，不因沒分數被扣 */
+  if(G.judgeMode!=="count"){const r=completionRatio();
+    return r>=.85?3:r>=.55?2:r>=.25?1:0}
   if(!G.maxScore||G.score<=0)return 0;
   const r=G.score/G.maxScore;
   return r>=.85?3:r>=.55?2:r>=.25?1:0;
@@ -4915,7 +5187,7 @@ function endCourse(stopped){
       if(G.playMode==="battle")G.battle.scores.push(G.score);
     }else{
       G.totalSessions++;
-      G.bestScore=Math.max(G.bestScore,G.score);
+      if(G.judgeMode==="count")G.bestScore=Math.max(G.bestScore,G.score);
       G.totalStars+=starCount();
       if((G.playMode==="daily"||G.playMode==="desk")&&enough)G.lastDailyDate=todayKey();
       if((G.playMode==="daily"||G.playMode==="adventure"||G.playMode==="desk")&&enough)growIsland();
@@ -4957,8 +5229,9 @@ function updateHUD(){
   $("#hudEx").textContent=G.screen==="play"&&ex?ex.name:"";
   $("#hudHow").textContent=G.screen==="play"&&ex?mgHow(ex):"";
   document.body.dataset.ex=G.screen==="play"&&ex?ex.type:"";
-  $("#hudScore").textContent=G.score;
-  $("#hudCombo").textContent=G.combo>2?("連續 "+G.combo+" 次"+(G.combo>=10?" · 加成+10":G.combo>=5?" · 加成+5":"")):(G.simSession?"模擬分數":"分數");
+  $("#hudScore").textContent=G.judgeMode==="count"?G.score:G.totalReps;
+  $("#hudCombo").textContent=G.judgeMode==="follow"?"跟練 · 不判分":G.judgeMode==="off"?"判定關閉":
+    G.combo>2?("連續 "+G.combo+" 次"+(G.combo>=10?" · 加成+10":G.combo>=5?" · 加成+5":"")):(G.simSession?"模擬分數":"分數");
   const hc=$("#hudCollect");
   if(hc)hc.textContent=(G.screen==="play"||G.screen==="rest")
     ?("★ "+MG.collect.star+" · 果實 "+MG.collect.fruit+" · 燈 "+MG.collect.light):"";
@@ -4979,6 +5252,10 @@ function updateHUD(){
 let avatarState={crouch:0,lean:0,armL:0,armR:0,twist:0,legL:0,legR:0,legLrot:0,legRrot:0,bounce:0,squeeze:0,ox:0,bx:0,hs:1,oy:0,
   armLs:1,armRs:1,legLs:1,legRs:1,legLx:0,legRx:0,armLb:14,armRb:14,legLb:6,legRb:6};
 let demoClock=0,lastFrameT=0;
+let viewShown="front",viewTarget="front",viewFlipStart=0;
+let faceFrom=1,faceTarget=1,faceFlipStart=0; /* 側面朝向：+1 朝右、-1 朝左，跟目標邊同步翻面 */
+let sideState={legF:-4,shinF:6,legB:7,shinB:9,armF:-8,foreF:-18,armB:9,foreB:-18,crouch:.04,bounce:0,tilt:2};
+let tailPhase=0,tailAmp=0; /* 側面尾巴律動：相位連續累積，開心加速時不跳格；幅度平滑過渡 */
 function cyc(t,period){return (Math.sin(t/period*Math.PI*2-Math.PI/2)+1)/2}
 function smooth(k){return k*k*(3-2*k)}
 /* 角色示範姿勢：與判定動作同邊、同節奏，動作峰值一眼可讀。
@@ -5261,8 +5538,64 @@ function animate(){
   avEl.style.opacity=(lockedPrev?.32:1).toFixed(3);
   avEl.style.visibility="visible";
   const heroShift=(G.screen==="hero"||G.screen==="home")?heroOffset*(window.innerWidth<=900?1.15:.82):0;
+  /* 示範視角：遊戲中（與休息尾聲示範下一站）依設定／動作切正面或側面，
+     切換時水平壓縮翻轉 260ms，像夥伴轉身，不硬切。 */
+  const demoType=(G.screen==="play"||(G.screen==="rest"&&G.demoNext))&&cur()?cur().type:null;
+  const wantView=demoType?demoViewFor(demoType):"front";
+  /* 朝向與玩家動作邊一致：弓步／腿下拍／拳肘膝踢依目標邊翻面
+     （計次換邊、示範重置的同一刻開始轉身，提示邊不反）；
+     踏步／登階是連續行進節奏，固定朝右、雙腿交替，不左右亂轉。 */
+  const wantFace=["lunge","clap","punch","elbow","kneestrike","kick"].includes(demoType)
+    ?(MG.targetSide<0?-1:1):1;
+  if(wantView!==viewTarget){viewTarget=wantView;viewFlipStart=t;
+    faceFrom=faceTarget=wantFace;faceFlipStart=t-999} /* 轉到側面時朝向直接到位 */
+  if(wantFace!==faceTarget){faceFrom=faceTarget;faceTarget=wantFace;faceFlipStart=t}
+  const faceP=G.reduceMotion?1:clamp((t-faceFlipStart)/240,0,1);
+  const faceSx=faceP>=1?faceTarget:faceFrom*Math.cos(Math.PI*faceP);
+  const flipP=G.reduceMotion?1:clamp((t-viewFlipStart)/260,0,1);
+  if(flipP>=.5)viewShown=viewTarget;
+  const flipSx=flipP>=1?1:Math.max(.08,Math.abs(Math.cos(Math.PI*flipP)));
+  const sideShown=viewShown==="side";
+  avEl.style.visibility=sideShown?"hidden":"visible";
   avEl.setAttribute("transform",
-    `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572)`);
+    `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572) translate(601 0) scale(${flipSx} 1) translate(-601 0)`);
+  const avSide=$("#avatarSide");
+  if(avSide){
+    avSide.style.visibility=sideShown?"visible":"hidden";
+    if(sideShown){
+      const sp=demoType?sidePose(demoType,demoClock):sideState;
+      if(MG.celebrateUntil&&t<MG.celebrateUntil&&!G.reduceMotion&&G.screen==="play")
+        sp.bounce+=Math.abs(Math.sin(t/190))*20;
+      const sk=G.reduceMotion?.45:.3;
+      Object.keys(sp).forEach(key=>{sideState[key]+=(sp[key]-sideState[key])*sk});
+      const s=sideState;
+      avSide.setAttribute("transform",
+        `translate(${a.ox} ${s.crouch*24-s.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) translate(601 0) scale(${flipSx*faceSx} 1) translate(-601 0) rotate(${s.tilt} 601 560) translate(601 572) scale(${1+s.crouch*.05} ${1-s.crouch*.13}) translate(-601 -572)`);
+      const setT=(sel,tr)=>{const el=$(sel);if(el)el.setAttribute("transform",tr)};
+      setT("#sLegF",`rotate(${s.legF} 602 502)`);setT("#sShinF",`rotate(${s.shinF} 608 538)`);
+      setT("#sLegB",`rotate(${s.legB} 574 500)`);setT("#sShinB",`rotate(${s.shinB} 568 538)`);
+      setT("#sArmF",`rotate(${s.armF} 624 432)`);setT("#sForeF",`rotate(${s.foreF} 644 466)`);
+      setT("#sArmB",`rotate(${s.armB} 606 430)`);setT("#sForeB",`rotate(${s.foreB} 622 464)`);
+      /* 尾巴律動：阿福搖尾巴是招牌——平常輕搖、開心（Perfect／慶祝／連擊）
+         明顯更快更大；柑柑、棉棉、阿獺只輕微律動。繞尾根旋轉、尾根不離身，
+         朝左翻面時跟著整隻鏡像，搖的方向自然正確。 */
+      const tailEl=$("#sTail");
+      if(tailEl){
+        const happy=t<MG.happyUntil||t<MG.celebrateUntil||G.combo>=5;
+        const wag=hero.species==="dog"?{amp:happy?26:15,period:happy?300:540}
+          :hero.species==="cat"?{amp:happy?9:6,period:900}
+          :hero.species==="rabbit"?{amp:happy?7:4,period:760}
+          :{amp:happy?6:3.5,period:1100}; /* 阿獺 */
+        if(!G.reduceMotion&&!(G.screen==="play"&&G.paused))
+          tailPhase+=dt/wag.period*Math.PI*2;
+        tailAmp+=((G.reduceMotion?0:wag.amp)-tailAmp)*.12;
+        const pivot=hero.species==="rabbit"?"536 492"
+          :hero.species==="otter"?"540 506":"538 486";
+        tailEl.setAttribute("transform",
+          `rotate(${(Math.sin(tailPhase)*tailAmp).toFixed(2)} ${pivot})`);
+      }
+    }
+  }
   /* 四肢：肩／髖錨定旋轉、前臂繞肘彎、小腿繞膝彎，關節永遠接著；
      抬腳只繞髖旋轉，髖點永遠釘在身體上、不平移、不放大腳掌 */
   const LT=limbTransforms(a);
@@ -5372,6 +5705,7 @@ function simAction(act){
   if(act==="left"){pulse("lean",-1);pulse("twist",-1)}
   if(act==="right"){pulse("lean",1);pulse("twist",1)}
   if(act==="step"){D.stepPhase^=1;pulse("crouch",.35)}
+  if(G.judgeMode!=="count")return; /* 跟練／關閉：鍵盤只給動作回饋，不計次 */
   if(ex.type==="balance"&&(act==="left"||act==="right")){
     BAL.simPos=clamp(BAL.simPos+(act==="right"?.14:-.14),-.95,.95);return;
   }
@@ -5981,7 +6315,7 @@ function renderPanel(){
         <span><b>●</b>${MG.collect.fruit} 果實</span>
         <span><b>✦</b>${MG.collect.light} 燈光</span>
       </div>
-      <p class="sub" style="text-align:center;margin:8px 0 14px">完美 ${MG.perfects} 次 · 最長連續 ${G.bestCombo} 次 · 明天主題：${dailySet(new Date(Date.now()+86400000)).focus}</p>`;
+      <p class="sub" style="text-align:center;margin:8px 0 14px">${G.judgeMode==="count"?`完美 ${MG.perfects} 次 · 最長連續 ${G.bestCombo} 次`:(G.judgeMode==="follow"?"跟練完成，節奏穩穩的":"看著示範動完，很好")} · 明天主題：${dailySet(new Date(Date.now()+86400000)).focus}</p>`;
     if((G.playMode==="daily"||G.playMode==="adventure"||G.playMode==="desk")&&G.recorded&&!G.simSession){
       const next=G.islandStep<6?ISLAND_ITEMS[G.islandStep]:"季節裝飾 Lv."+((G.islandLevel|0)+1);
       const pct=Math.round((G.lastRatio||0)*100);
@@ -6007,7 +6341,9 @@ function renderPanel(){
           <span>${s[0]} 分 vs ${s[1]} 分</span></div>`;
       }
     }
-    h+=`<div class="done-score"><b class="num">${G.score}</b><span>分數</span></div>`;
+    h+=G.judgeMode==="count"
+      ?`<div class="done-score"><b class="num">${G.score}</b><span>分數</span></div>`
+      :`<div class="done-score"><b class="num">${G.totalReps}</b><span>總次數</span></div>`;
     let primary="";
     if(zeroDone&&!(G.playMode==="battle"&&!G.battle.target&&G.battle.scores.length===1)){
       primary=`<button class="btn" onclick="setScreen('home')">回首頁</button>
@@ -6062,6 +6398,20 @@ function renderPanel(){
             <button class="${G.reduceMotion?"sel":""}" aria-pressed="${G.reduceMotion}" onclick="setReduce(true)">開</button>
             <button class="${!G.reduceMotion?"sel":""}" aria-pressed="${!G.reduceMotion}" onclick="setReduce(false)">關</button>
           </div></div>
+        <div class="setrow stack"><span class="setlabel">示範視角</span>
+          <div class="seg">
+            <button class="${G.demoView==="auto"?"sel":""}" aria-pressed="${G.demoView==="auto"}" onclick="setDemoView('auto')">自動</button>
+            <button class="${G.demoView==="front"?"sel":""}" aria-pressed="${G.demoView==="front"}" onclick="setDemoView('front')">正面</button>
+            <button class="${G.demoView==="side"?"sel":""}" aria-pressed="${G.demoView==="side"}" onclick="setDemoView('side')">側面</button>
+          </div>
+          <p class="setnote">自動依動作切換；側面先支援柑柑、阿福、棉棉、阿獺，其他夥伴暫用正面。</p></div>
+        <div class="setrow stack"><span class="setlabel">影像判定</span>
+          <div class="seg">
+            <button class="${G.judgeMode==="count"?"sel":""}" aria-pressed="${G.judgeMode==="count"}" onclick="setJudgeMode('count')">計次</button>
+            <button class="${G.judgeMode==="follow"?"sel":""}" aria-pressed="${G.judgeMode==="follow"}" onclick="setJudgeMode('follow')">跟練</button>
+            <button class="${G.judgeMode==="off"?"sel":""}" aria-pressed="${G.judgeMode==="off"}" onclick="setJudgeMode('off')">關閉</button>
+          </div>
+          <p class="setnote">跟練不判分、跟節奏推進；關閉只看示範，時間到自動換站。</p></div>
       </div>
       <div class="setsec">
         <div class="row" style="margin-bottom:8px">
@@ -6184,6 +6534,8 @@ window.setRPE=v=>{
 };
 window.setSound=v=>{G.sound=v;saveGame();if(v)sfx.rep();renderPanel()};
 window.setReduce=v=>{G.reduceMotion=v;document.body.classList.toggle("reduce",v);saveGame();renderPanel()};
+window.setDemoView=v=>{G.demoView=v;saveGame();sfx.click();renderPanel()};
+window.setJudgeMode=v=>{G.judgeMode=v;saveGame();sfx.click();renderPanel()};
 window.restDay=()=>{
   if(G.lastRestDate===todayKey()){showCue("今天已經休息過了，明天再來");return}
   if(G.lastDailyDate===todayKey()){showCue("今天已經完成任務，好好休息");return}
