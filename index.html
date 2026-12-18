@@ -1181,6 +1181,34 @@ body[data-screen="home"] .btn.today{margin-top:18px}
   body[data-screen="home"] .home-links{margin-top:2px}
   body[data-screen="home"] .home-links .linkbtn{min-height:38px;padding:6px 5px}
 }
+
+/* ===== 分享圖卡（結算／首頁）：晨光直式卡預覽＋分享／下載／複製連結 ===== */
+#shareSheet{position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(28,56,51,.46);backdrop-filter:blur(8px)}
+#shareSheet.hidden{display:none}
+.share-card{position:relative;width:min(430px,100%);max-height:calc(100dvh - 40px);overflow:auto;
+  background:#fffaf0;border:1px solid rgba(255,255,255,.9);border-radius:30px;
+  padding:22px 22px 18px;box-shadow:var(--shadow);text-align:center;
+  animation:panelin .32s cubic-bezier(.22,1,.36,1)}
+.share-card img{width:min(100%,332px);aspect-ratio:4/5;object-fit:cover;display:block;margin:0 auto 16px;
+  border-radius:22px;background:#f7ecd2;box-shadow:var(--shadow-s)}
+.share-actions{display:flex;gap:10px}
+.share-actions .btn{flex:1;min-height:56px;font-size:18px;padding:0 12px}
+.share-row{display:flex;gap:10px;margin-top:10px}
+.share-row .btn{flex:1;min-height:48px;font-size:15.5px;padding:0 10px}
+#shareStatus{min-height:22px;margin:12px 0 0;color:var(--mut);font-weight:700;font-size:14px;line-height:1.5;word-break:break-all}
+.share-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,250,240,.92);border:1px solid var(--line);color:var(--ink2);
+  display:grid;place-items:center;box-shadow:var(--shadow-s);transition:transform .15s}
+.share-close:hover{transform:translateY(-1px)} .share-close:active{transform:scale(.94)}
+.share-close svg{width:18px;height:18px}
+.btn.sharebtn svg{width:20px;height:20px;flex:none}
+@media (max-width:900px){
+  #shareSheet{padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .share-card{padding:18px 16px 14px;border-radius:26px}
+  .share-card img{width:min(100%,300px)}
+}
 </style>
 </head>
 <body data-screen="home">
@@ -1518,6 +1546,18 @@ body[data-screen="home"] .btn.today{margin-top:18px}
     <div id="stationCue" aria-hidden="true"><small id="stationCueName"></small><b id="stationCueText"></b></div>
     <div id="stationDone" aria-hidden="true"><b>完成！</b></div>
     <div id="joinToast" aria-live="polite"></div>
+    <div id="shareSheet" class="hidden" role="dialog" aria-modal="true" aria-label="分享圖卡">
+      <div class="share-card">
+        <button class="share-close" onclick="closeShare()" aria-label="關閉分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <img id="shareImg" alt="動起來！分享圖卡預覽">
+        <div class="share-actions"><button class="btn" id="shareGo" onclick="doShare()">分享圖卡</button></div>
+        <div class="share-row">
+          <button class="btn ghost" onclick="downloadShare()">下載圖卡</button>
+          <button class="btn ghost" onclick="copyShareLink()">複製連結</button>
+        </div>
+        <p id="shareStatus" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1567,6 +1607,7 @@ const IC={
   vision:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>',
   motion:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>',
   check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v5M7 10.5h10M12 13l-3.2 7M12 13l3.2 7"/><path d="M4 4v3h3M20 4v3h-3M4 20v-3h3M20 20v-3h-3"/></svg>',
+  share:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>',
   phone:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
 };
 
@@ -5428,6 +5469,189 @@ window.copyCode=(code,btn)=>{
   else show(false);
 };
 
+/* ---------- 分享圖卡＋連結 ----------
+   直式 1080×1350 canvas：晨光底、夥伴大圖（同一套無尾巴繪圖）、
+   動起來！／今天也動了、分數・分鐘・連續天數、QR＋網址。
+   Web Share 分享圖＋連結；不支援就下載圖卡＋複製連結。 */
+const SHARE_URL="https://tengwei1203-png.github.io/Fitness-games/";
+const SHARE_URL_TEXT="tengwei1203-png.github.io/Fitness-games/";
+let shareState=null;
+function shareData(mode){
+  const preview=displayedHero();
+  const hero=(mode==="home"&&heroUnlocked(preview))?preview:heroById(G.hero);
+  const streak=streakDays();
+  if(mode==="done"){
+    const elapsedSec=Math.max(1,Math.round((Date.now()-G.startedAt)/1000));
+    const mins=Math.max(1,Math.round(elapsedSec/60));
+    return{hero,headline:"今天也動了。",stars:starCount(),
+      stats:[[mins,"分鐘"],[G.score,"分"],[streak,"連續天"]],
+      title:"動起來！今天也動了",
+      text:`今天也動了！${mins} 分鐘 · ${G.score} 分 · 連續 ${streak} 天。邀請朋友一起玩：`};
+  }
+  const wm=Math.round(weekMinutes());
+  const hasRecord=(G.bestScore||0)>0||streak>0||wm>0;
+  return{hero,headline:"今天也前進一格",stars:0,
+    stats:hasRecord?[[G.bestScore||0,"最高分"],[wm,"本週分鐘"],[streak,"連續天"]]:null,
+    line:"每天 3 分鐘 · 手機當感測器",
+    title:"動起來！手機感測健身遊戲",
+    text:"動起來！電腦當畫面、手機當感測器，跟動物夥伴一起運動，每天 3 分鐘："};
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawShareQR(ctx,x,y,size){
+  ctx.fillStyle="#fffdf6";rr(ctx,x,y,size,size,26);ctx.fill();
+  if(typeof qrcode!=="function")return false;
+  try{
+    const qr=qrcode(0,"M");qr.addData(SHARE_URL);qr.make();
+    const n=qr.getModuleCount(),pad=16,cell=(size-pad*2)/n;
+    ctx.fillStyle="#1c3833";
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+      if(qr.isDark(r,c))ctx.fillRect(x+pad+c*cell,y+pad+r*cell,Math.ceil(cell),Math.ceil(cell));
+    return true;
+  }catch(e){return false}
+}
+async function buildShareCard(d){
+  try{await Promise.race([Promise.all([
+    document.fonts.load('900 104px "Noto Serif TC"'),
+    document.fonts.load('900 46px "Noto Sans TC"'),
+    document.fonts.load('800 76px "Noto Sans TC"')]),
+    new Promise(r=>setTimeout(r,1600))])}catch(e){}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d");
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#f9dfae");bg.addColorStop(.45,"#f7ecd2");bg.addColorStop(1,"#d9e8d2");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* 晨光太陽＋雲＋遠山 */
+  ctx.fillStyle="rgba(255,201,102,.42)";
+  ctx.beginPath();ctx.arc(884,206,152,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,216,144,.85)";
+  ctx.beginPath();ctx.arc(884,206,96,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,250,240,.6)";
+  [[196,176,120,34],[268,158,84,28],[150,330,76,24]].forEach(([x,y,rx,ry])=>{
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()});
+  ctx.fillStyle="rgba(169,207,160,.5)";
+  ctx.beginPath();ctx.ellipse(170,1430,720,270,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(143,188,143,.42)";
+  ctx.beginPath();ctx.ellipse(940,1450,660,290,0,0,7);ctx.fill();
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  try{ctx.letterSpacing="14px"}catch(e){}
+  ctx.fillStyle="#5b7268";ctx.font='900 46px "Noto Sans TC","PingFang TC",sans-serif';
+  ctx.fillText("動起來！",W/2+7,118);
+  try{ctx.letterSpacing="4px"}catch(e){}
+  ctx.fillStyle="#1c3833";ctx.font='900 104px "Noto Serif TC","Songti TC",serif';
+  ctx.fillText(d.headline,W/2+2,242);
+  try{ctx.letterSpacing="0px"}catch(e){}
+  /* 小島＋夥伴大圖（heroAvatarSVG 本身無尾巴，viewBox 框住全身） */
+  ctx.fillStyle="rgba(143,188,143,.85)";
+  ctx.beginPath();ctx.ellipse(W/2,884,308,44,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(200,228,190,.95)";
+  ctx.beginPath();ctx.ellipse(W/2,876,238,34,0,0,7);ctx.fill();
+  const vbTop=d.hero.species==="rabbit"?118:176,vbH=602-vbTop;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="420 ${vbTop} 362 ${vbH}" width="724" height="${vbH*2}">${heroAvatarSVG(d.hero)}</svg>`;
+  const svgURL=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();
+      i.onload=()=>res(i);i.onerror=rej;i.src=svgURL});
+    const ph=628,pw=ph*362/vbH;
+    ctx.drawImage(img,(W-pw)/2,262,pw,ph);
+  }finally{URL.revokeObjectURL(svgURL)}
+  ctx.fillStyle="#5b7268";ctx.font='700 34px "Noto Sans TC","PingFang TC",sans-serif';
+  ctx.fillText(d.hero.name+"陪你一起",W/2,952);
+  if(d.stats){
+    const xs=[270,540,810];
+    ctx.strokeStyle="rgba(28,56,51,.14)";ctx.lineWidth=2;
+    [405,675].forEach(x=>{ctx.beginPath();ctx.moveTo(x,996);ctx.lineTo(x,1096);ctx.stroke()});
+    d.stats.forEach(([v,label],i)=>{
+      ctx.fillStyle="#1c3833";ctx.font='800 78px "Avenir Next","Noto Sans TC",sans-serif';
+      ctx.fillText(String(v),xs[i],1058);
+      ctx.fillStyle="#5b7268";ctx.font='700 30px "Noto Sans TC","PingFang TC",sans-serif';
+      ctx.fillText(label,xs[i],1106);
+    });
+  }else{
+    ctx.fillStyle="#33544c";ctx.font='800 44px "Noto Sans TC","PingFang TC",sans-serif';
+    ctx.fillText(d.line,W/2,1058);
+  }
+  /* QR＋連結 */
+  const qrOK=drawShareQR(ctx,96,1146,158);
+  ctx.textAlign=qrOK?"left":"center";
+  const tx=qrOK?292:W/2;
+  ctx.fillStyle="#1c3833";ctx.font='900 42px "Noto Sans TC","PingFang TC",sans-serif';
+  ctx.fillText("邀請朋友一起玩",tx,1218);
+  ctx.fillStyle="#2e7d68";ctx.font='700 33px "Avenir Next","Noto Sans TC",sans-serif';
+  ctx.fillText(SHARE_URL_TEXT,tx,1272);
+  return new Promise(res=>cv.toBlob(res,"image/png"));
+}
+function shareStatus(msg){const el=$("#shareStatus");if(el)el.textContent=msg||""}
+/* 剪貼簿在部分 webview 會等權限卡住：逾時就當失敗，改顯示網址 */
+function copyText(t){
+  if(!(navigator.clipboard&&navigator.clipboard.writeText))return Promise.reject(new Error("no-clipboard"));
+  return Promise.race([navigator.clipboard.writeText(t),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("clipboard-timeout")),2500))]);
+}
+window.openShare=async(mode,btn)=>{
+  const old=btn?btn.innerHTML:"";
+  if(btn){btn.disabled=true;btn.innerHTML="產生圖卡中…"}
+  try{
+    const d=shareData(mode),blob=await buildShareCard(d);
+    if(!blob)throw new Error("card");
+    if(shareState&&shareState.url)URL.revokeObjectURL(shareState.url);
+    const url=URL.createObjectURL(blob);
+    const file=new File([blob],"dongqilai.png",{type:"image/png"});
+    shareState={blob,url,file,title:d.title,text:d.text};
+    $("#shareImg").src=url;
+    const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    $("#shareGo").textContent=canFile?"分享圖卡":"下載圖卡＋複製連結";
+    shareStatus("");
+    $("#shareSheet").classList.remove("hidden");
+    $("#shareGo").focus({preventScroll:true});
+  }catch(e){
+    /* 圖卡產生失敗也不擋分享：直接複製連結 */
+    try{await copyText(SHARE_URL);
+      showCue("連結已複製："+SHARE_URL_TEXT);
+    }catch(_){showCue(SHARE_URL_TEXT)}
+  }finally{if(btn){btn.disabled=false;btn.innerHTML=old}}
+};
+window.closeShare=()=>{
+  $("#shareSheet").classList.add("hidden");
+  if(shareState&&shareState.url){URL.revokeObjectURL(shareState.url);shareState=null}
+};
+window.downloadShare=()=>{
+  if(!shareState)return;
+  const a=document.createElement("a");
+  a.href=shareState.url;a.download="dongqilai.png";
+  document.body.appendChild(a);a.click();a.remove();
+  shareStatus("圖卡已下載");
+};
+window.copyShareLink=async()=>{
+  try{await copyText(SHARE_URL);shareStatus("連結已複製")}
+  catch(e){shareStatus(SHARE_URL_TEXT)}
+};
+window.doShare=async()=>{
+  if(!shareState)return;
+  const{file,title,text}=shareState;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file],title,text:text+" "+SHARE_URL,url:SHARE_URL});
+      shareStatus("已分享");
+      return;
+    }catch(e){
+      if(e&&e.name==="AbortError")return; /* 使用者取消，不硬塞下載 */
+    }
+  }
+  downloadShare();
+  try{await copyText(SHARE_URL);
+    shareStatus("圖卡已下載，連結已複製");
+  }catch(e){shareStatus("圖卡已下載 · "+SHARE_URL_TEXT)}
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("#shareSheet").classList.contains("hidden"))closeShare();
+});
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="shareSheet")closeShare();
+});
+
 /* ---------- 電腦面板 ---------- */
 const SENSES=[
  {id:"vision",name:"影像",desc:"一台手機就選這個，放電腦旁拍全身"},
@@ -5501,6 +5725,7 @@ function renderPanel(){
       <div class="home-links">
         <button class="linkbtn" id="homeDeskBtn" ${hhLocked?"disabled":""} onclick="pickPlay('desk')">久坐放鬆 · 3 分鐘${previewSet.kind==="恢復"?"（休息日推薦）":""}</button>
         <button class="linkbtn" onclick="setScreen('howto')">第一次玩？</button>
+        <button class="linkbtn" onclick="openShare('home',this)">分享給朋友</button>
         ${!doneToday&&!restedToday?`<button class="linkbtn" onclick="restDay()">今天休息</button>`:""}
         <button class="linkbtn joinlink" onclick="goJoin()">手機加入遊戲</button>
       </div>`;
@@ -5765,6 +5990,7 @@ function renderPanel(){
       primary=`<button class="btn" onclick="again()">再來一次</button>`;
     }
     h+=primary;
+    h+=`<button class="btn ghost sharebtn" style="margin-top:10px" onclick="openShare('done',this)">${IC.share}<span>分享</span></button>`;
     if((G.playMode==="daily"||G.playMode==="adventure")&&G.recorded&&!zeroDone&&!G.simSession)
       h+=`<div class="codebox" style="margin-top:14px"><span>接力碼</span><b class="num">${relayCode()}</b>
         <button class="btn small ghost" onclick="copyCode('${relayCode()}',this)">複製給朋友</button></div>`;
