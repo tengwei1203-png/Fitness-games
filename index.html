@@ -1553,7 +1553,7 @@ body[data-screen="home"] .btn.today{margin-top:18px}
         <div class="share-actions"><button class="btn" id="shareGo" onclick="doShare()">分享圖卡</button></div>
         <div class="share-row">
           <button class="btn ghost" onclick="downloadShare()">下載圖卡</button>
-          <button class="btn ghost" onclick="copyShareLink()">複製連結</button>
+          <button class="btn ghost" onclick="copyShareLink()">複製文案</button>
         </div>
         <p id="shareStatus" aria-live="polite"></p>
       </div>
@@ -2396,7 +2396,8 @@ function syncConfirmBtn(){
 /* ================= 狀態 ================= */
 const G={
   playMode:"daily",       // daily | adventure | training | battle
-  hero:"gan",             // 陪練夥伴 id（見 HEROES）
+  hero:"gan",             // 陪練夥伴 id（見 HEROES）；保存後下次開啟預設就是上次運動選的那隻
+  sessionHero:"",         // 本堂運動實際用的夥伴 id（開課時鎖定，結算圖卡用這隻，不受之後瀏覽影響）
   mode:"dual",            // dual | vision | motion | sim（感測方式）
   easy:false, trainTime:"full",
   screen:"home",          // home hero howto sense connect calibrate play rest done about
@@ -4809,6 +4810,10 @@ function setScreen(s){
   renderPanel();updateHUD();sendStateToPhones();
 }
 function startCourse(){
+  /* 鎖定本堂夥伴：結算圖卡用這隻；同時存為預設，下次開啟／下一堂先出現它 */
+  G.sessionHero=heroById(G.hero).id;G.hero=G.sessionHero;
+  heroPreviewIdx=Math.max(0,HEROES.findIndex(h=>h.id===G.sessionHero));
+  applyHero(G.sessionHero);saveGame();
   G.simSession=G.mode==="sim";G.resumeCalib=null;G.waitingReconnect=false;
   G.course=buildCourse();
   G.exIdx=0;G.count=0;G.score=0;G.combo=0;G.bestCombo=0;G.totalReps=0;
@@ -5471,30 +5476,33 @@ window.copyCode=(code,btn)=>{
 
 /* ---------- 分享圖卡＋連結 ----------
    直式 1080×1350 canvas：晨光底、夥伴大圖（同一套無尾巴繪圖）、
-   動起來！／今天也動了、分數・分鐘・連續天數、QR＋網址。
+   動起來！／今天動了嗎？、分數・分鐘・連續天數、QR＋網址。
    Web Share 分享圖＋連結；不支援就下載圖卡＋複製連結。 */
 const SHARE_URL="https://tengwei1203-png.github.io/Fitness-games/";
 const SHARE_URL_TEXT="tengwei1203-png.github.io/Fitness-games/";
 let shareState=null;
 function shareData(mode){
+  /* 圖卡夥伴：結算用本堂鎖定的那隻；首頁用目前選（瀏覽）到的那隻，未解鎖才退回已確定夥伴 */
   const preview=displayedHero();
-  const hero=(mode==="home"&&heroUnlocked(preview))?preview:heroById(G.hero);
+  const fallback=heroUnlocked(heroById(G.hero))?heroById(G.hero):HEROES[0];
+  const hero=mode==="done"?heroById(G.sessionHero||G.hero)
+    :heroUnlocked(preview)?preview:fallback;
   const streak=streakDays();
   if(mode==="done"){
     const elapsedSec=Math.max(1,Math.round((Date.now()-G.startedAt)/1000));
     const mins=Math.max(1,Math.round(elapsedSec/60));
-    return{hero,headline:"今天也動了。",stars:starCount(),
+    return{hero,headline:"今天動了嗎？",stars:starCount(),
       stats:[[mins,"分鐘"],[G.score,"分"],[streak,"連續天"]],
-      title:"動起來！今天也動了",
-      text:`今天也動了！${mins} 分鐘 · ${G.score} 分 · 連續 ${streak} 天。邀請朋友一起玩：`};
+      title:"動起來！今天動了嗎？",
+      text:`動起來！今天動了嗎？我跟${hero.name}動了${mins}分鐘，${G.score}分。一起來玩：${SHARE_URL}`};
   }
   const wm=Math.round(weekMinutes());
   const hasRecord=(G.bestScore||0)>0||streak>0||wm>0;
-  return{hero,headline:"今天也前進一格",stars:0,
+  return{hero,headline:"今天動了嗎？",stars:0,
     stats:hasRecord?[[G.bestScore||0,"最高分"],[wm,"本週分鐘"],[streak,"連續天"]]:null,
     line:"每天 3 分鐘 · 手機當感測器",
-    title:"動起來！手機感測健身遊戲",
-    text:"動起來！電腦當畫面、手機當感測器，跟動物夥伴一起運動，每天 3 分鐘："};
+    title:"動起來！今天動了嗎？",
+    text:`動起來！今天動了嗎？跟${hero.name}一起動，每天3分鐘。一起來玩：${SHARE_URL}`};
 }
 function rr(ctx,x,y,w,h,r){
   ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
@@ -5599,18 +5607,20 @@ window.openShare=async(mode,btn)=>{
     if(shareState&&shareState.url)URL.revokeObjectURL(shareState.url);
     const url=URL.createObjectURL(blob);
     const file=new File([blob],"dongqilai.png",{type:"image/png"});
-    shareState={blob,url,file,title:d.title,text:d.text};
+    shareState={blob,url,file,title:d.title,text:d.text,heroId:d.hero.id};
     $("#shareImg").src=url;
+    $("#shareImg").alt="動起來！今天動了嗎？"+d.hero.name+"陪你一起的分享圖卡預覽";
     const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-    $("#shareGo").textContent=canFile?"分享圖卡":"下載圖卡＋複製連結";
+    $("#shareGo").textContent=canFile?"分享圖卡":"下載圖卡＋複製文案";
     shareStatus("");
     $("#shareSheet").classList.remove("hidden");
     $("#shareGo").focus({preventScroll:true});
   }catch(e){
-    /* 圖卡產生失敗也不擋分享：直接複製連結 */
-    try{await copyText(SHARE_URL);
-      showCue("連結已複製："+SHARE_URL_TEXT);
-    }catch(_){showCue(SHARE_URL_TEXT)}
+    /* 圖卡產生失敗也不擋分享：直接複製整段文案（含連結） */
+    const text=shareData(mode).text;
+    try{await copyText(text);
+      showCue("文案已複製");
+    }catch(_){showCue(text)}
   }finally{if(btn){btn.disabled=false;btn.innerHTML=old}}
 };
 window.closeShare=()=>{
@@ -5625,25 +5635,29 @@ window.downloadShare=()=>{
   shareStatus("圖卡已下載");
 };
 window.copyShareLink=async()=>{
-  try{await copyText(SHARE_URL);shareStatus("連結已複製")}
-  catch(e){shareStatus(SHARE_URL_TEXT)}
+  /* 複製整段預寫文案（夥伴・成果・連結），不是只有網址 */
+  const text=shareState?shareState.text:shareData("home").text;
+  shareStatus(text); /* 先顯示整段，剪貼簿被擋也能手動複製 */
+  try{await copyText(text);shareStatus("文案已複製："+text)}
+  catch(e){shareStatus(text)}
 };
 window.doShare=async()=>{
   if(!shareState)return;
   const{file,title,text}=shareState;
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{
-      await navigator.share({files:[file],title,text:text+" "+SHARE_URL,url:SHARE_URL});
+      /* 一鍵傳圖＋整段文案（連結已在文案裡，不再另加 url 避免重複） */
+      await navigator.share({files:[file],title,text});
       shareStatus("已分享");
       return;
     }catch(e){
       if(e&&e.name==="AbortError")return; /* 使用者取消，不硬塞下載 */
     }
   }
-  downloadShare();
-  try{await copyText(SHARE_URL);
-    shareStatus("圖卡已下載，連結已複製");
-  }catch(e){shareStatus("圖卡已下載 · "+SHARE_URL_TEXT)}
+  downloadShare();shareStatus("圖卡已下載 · "+text);
+  try{await copyText(text);
+    shareStatus("圖卡已下載，文案已複製："+text);
+  }catch(e){shareStatus("圖卡已下載 · "+text)}
 };
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!$("#shareSheet").classList.contains("hidden"))closeShare();
