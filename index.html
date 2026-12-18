@@ -1994,9 +1994,17 @@ function earsSVG(h,ids,front){
     <g${idL} ${EAR_SHADOW}><circle cx="532" cy="264" r="17" fill="${h.fur}"/><circle cx="527" cy="264" r="7.5" fill="${h.inner}" opacity=".85"/></g>
     <g${idR} ${EAR_SHADOW}><circle cx="670" cy="264" r="17" fill="${h.fur}"/><circle cx="675" cy="264" r="7.5" fill="${h.inner}" opacity=".85"/></g>`;
 }
-/* 無尾巴（GU 定案）：全夥伴拿掉尾巴，最簡潔、不再像第三隻腿。
-   物種靠耳朵、臉（口鼻／鬍鬚／喙／鹿角）與配件（領巾／帽子／吊墜）辨識。 */
-function tailSVG(){return ""}
+/* 正面尾巴：全夥伴原則無尾巴（GU 定案，最簡潔、不像第三隻腿），
+   只有阿福例外——短尾藏在身體後面，左右搖時尾尖輪流從身體
+   左右兩側探出來（#fTail 繞尾根 601,512 左右掃，見 animate），
+   狗搖尾巴一眼可讀；靜止／減少動態時完全藏在身體後不露。
+   其餘物種靠耳朵、臉與配件辨識。 */
+function tailSVG(h,ids){
+  if(!h||h.species!=="dog")return "";
+  return `<g${ids?' id="fTail"':""}>
+    <path d="M601 512 L601 372" stroke="${h.fur}" stroke-width="32" fill="none" stroke-linecap="round"/>
+    <path d="M601 425 L601 372" stroke="${h.mark}" stroke-width="32" fill="none" stroke-linecap="round"/></g>`;
+}
 /* 腿：一體成形的粗短腿（大腿→小腿→腳掌同一條漸層，毛色慢慢
    過渡到襪子／腳掌色，沒有異色扁橢圓的硬接縫）；髖膝踝都用
    比肢體更寬的同色圓形覆蓋，任何角度都不露背景縫、不捏腰；
@@ -2260,7 +2268,7 @@ function headSVG(h,ids){
     ${extra}</g>`;
 }
 function heroAvatarSVG(h){
-  return `${tailSVG(h)}${legsSVG(h)}<g id="bodyG">${bodySVG(h)}</g>${headSVG(h,true)}${outfitSVG(h,true)}${armsSVG(h,true)}
+  return `${tailSVG(h,true)}${legsSVG(h)}<g id="bodyG">${bodySVG(h)}</g>${headSVG(h,true)}${outfitSVG(h,true)}${armsSVG(h,true)}
   <g id="bottle" opacity="0" style="transition:opacity .35s">
     <path d="M606 448 L624 424" stroke="#e4664a" stroke-width="8" stroke-linecap="round"/>
     <rect x="589" y="442" width="24" height="24" rx="7" fill="#24584c"/>
@@ -2273,8 +2281,11 @@ function heroAvatarSVG(h){
    同錨點（腳底 y≈586、頭心 y≈320），晨光大色塊、圓潤短肢。
    側面保留短尾：貓狗短尾上翹、兔子圓尾球、水獺短厚尾上抬離地，
    都接在身後臀部、形狀與腿完全不同，不會看成第三隻腿。
-   尾巴律動（#sTail 繞尾根擺）：阿福搖尾最明顯、開心時更快更大；
-   柑柑、棉棉、阿獺只輕輕律動，減少動態時靜止。
+   尾巴律動（#sTail 左右搖、不是上下搖）：尾巴繞垂直軸左右擺，
+   側面用透視表現——擺向觀眾時變粗變大、擺離觀眾時變細變小，
+   擺到正後方時最長，尾尖高度全程不變（見 animate）。
+   阿福搖尾最明顯、開心時更快更大；柑柑、棉棉、阿獺只輕輕律動，
+   減少動態時靜止。
    腿一樣一體連續：髖→膝→踝同色粗線＋關節圓覆蓋，腳掌朝前。
    其他夥伴側面站暫用正面示範（見 demoViewFor）。 */
 const SIDE_HEROES=new Set(["gan","fu","mian","ta"]);
@@ -2412,10 +2423,11 @@ function heroSideSVG(h){
     ${arm("sArmF",[624,432],[644,466],[640,498],h.fur,h.species==="otter")}`;
 }
 /* 示範視角：自動＝看深度的動作側面（深蹲、相撲蹲、弓步、前踢、膝撞、
-   直拳、肘擊、抬膝登階、踏步、下壓、腿下拍），左右對稱的動作正面
-   （開合、平衡、側彎、舉手、轉體、呼吸）。正面／側面為手動覆寫；
+   直拳、肘擊、抬膝登階、下壓、腿下拍），左右交替／對稱的動作正面
+   （踏步、開合、平衡、側彎、舉手、轉體、呼吸）——踏步正面跟玩家
+   面對面左右腳交替最清楚，不用側面。正面／側面為手動覆寫；
    尚未有側面圖的夥伴，側面站暫用正面。 */
-const SIDE_TYPES=new Set(["squat","sumo","lunge","kick","kneestrike","punch","elbow","knees","march","press","clap"]);
+const SIDE_TYPES=new Set(["squat","sumo","lunge","kick","kneestrike","punch","elbow","knees","press","clap"]);
 function demoViewFor(type){
   const want=G.demoView==="side"?"side":G.demoView==="front"?"front":
     (SIDE_TYPES.has(type)?"side":"front");
@@ -5255,7 +5267,7 @@ let demoClock=0,lastFrameT=0;
 let viewShown="front",viewTarget="front",viewFlipStart=0;
 let faceFrom=1,faceTarget=1,faceFlipStart=0; /* 側面朝向：+1 朝右、-1 朝左，跟目標邊同步翻面 */
 let sideState={legF:-4,shinF:6,legB:7,shinB:9,armF:-8,foreF:-18,armB:9,foreB:-18,crouch:.04,bounce:0,tilt:2};
-let tailPhase=0,tailAmp=0; /* 側面尾巴律動：相位連續累積，開心加速時不跳格；幅度平滑過渡 */
+let tailPhase=0,tailAmp=0; /* 尾巴左右搖：相位連續累積，開心加速時不跳格；擺角幅度平滑過渡 */
 function cyc(t,period){return (Math.sin(t/period*Math.PI*2-Math.PI/2)+1)/2}
 function smooth(k){return k*k*(3-2*k)}
 /* 角色示範姿勢：與判定動作同邊、同節奏，動作峰值一眼可讀。
@@ -5544,7 +5556,8 @@ function animate(){
   const wantView=demoType?demoViewFor(demoType):"front";
   /* 朝向與玩家動作邊一致：弓步／腿下拍／拳肘膝踢依目標邊翻面
      （計次換邊、示範重置的同一刻開始轉身，提示邊不反）；
-     踏步／登階是連續行進節奏，固定朝右、雙腿交替，不左右亂轉。 */
+     登階是連續行進節奏，固定朝右、雙腿交替，不左右亂轉；
+     踏步改正面示範（見 SIDE_TYPES），不進側面。 */
   const wantFace=["lunge","clap","punch","elbow","kneestrike","kick"].includes(demoType)
     ?(MG.targetSide<0?-1:1):1;
   if(wantView!==viewTarget){viewTarget=wantView;viewFlipStart=t;
@@ -5559,6 +5572,23 @@ function animate(){
   avEl.style.visibility=sideShown?"hidden":"visible";
   avEl.setAttribute("transform",
     `translate(${a.ox+a.bx+a.lean*40+heroShift} ${a.crouch*26-a.bounce+idle+a.oy}) translate(601 572) scale(${a.hs}) translate(-601 -572) rotate(${a.lean*10+a.twist*6} 601 560) translate(601 572) scale(${(1+a.crouch*.07)*turn} ${1-a.crouch*.16}) translate(-601 -572) translate(601 0) scale(${flipSx} 1) translate(-601 0)`);
+  /* 尾巴左右搖（不是上下搖）：尾巴繞垂直軸左右擺。阿福是招牌——
+     平常輕搖、開心（Perfect／慶祝／連擊）明顯更快更大；柑柑、棉棉、
+     阿獺只輕微律動。amp＝左右擺角（度），相位連續累積不跳格。
+     正面阿福：尾尖輪流從身體左右探出；側面：透視縮放（見下）。 */
+  const wagHappy=t<MG.happyUntil||t<MG.celebrateUntil||G.combo>=5;
+  const wag=hero.species==="dog"?{amp:wagHappy?52:38,period:wagHappy?300:540}
+    :hero.species==="cat"?{amp:wagHappy?20:14,period:900}
+    :hero.species==="rabbit"?{amp:wagHappy?16:11,period:760}
+    :{amp:wagHappy?14:9,period:1100}; /* 阿獺 */
+  if(!G.reduceMotion&&!(G.screen==="play"&&G.paused))
+    tailPhase+=dt/wag.period*Math.PI*2;
+  tailAmp+=((G.reduceMotion?0:wag.amp)-tailAmp)*.12;
+  const wagSin=Math.sin(tailPhase), wagK=clamp(tailAmp/wag.amp,0,1);
+  const fTail=$("#fTail");
+  if(fTail) /* 正面：繞尾根左右掃，尾尖左右交替探出身體兩側 */
+    fTail.setAttribute("transform",
+      `rotate(${(wagSin*wagK*(wagHappy?55:47)).toFixed(2)} 601 512)`);
   const avSide=$("#avatarSide");
   if(avSide){
     avSide.style.visibility=sideShown?"visible":"hidden";
@@ -5576,23 +5606,24 @@ function animate(){
       setT("#sLegB",`rotate(${s.legB} 574 500)`);setT("#sShinB",`rotate(${s.shinB} 568 538)`);
       setT("#sArmF",`rotate(${s.armF} 624 432)`);setT("#sForeF",`rotate(${s.foreF} 644 466)`);
       setT("#sArmB",`rotate(${s.armB} 606 430)`);setT("#sForeB",`rotate(${s.foreB} 622 464)`);
-      /* 尾巴律動：阿福搖尾巴是招牌——平常輕搖、開心（Perfect／慶祝／連擊）
-         明顯更快更大；柑柑、棉棉、阿獺只輕微律動。繞尾根旋轉、尾根不離身，
-         朝左翻面時跟著整隻鏡像，搖的方向自然正確。 */
+      /* 側面尾巴左右搖的透視表現：θ＝左右擺角。擺向觀眾（θ>0）
+         尾巴變粗變大、擺離觀眾變細變小略淡，擺到正後方（θ=0）
+         投影最長；水平縮放模擬透視短縮，垂直縮放補償尾尖高度，
+         尾尖只左右（朝向／離開觀眾）擺、絕不上下擺。尾根藏在
+         身體輪廓內不離身；朝左翻面時跟著整隻鏡像，方向自然正確。 */
       const tailEl=$("#sTail");
       if(tailEl){
-        const happy=t<MG.happyUntil||t<MG.celebrateUntil||G.combo>=5;
-        const wag=hero.species==="dog"?{amp:happy?26:15,period:happy?300:540}
-          :hero.species==="cat"?{amp:happy?9:6,period:900}
-          :hero.species==="rabbit"?{amp:happy?7:4,period:760}
-          :{amp:happy?6:3.5,period:1100}; /* 阿獺 */
-        if(!G.reduceMotion&&!(G.screen==="play"&&G.paused))
-          tailPhase+=dt/wag.period*Math.PI*2;
-        tailAmp+=((G.reduceMotion?0:wag.amp)-tailAmp)*.12;
-        const pivot=hero.species==="rabbit"?"536 492"
-          :hero.species==="otter"?"540 506":"538 486";
+        const th=wagSin*tailAmp*Math.PI/180, depth=Math.sin(th);
+        const sx=Math.pow(Math.cos(th),1.5), sy=1+.16*depth;
+        const root=hero.species==="rabbit"?[536,492]
+          :hero.species==="otter"?[546,505]
+          :hero.species==="cat"?[538,488]:[538,482]; /* 阿福 */
+        const tipY=hero.species==="rabbit"?492
+          :hero.species==="otter"?515
+          :hero.species==="cat"?434:430;
         tailEl.setAttribute("transform",
-          `rotate(${(Math.sin(tailPhase)*tailAmp).toFixed(2)} ${pivot})`);
+          `translate(0 ${((root[1]-tipY)*(sy-1)).toFixed(2)}) translate(${root[0]} ${root[1]}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-root[0]} ${-root[1]})`);
+        tailEl.style.opacity=(.84+.16*(depth*.5+.5)).toFixed(3);
       }
     }
   }
@@ -5902,7 +5933,7 @@ async function buildShareCard(d){
   ctx.fillStyle="#1c3833";ctx.font='900 104px "Noto Serif TC","Songti TC",serif';
   ctx.fillText(d.headline,W/2+2,242);
   try{ctx.letterSpacing="0px"}catch(e){}
-  /* 小島＋夥伴大圖（heroAvatarSVG 本身無尾巴，viewBox 框住全身） */
+  /* 小島＋夥伴大圖（阿福正面尾巴靜止時藏在身體後，viewBox 框住全身） */
   ctx.fillStyle="rgba(143,188,143,.85)";
   ctx.beginPath();ctx.ellipse(W/2,884,308,44,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(200,228,190,.95)";
