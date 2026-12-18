@@ -5544,9 +5544,26 @@ async function buildShareCard(d){
   ctx.fillStyle="rgba(143,188,143,.42)";
   ctx.beginPath();ctx.ellipse(940,1450,660,290,0,0,7);ctx.fill();
   ctx.textAlign="center";ctx.textBaseline="alphabetic";
-  try{ctx.letterSpacing="14px"}catch(e){}
-  ctx.fillStyle="#5b7268";ctx.font='900 46px "Noto Sans TC","PingFang TC",sans-serif';
-  ctx.fillText("動起來！",W/2+7,118);
+  /* 「動起來！」的「動」用原 Logo 鋼藍跑者字形（與首頁品牌同一組路徑），
+     「起來！」普通字重不強調；「今天動了嗎？」維持普通字。 */
+  const dongSize=96,upFont='500 44px "Noto Sans TC","PingFang TC",sans-serif';
+  ctx.font=upFont;
+  try{ctx.letterSpacing="6px"}catch(e){}
+  const upW=ctx.measureText("起來！").width,gap=10;
+  const brandX=(W-(dongSize+gap+upW))/2,brandY=22;
+  ctx.save();ctx.translate(brandX,brandY);ctx.scale(dongSize/100,dongSize/100);
+  ctx.fillStyle="#3d6390";
+  ctx.fill(new Path2D("M12.5 32.5L49 32.5L48 62L12 62Z M19.5 39L42.5 39L42.2 45L19.2 45Z M19 50.5L42 50.5L41.7 56.5L18.7 56.5Z"),"evenodd");
+  ctx.fill(new Path2D("M13 13L50 9L52 17.5L15 21.5Z M10 22L51.5 22L51 30.5L9.5 30.5Z M10.5 64.5L46 64.5L45.5 71L10 71Z M6.5 73.5L41 68L43 67.5L37 74.5L7 80Z M29 14.5L36.5 13.5L34.5 73L27 73Z"));
+  ctx.fill(new Path2D("M50.5 28L68 28L56.5 56.5L80 71.5L54.5 98L51 93.5L63.5 73.5L45 63.5L57.5 35L50 35Z"));
+  ctx.fill(new Path2D("M48.5 67.5L37.5 84L1 99L4 92L31.5 80.5L40.5 70Z"));
+  ctx.strokeStyle="#3d6390";ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.stroke(new Path2D("M66.5 40.5Q68.5 50 73 51.5Q84.5 45.5 96.5 31"));
+  ctx.beginPath();ctx.arc(68,13.5,10,0,7);ctx.fill();
+  ctx.restore();
+  ctx.textAlign="left";ctx.fillStyle="#33544c";ctx.font=upFont;
+  ctx.fillText("起來！",brandX+dongSize+gap,brandY+dongSize-24);
+  ctx.textAlign="center";
   try{ctx.letterSpacing="4px"}catch(e){}
   ctx.fillStyle="#1c3833";ctx.font='900 104px "Noto Serif TC","Songti TC",serif';
   ctx.fillText(d.headline,W/2+2,242);
