@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-4%20-4%20108%20108%22%3E%3Cstyle%3E.f%7Bfill%3A%233d6390%7D.a%7Bfill%3Anone%3Bstroke%3A%233d6390%3Bstroke-width%3A8%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%7D%3C%2Fstyle%3E%3Cpath%20class%3D%22f%22%20fill-rule%3D%22evenodd%22%20d%3D%22M12.5%2032.5L49%2032.5L48%2062L12%2062Z%20M19.5%2039L42.5%2039L42.2%2045L19.2%2045Z%20M19%2050.5L42%2050.5L41.7%2056.5L18.7%2056.5Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M13%2013L50%209L52%2017.5L15%2021.5Z%20M10%2022L51.5%2022L51%2030.5L9.5%2030.5Z%20M10.5%2064.5L46%2064.5L45.5%2071L10%2071Z%20M6.5%2073.5L41%2068L43%2067.5L37%2074.5L7%2080Z%20M29%2014.5L36.5%2013.5L34.5%2073L27%2073Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M50.5%2028L68%2028L56.5%2056.5L80%2071.5L54.5%2098L51%2093.5L63.5%2073.5L45%2063.5L57.5%2035L50%2035Z%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M48.5%2067.5L37.5%2084L1%2099L4%2092L31.5%2080.5L40.5%2070Z%22%2F%3E%3Cpath%20class%3D%22a%22%20d%3D%22M66.5%2040.5Q68.5%2050%2073%2051.5Q84.5%2045.5%2096.5%2031%22%2F%3E%3Ccircle%20class%3D%22f%22%20cx%3D%2268%22%20cy%3D%2213.5%22%20r%3D%2210%22%2F%3E%3C%2Fsvg%3E">
 <title>動起來！</title>
-<meta name="description" content="電腦當畫面、手機當感測器，跟動物夥伴一起運動。每天 3 分鐘，影像辨識＋體感＋雙手機模式。完成！今天也動了。">
+<meta name="description" content="跟動物夥伴一起運動。每天 3 分鐘，本機鏡頭直接開始，或用手機當感測器。完成！今天也動了。">
 <meta name="theme-color" content="#f7dcb2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="動起來！">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="動起來！手機感測健身遊戲">
-<meta property="og:description" content="電腦當畫面、手機當感測器，跟動物夥伴一起運動。每天 3 分鐘，影像辨識＋體感＋雙手機模式。完成！今天也動了。">
+<meta property="og:description" content="跟動物夥伴一起運動。每天 3 分鐘，本機鏡頭直接開始，或用手機當感測器。完成！今天也動了。">
 <meta property="og:url" content="https://tengwei1203-png.github.io/Fitness-games/">
 <meta property="og:image" content="https://tengwei1203-png.github.io/Fitness-games/og.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="動起來！今天也前進一格——橘貓夥伴柑柑站在晨光小島上">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="動起來！手機感測健身遊戲">
-<meta name="twitter:description" content="電腦當畫面、手機當感測器，跟動物夥伴一起運動。每天 3 分鐘，影像辨識＋體感＋雙手機模式。完成！今天也動了。">
+<meta name="twitter:description" content="跟動物夥伴一起運動。每天 3 分鐘，本機鏡頭直接開始，或用手機當感測器。完成！今天也動了。">
 <meta name="twitter:image" content="https://tengwei1203-png.github.io/Fitness-games/og.png">
 <meta name="twitter:image:alt" content="動起來！今天也前進一格——橘貓夥伴柑柑站在晨光小島上">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,6 +92,10 @@ body[data-screen="done"] #sunGlow{opacity:1}
   transition:opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1),visibility .35s}
 #liveView.show{opacity:1;transform:none;visibility:visible}
 #liveView img{width:100%;height:100%;object-fit:cover;display:block}
+#localCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
+#liveView.local #localCam{display:block}
+#liveView.local #liveImg{display:none}
+.sense-group{font-weight:900;font-size:13px;color:var(--mut);letter-spacing:.18em;margin:2px 0 10px}
 #livePose{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #liveView::after{content:"";position:absolute;inset:auto 0 0 0;height:44px;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(18,46,39,.34))}
@@ -309,7 +313,7 @@ button.mode:hover{transform:translateY(-2px);background:#fffdf7}
 .mode .ic{width:54px;height:54px;flex:none;border-radius:18px;display:grid;place-items:center}
 .mode .ic svg{width:27px;height:27px}
 .mode .ic.dual{background:var(--teal-soft);color:var(--teal)}
-.mode .ic.vision{background:var(--vision-soft);color:var(--vision)}
+.mode .ic.vision,.mode .ic.local{background:var(--vision-soft);color:var(--vision)}
 .mode .ic.motion{background:var(--motion-soft);color:var(--motion)}
 .mode .ic.island{background:var(--teal-soft);color:var(--teal)}
 .mode b{font-size:19px;display:block}
@@ -1212,6 +1216,23 @@ body[data-screen="home"] .btn.today{margin-top:18px}
   .share-card{padding:18px 16px 14px;border-radius:26px}
   .share-card img{width:min(100%,300px)}
 }
+@media (max-width:900px){
+  body[data-screen="sense"] .panel{padding:16px 18px 12px;max-height:68dvh}
+  body[data-screen="sense"] .panel h1{font-size:26px;margin-bottom:6px}
+  body[data-screen="sense"] .sense-group{margin:0 0 6px;font-size:12px}
+  body[data-screen="sense"] .modes{gap:7px;margin-bottom:8px}
+  body[data-screen="sense"] .sense-group.g-local{display:none}
+  body[data-screen="sense"] .mode{min-height:46px;padding:6px 12px;gap:12px}
+  body[data-screen="sense"] .mode b{display:inline;font-size:16px}
+  body[data-screen="sense"] .mode span.d{margin-left:8px;font-size:12.5px}
+  body[data-screen="sense"] .mode .ic{width:38px;height:38px}
+
+  body[data-screen="sense"] .safety{font-size:12.5px;margin:0 0 2px!important}
+  body[data-screen="sense"] .btn{min-height:52px;padding:12px 20px}
+  body[data-screen="sense"] .linkbtn{min-height:40px;padding:5px}
+}
+body[data-screen="calibrate"][data-local-state="msg"] .panel{top:76px;bottom:auto;max-height:calc(100dvh - 100px)}
+@media (max-width:900px){body[data-screen="calibrate"][data-local-state="msg"] .panel{top:68px;max-height:calc(100dvh - 82px);padding-right:24px}}
 </style>
 </head>
 <body data-screen="home">
@@ -1530,7 +1551,7 @@ body[data-screen="home"] .btn.today{margin-top:18px}
         <div class="score"><b class="num" id="hudScore">0</b><span id="hudCombo">分數</span><span id="hudCollect"></span></div>
       </div>
       <div class="cue hidden" id="cue"></div>
-      <div id="liveView" role="img" aria-label="你的即時影像與關節點"><img id="liveImg" alt="">
+      <div id="liveView" role="img" aria-label="你的即時影像與關節點"><img id="liveImg" alt=""><video id="localCam" playsinline muted autoplay aria-hidden="true"></video>
         <canvas id="livePose" aria-hidden="true"></canvas>
         <svg id="frameGuide" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <circle class="fg-body" cx="150" cy="52" r="30"/>
@@ -1613,6 +1634,7 @@ const IC={
   motion:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>',
   check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v5M7 10.5h10M12 13l-3.2 7M12 13l3.2 7"/><path d="M4 4v3h3M20 4v3h-3M4 20v-3h3M20 20v-3h-3"/></svg>',
   share:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>',
+  local:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>',
   phone:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
 };
 
@@ -2627,7 +2649,7 @@ const G={
   playMode:"daily",       // daily | adventure | training | battle
   hero:"gan",             // 陪練夥伴 id（見 HEROES）；保存後下次開啟預設就是上次運動選的那隻
   sessionHero:"",         // 本堂運動實際用的夥伴 id（開課時鎖定，結算圖卡用這隻，不受之後瀏覽影響）
-  mode:"dual",            // dual | vision | motion | sim（感測方式）
+  mode:"dual",            // local | dual | vision | motion | sim（感測方式）
   demoView:"auto",        // auto | front | side（示範視角，預設依動作自動選）
   judgeMode:"count",      // count 計次 | follow 跟練（不判分、跟節奏）| off 關閉判定
   easy:false, trainTime:"full",
@@ -2682,7 +2704,7 @@ function loadSave(){
     G.dayMinutes=cleanDayMinutes(d.dayMinutes);
     G.islandLevel=cleanInt(d.islandLevel,0,10000,0);
     G.hero=heroById(d.hero).id; /* 舊人型存檔自動對應動物夥伴，進度不遺失（舊存檔的玩家欄位忽略） */
-    G.mode=["dual","vision","motion"].includes(d.mode)?d.mode:"dual";
+    G.mode=["local","dual","vision","motion"].includes(d.mode)?d.mode:"dual";
     G.demoView=["auto","front","side"].includes(d.demoView)?d.demoView:"auto";
     G.judgeMode=["count","follow","off"].includes(d.judgeMode)?d.judgeMode:"count";
   }catch(e){}
@@ -2704,6 +2726,10 @@ const SIG={pose:null,poseT:0,motion:null,motionT:0,poseBase:null,motionBase:null
     mSquat:{phase:"idle",tDip:0,tRise:0,tSettle:0,dipMin:9.8,stepEvT:0,aboveMs:0,lastT:0}},
   lastPoseHipY:null,
   sim:{crouch:0,lean:0,arm:0,step:0,twist:0}};
+/* 本機鏡頭：開啟遊戲的這台裝置直接開鏡頭、本機偵測，座標餵同一條判定管線 */
+const LC={stream:null,pose:null,modelState:"idle",modelRetry:0,err:null,stage:"",
+  seq:0,gen:0,loopOn:false,busy:false,lastInfer:0,resultT:0,errN:0,seen:false,
+  calibIv:null,calibTo:null,restartTimer:null,watchTimer:null};
 /* 判定寬鬆原則：目標是讓人運動，不是考姿勢——寧可多算、不要漏算。
    標準門檻先降（1.0→0.72），輕鬆模式 0.40；做到約五成幅度就計次
    （見 cycle/alternate）。同一站只要有一次做到一半卻沒判定到，
@@ -2723,8 +2749,8 @@ function placeFactor(){return G.placement==="pocket"?0.68:1}
 function placementName(){return G.placement==="pocket"?"口袋 / 腰間":"雙手握"}
 function goalOf(ex){return Math.max(4,Math.round(ex.goal*(G.easy?0.6:1)*(G.rpeFactor||1)))}
 function cur(){return G.course[G.exIdx]}
-function neededRoles(){return G.mode==="dual"?["vision","motion"]:G.mode==="sim"?[]:[G.mode]}
-function roleName(r){return r==="vision"?"影像手機":"體感手機"}
+function neededRoles(){return G.mode==="dual"?["vision","motion"]:G.mode==="sim"?[]:G.mode==="local"?["vision"]:[G.mode]}
+function roleName(r){return r==="vision"?(G.mode==="local"?"本機鏡頭":"影像手機"):"體感手機"}
 function roleColor(r){return r==="vision"?"var(--vision)":"var(--motion)"}
 const PART={march:"下肢 · 心肺",squat:"下肢",raise:"肩膀",twist:"核心",press:"手臂 · 胸",
   lean:"核心 · 側腹",balance:"平衡",breathe:"放鬆",sumo:"下肢 · 髖",jack:"全身 · 心肺",
@@ -3717,6 +3743,8 @@ function acceptPhone(conn,role,viaToken,placement,force){
   /* 單手機模式角色對不上（手機選體感、主機等影像）舊版會永遠等不到：
      直接改用手機加入的那個角色，不讓使用者卡在連線頁。
      第一台已連線、第二台以另一角色加入時自動升雙手機，兩槽位共存。 */
+  if(G.mode==="local"){stopLocalCamera();G.mode=role;saveGame();
+    log("改用"+senseName(role)+"（手機加入）");showCue("改用"+senseName(role)+"繼續")}
   if((G.mode==="vision"||G.mode==="motion")&&G.mode!==role){
     if(connState[G.mode]==="on"&&["connect","calibrate"].includes(G.screen)){
       G.mode="dual";log("第二台加入，改雙手機模式");
@@ -3877,6 +3905,7 @@ function onPhoneData(conn,d){
     staleDegraded=false;G.degraded="";G.paused=false;G.resumeCalib=null;
     showCue(roleName(role)+"訊號回來了，繼續");renderPanel();sendStateToPhones();
   }
+  if(G.mode==="local"&&(d.t==="pose"||d.t==="frame"))return;
   if(d.t==="frame"){onLiveFrame(d.img,d.map)}
   else if(d.t==="pose"){SIG.pose=d.lm;SIG.poseT=now();derivePose()}
   else if(d.t==="motion"){if(d.placement==="hand"||d.placement==="pocket")G.placement=d.placement;SIG.motion=d;SIG.motionT=now();deriveMotion()}
@@ -4129,6 +4158,11 @@ window.releaseSlot=role=>{
 };
 /* 電腦端影像訊號年齡＋手機回報的相機/模型階段（連線、校準頁小字，1 秒更新不重繪） */
 function hostSigText(){
+  if(G.mode==="local"){
+    if(!LC.stream)return "";
+    const model={ready:"偵測運作中",loading:"模型載入中…",error:"模型失敗",idle:"模型未載入"}[LC.modelState]||LC.modelState;
+    return "本機鏡頭 · "+model+(LC.modelState==="ready"?(LC.seen?" · 看到你了 ✓":" · 沒看到人，退後一點"):"");
+  }
   if(connState.vision!=="on")return "";
   const age=SIG.poseT?Math.max(0,(now()-SIG.poseT)/1000):null;
   const sig=age===null?"影像訊號：還沒收到（手機按「開啟相機」）"
@@ -4155,7 +4189,7 @@ setInterval(()=>{if(isPhone)return;updatePills();updateHostSig()},1000);
 /* 訊號中斷看門狗：連線還在但 7 秒沒任何訊息（手機鎖屏／切走／相機凍結）→ 暫停提示，
    訊息一回來自動繼續。手機每 2 秒送 ping，所以正常使用不會誤觸。 */
 setInterval(()=>{
-  if(isPhone||G.paused||!["play","rest"].includes(G.screen)||G.mode==="sim")return;
+  if(isPhone||G.paused||!["play","rest"].includes(G.screen)||G.mode==="sim"||G.mode==="local")return;
   const stale=neededRoles().find(r=>connState[r]==="on"&&lastSeen[r]&&now()-lastSeen[r]>10000);
   if(stale){staleDegraded=true;G.degraded=stale;G.paused=true;G.waitingReconnect=false;
     G.resumeCalib={screen:G.screen};
@@ -4587,7 +4621,7 @@ function balanceInput(hasV,hasM){
     if(!vOK||!mOK)return{valid:false,missing:!vOK?"vision":"motion",raw:BAL.player,agree:false,lifted};
     return{valid:true,raw:(vRaw+mRaw)/2,agree:Math.abs(vRaw-mRaw)<=1.25,lifted};
   }
-  if(G.mode==="vision")return vOK?{valid:true,raw:vRaw,agree:true,lifted}
+  if(G.mode==="vision"||G.mode==="local")return vOK?{valid:true,raw:vRaw,agree:true,lifted}
     :{valid:false,missing:"vision",raw:BAL.player,agree:false,lifted};
   return mOK?{valid:true,raw:mRaw,agree:true,lifted:false}
     :{valid:false,missing:"motion",raw:BAL.player,agree:false,lifted:false};
@@ -5068,6 +5102,8 @@ function confetti(n){
 
 /* ---------- 流程 ---------- */
 function setScreen(s){
+  /* 離開運動流程（回首頁／換感測／結算／設定）就關本機鏡頭，指示燈熄滅 */
+  if(!["calibrate","play","rest"].includes(s)&&typeof stopLocalCamera==="function")stopLocalCamera();
   const leavingHero=G.screen==="hero"&&s!=="hero";
   /* 回首頁（遊戲／預覽／連線之後）：預覽回到已確定夥伴；首頁↔怎麼玩／設定保留瀏覽中那隻 */
   if(s==="home"&&!["home","hero","howto","about"].includes(G.screen)){
@@ -6038,13 +6074,236 @@ document.addEventListener("click",e=>{
   if(e.target&&e.target.id==="shareSheet")closeShare();
 });
 
+/* ---------- 本機鏡頭（這台裝置直接開始） ----------
+   getUserMedia 開鏡頭 → 本機 MediaPipe Pose → 關節座標餵既有判定
+   （SIG.pose / derivePose / 校準 / 入鏡引導 / 即時小窗全部沿用）。
+   影像只在本機處理、不上傳、不儲存；離開流程就停串流。 */
+function localErr(kind,title,msg){LC.err={kind,title,msg};LC.stage=title;
+  log("本機鏡頭："+title);if(G.screen==="calibrate")renderPanel();updatePills()}
+function localCamError(e){
+  const name=(e&&e.name)||"Error";
+  if(name==="NotAllowedError"||name==="SecurityError")
+    return["denied","鏡頭權限被拒","請在瀏覽器允許這台裝置的鏡頭，再試一次。"+(EMBEDDED?"在 app 裡常被擋，建議用 Safari 或 Chrome 開這頁。":"")];
+  if(name==="NotFoundError"||name==="OverconstrainedError"||name==="DevicesNotFoundError")
+    return["none","找不到鏡頭","這台裝置沒有可用的鏡頭。接上鏡頭後再試一次，或改用手機連線。"];
+  if(name==="NotReadableError"||name==="AbortError"||name==="TrackStartError")
+    return["busy","鏡頭被占用","關掉其他正在用鏡頭的 app 或分頁，再試一次。"];
+  return["unsupported","這裡開不了鏡頭","換 Safari 或 Chrome 開這頁再試一次，或改用手機連線。"];
+}
+function localConstraints(level){
+  if(level===0)return{video:{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:false};
+  if(level===1)return{video:{facingMode:{ideal:"user"}},audio:false};
+  return{video:true,audio:false};
+}
+window.startLocal=()=>{
+  if(!readCodes())return;
+  sfx.click();
+  if(conns.vision)releaseSlot("vision"); /* 本機鏡頭接手影像槽位，不與手機影像打架 */
+  stopLocalCamera();
+  LC.err=null;LC.stage="開啟鏡頭中…請允許鏡頭";
+  const seq=++LC.seq;
+  setScreen("calibrate"); /* 先進校準頁，授權後直接入鏡引導 */
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    localErr(...localCamError({name:"NotSupportedError"}));return;
+  }
+  /* 第一個 getUserMedia 在按鈕手勢的同步呼叫鏈裡發出（iOS 才不擋） */
+  let first;
+  try{first=navigator.mediaDevices.getUserMedia(localConstraints(0))}
+  catch(e){first=Promise.reject(e)}
+  runLocalStart(seq,first);
+};
+async function runLocalStart(seq,first){
+  let stream=null,lastErr=null;
+  for(let level=0;level<3&&!stream;level++){
+    try{stream=await(level===0?first:navigator.mediaDevices.getUserMedia(localConstraints(level)))}
+    catch(e){
+      lastErr=e;const name=(e&&e.name)||"Error";
+      if(name==="NotAllowedError"||name==="SecurityError")break; /* 權限被拒不連環跳提示 */
+      if(name==="NotReadableError")await new Promise(r=>setTimeout(r,700)); /* 等舊 track 釋放 */
+    }
+    if(seq!==LC.seq){if(stream)stream.getTracks().forEach(t=>t.stop());return}
+  }
+  if(!stream){localErr(...localCamError(lastErr));return}
+  LC.stream=stream;LC.err=null;LC.seen=false;LC.resultT=0;LC.errN=0;
+  connState.vision="on";lastSeen.vision=now();
+  const box=$("#liveView"),v=$("#localCam");
+  if(box)box.classList.add("local");
+  if(v){v.muted=true;v.playsInline=true;v.srcObject=stream;
+    const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  LIVE.t=now();updateLocalMap();updateLiveView();updatePills();
+  stream.getTracks().forEach(track=>{
+    track.addEventListener("ended",()=>{
+      if(LC.stream!==stream)return;
+      LC.stream=null;connState.vision=conns.vision?"on":"off";LC.seen=false;
+      clearLive();const b=$("#liveView");if(b)b.classList.remove("local");
+      if(G.screen==="play"||G.screen==="rest"){
+        G.paused=true;G.resumeCalib={screen:G.screen};G.degraded="";
+        setScreen("calibrate");
+      }
+      localErr("busy","鏡頭被中斷","鏡頭可能被其他 app 占用或已拔除。確認後再試一次，進度還在。");
+    });
+    track.addEventListener("mute",()=>{if(LC.stream===stream){LC.stage="鏡頭暫停中…";
+      if(G.screen==="calibrate")renderPanel()}});
+    track.addEventListener("unmute",()=>{if(LC.stream===stream){LC.stage="偵測運作中";
+      const vv=$("#localCam");if(vv)vv.play().catch(()=>{})}});
+  });
+  stopHostPeerIfIdle(); /* 本機開始不需要連線伺服器 */
+  loadLocalModel(); /* 預覽先跑，模型背景載；失敗不關鏡頭 */
+  goCalibrate(); /* 重置校準＋入鏡引導，站好變綠自動開始 */
+}
+function updateLocalMap(){
+  const v=$("#localCam");if(!v||!v.videoWidth||!v.videoHeight)return;
+  const va=v.videoWidth/v.videoHeight,target=3/4;
+  if(va>target){const cw=target/va;LIVE.map=[(1-cw)/2,0,cw,1,1]}
+  else{const ch=va/target;LIVE.map=[0,(1-ch)/2,1,ch,1]}
+}
+function stopLocalCamera(){
+  LC.seq++;
+  clearInterval(LC.calibIv);clearTimeout(LC.calibTo);
+  if(LC.stream){LC.stream.getTracks().forEach(t=>t.stop());LC.stream=null}
+  LC.seen=false;
+  const v=$("#localCam");if(v)v.srcObject=null;
+  const box=$("#liveView");if(box)box.classList.remove("local");
+  if(G.mode==="local"&&!conns.vision){connState.vision="off";G.calib.vision=false}
+  if(G.mode==="local")clearLive();
+}
+window.cancelLocal=()=>{stopLocalCamera();LC.err=null;sfx.click();setScreen("sense")};
+window.usePhoneInstead=()=>{
+  stopLocalCamera();LC.err=null;G.mode="vision";saveGame();sfx.click();
+  startHostPeer();setScreen("sense");showCue("改用手機連線");
+};
+window.retryLocal=()=>{
+  if(LC.err&&LC.err.kind==="model"&&LC.stream){
+    LC.err=null;LC.modelRetry=0;LC.modelState="idle";poseScriptP=null;
+    LC.stage="模型載入中…";renderPanel();loadLocalModel();return;
+  }
+  startLocal();
+};
+function startLocalCalib(){
+  clearInterval(LC.calibIv);clearTimeout(LC.calibTo);
+  let goodSince=0;
+  LC.calibIv=setInterval(()=>{
+    if(G.mode!=="local"||G.screen!=="calibrate"||!LC.stream){clearInterval(LC.calibIv);return}
+    if(G.calib.vision){clearInterval(LC.calibIv);return}
+    if(LC.modelState==="ready"&&D.inFrame&&SIG.poseT&&now()-SIG.poseT<800){
+      if(!goodSince)goodSince=now();
+      if(now()-goodSince>450){clearInterval(LC.calibIv);clearTimeout(LC.calibTo);
+        finishHostCalib("vision")}
+    }else goodSince=0;
+  },200);
+  LC.calibTo=setTimeout(()=>{
+    if(G.mode==="local"&&G.screen==="calibrate"&&LC.stream&&
+       LC.modelState==="ready"&&!G.calib.vision)finishHostCalib("vision"); /* 看不清也先開始，不擋 */
+  },7000);
+}
+async function loadLocalModel(){
+  if(LC.modelState==="ready"){localPoseLoop();return}
+  if(LC.modelState==="loading"){localPoseLoop();return}
+  LC.modelState="loading";LC.stage="模型載入中…第一次較久";
+  if(G.screen==="calibrate")renderPanel();
+  const ok=await preloadPoseScript();
+  if(!LC.stream)return;
+  if(!ok||typeof Pose==="undefined"){
+    LC.modelState="error";
+    localErr("model","偵測模型載入失敗","鏡頭還開著。檢查網路後再試一次，或改用手機連線。");
+    return;
+  }
+  startLocalPoseInstance();
+}
+function startLocalPoseInstance(){
+  const gen=++LC.gen;
+  try{if(LC.pose&&LC.pose.close)LC.pose.close()}catch(e){}
+  LC.pose=null;LC.errN=0;
+  try{
+    const base=POSE_CDNS[Math.min(LC.modelRetry,POSE_CDNS.length-1)];
+    LC.pose=new Pose({locateFile:f=>base+f});
+    LC.pose.setOptions({modelComplexity:0,smoothLandmarks:true,
+      minDetectionConfidence:.12,minTrackingConfidence:.12});
+    LC.pose.onResults(res=>{if(gen===LC.gen)onLocalPoseResults(res)});
+  }catch(e){scheduleLocalModelRestart("模型初始化失敗");return}
+  LC.modelState="loading";LC.resultT=0;LC.stage="模型載入中…第一次較久";
+  if(G.screen==="calibrate")renderPanel();
+  localPoseLoop();
+  clearTimeout(LC.watchTimer);
+  LC.watchTimer=setTimeout(()=>{
+    if(gen===LC.gen&&LC.stream&&!LC.resultT)scheduleLocalModelRestart("模型無反應");
+  },18000);
+}
+function scheduleLocalModelRestart(why){
+  LC.modelState="error";LC.gen++;LC.seen=false;
+  try{if(LC.pose&&LC.pose.close)LC.pose.close()}catch(e){}
+  LC.pose=null;
+  if(LC.modelRetry>=6){
+    localErr("model","偵測模型載入失敗","鏡頭還開著。檢查網路後再試一次，或改用手機連線。");
+    return;
+  }
+  LC.modelRetry++;
+  const delay=Math.min(2000*Math.pow(2,LC.modelRetry-1),30000);
+  LC.stage="偵測重啟中…（"+why+"）";
+  if(G.screen==="calibrate")renderPanel();
+  clearTimeout(LC.restartTimer);
+  LC.restartTimer=setTimeout(()=>{
+    if(!LC.stream||G.mode!=="local")return;
+    LC.modelState="idle";loadLocalModel();
+  },delay);
+}
+function localPoseLoop(){
+  if(LC.loopOn)return;LC.loopOn=true;
+  const step=async()=>{
+    try{
+      const v=$("#localCam"),t=now();
+      if(LC.stream){LIVE.t=t;updateLocalMap();updateLiveView()}
+      if(LC.pose&&LC.stream&&v&&v.readyState>=2&&v.videoWidth>0&&!v.paused&&
+         !LC.busy&&t-LC.lastInfer>=80){
+        LC.lastInfer=t;LC.busy=true;
+        const gen=LC.gen;
+        try{
+          await Promise.race([
+            LC.pose.send({image:v}),
+            new Promise((_,rej)=>setTimeout(()=>rej(new Error("send-timeout")),7000))]);
+          if(gen===LC.gen)LC.errN=0;
+        }catch(e){
+          if(gen===LC.gen&&LC.stream){
+            if(e&&e.message==="send-timeout")scheduleLocalModelRestart("推論卡住");
+            else if(++LC.errN>6)scheduleLocalModelRestart("推論連續錯誤");
+          }
+        }
+        LC.busy=false;
+      }
+    }catch(e){LC.busy=false}
+    if(LC.stream)requestAnimationFrame(step);
+    else LC.loopOn=false;
+  };
+  requestAnimationFrame(step);
+}
+function onLocalPoseResults(res){
+  if(G.mode!=="local"||!LC.stream)return;
+  LC.resultT=now();lastSeen.vision=now();LIVE.t=now();
+  if(LC.modelState!=="ready"){
+    LC.modelState="ready";LC.modelRetry=0;LC.stage="偵測運作中";
+    if(LC.err&&LC.err.kind==="model")LC.err=null;
+    if(G.screen==="calibrate"){renderPanel();if(!G.calib.vision)startLocalCalib()}
+  }
+  const lm=res&&res.poseLandmarks;
+  if(!lm||!(lm[11]||lm[12])||!(lm[23]||lm[24])){
+    LC.seen=false;D.inFrame=false;return;
+  }
+  LC.seen=true;
+  const idx=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+  const slim={};idx.forEach(i=>{const p=lm[i];
+    if(p)slim[i]=[+p.x.toFixed(3),+p.y.toFixed(3),+(p.z||0).toFixed(2),+(p.visibility||0).toFixed(2)]});
+  SIG.pose=slim;SIG.poseT=now();derivePose();
+}
+window.addEventListener("pagehide",()=>{if(LC.stream)stopLocalCamera()});
+
 /* ---------- 電腦面板 ---------- */
 const SENSES=[
- {id:"vision",name:"影像",desc:"一台手機就選這個，放電腦旁拍全身"},
- {id:"dual",name:"雙手機",desc:"一台拍全身、一台握手上，任一台判定"},
- {id:"motion",name:"體感",desc:"手機握手上，感應動作；平衡為估算"},
+ {id:"local",name:"本機鏡頭",desc:"這台裝置直接開始，不用掃 QR",group:"這台裝置"},
+ {id:"vision",name:"手機影像",desc:"一台手機放電腦旁，拍全身",group:"手機連線"},
+ {id:"dual",name:"雙手機",desc:"一台拍全身、一台握手上",group:"手機連線"},
+ {id:"motion",name:"手機體感",desc:"手機握手上，感應動作",group:"手機連線"},
 ];
-function senseName(m){return {dual:"雙手機",vision:"影像",motion:"體感",sim:"鍵盤模擬"}[m]}
+function senseName(m){return {local:"本機鏡頭",dual:"雙手機",vision:"手機影像",motion:"手機體感",sim:"鍵盤模擬"}[m]}
 function dotsHTML(){
   return `<div class="dots">${G.course.map((_,i)=>
     `<i class="${i<G.exIdx?"done":i===G.exIdx?"now":""}"></i>`).join("")}</div>`;
@@ -6067,8 +6326,10 @@ function renderPanel(){
   const focusSel=(ae&&ae.tagName==="INPUT")?[ae.selectionStart,ae.selectionEnd]:null;
   const prevScroll=(p0&&lastPanelScreen===G.screen)?p0.scrollTop:0;
   document.body.classList.toggle("paused",!!G.paused);
+  document.body.dataset.localState=(G.mode==="local"&&G.screen==="calibrate"&&(LC.err||!LC.stream))?"msg":"";
   const showPills=G.mode!=="sim"&&["connect","calibrate","play","rest","done"].includes(G.screen);
-  ["#pillV","#pillM"].forEach(sel=>{const el=$(sel);if(el)el.style.display=showPills?"":"none"});
+  ["#pillV","#pillM"].forEach(sel=>{const el=$(sel);
+    if(el)el.style.display=showPills&&!(sel==="#pillM"&&G.mode==="local")?"":"none"});
   const p=$("#panel");let h="";
   if(G.degraded&&(G.screen==="play"||G.screen==="rest")){
     if(G.waitingReconnect){
@@ -6146,8 +6407,8 @@ function renderPanel(){
       <div class="modes">
         <div class="mode" style="cursor:default"><span class="ic dual">${IC.island}</span>
           <span><b>1 · 選玩法</b><span class="d">今日任務、冒險或訓練</span></span></div>
-        <div class="mode" style="cursor:default"><span class="ic vision">${IC.phone}</span>
-          <span><b>2 · 手機加入</b><span class="d">掃 QR，或手機開同一個遊戲輸入房間碼</span></span></div>
+        <div class="mode" style="cursor:default"><span class="ic vision">${IC.local}</span>
+          <span><b>2 · 開鏡頭或連手機</b><span class="d">本機鏡頭直接開始，或掃 QR 用手機感測</span></span></div>
         <div class="mode" style="cursor:default"><span class="ic motion">${IC.motion}</span>
           <span><b>3 · 跟著動</b><span class="d">夥伴示範、旁邊小窗是你，跟著做自動計次</span></span></div>
       </div>
@@ -6206,16 +6467,23 @@ function renderPanel(){
   }
   else if(G.screen==="sense"){
     const play=PLAY[G.playMode];
-    h+=`<h1>用手機感測</h1><p class="sub">${play.title} · 手機當感測器，電腦看大畫面。</p>`;
-    h+=`<div class="modes">`;
-    SENSES.forEach(m=>{h+=`<button class="mode ${G.mode===m.id?"sel":""}" aria-pressed="${G.mode===m.id}" onclick="pickSense('${m.id}')">
-      <span class="ic ${m.id}">${IC[m.id]}</span>
-      <span><b>${m.name}${m.tag?`<span class="tag">${m.tag}</span>`:""}</b>
-      <span class="d">${m.desc}</span></span></button>`});
-    h+=`</div><div class="spacer"></div>
-      <button class="btn" onclick="goConnect()">連手機</button>
-      <button class="linkbtn" onclick="startSim()">沒有手機？鍵盤試玩</button>
-      <button class="linkbtn" onclick="setScreen('${G.playMode==="daily"?"home":"preview"}')">← 回上一步</button>`;
+    h+=`<h1>怎麼開始？</h1><p class="sub">${play.title} · 選一種感測方式。</p>`;
+    let lastGroup="";
+    SENSES.forEach(m=>{
+      if(m.group!==lastGroup){lastGroup=m.group;
+        h+=`<p class="sense-group${m.id==="local"?" g-local":""}">${m.group}</p><div class="modes">`}
+      h+=`<button class="mode ${G.mode===m.id?"sel":""}" aria-pressed="${G.mode===m.id}" onclick="pickSense('${m.id}')">
+      <span class="ic ${m.id}">${IC[m.id==="vision"?"phone":m.id]}</span>
+      <span><b>${m.name}</b>
+      <span class="d">${m.desc}</span></span></button>`;
+      const next=SENSES[SENSES.indexOf(m)+1];
+      if(!next||next.group!==m.group)h+=`</div>`});
+    if(G.mode==="local")
+      h+=`<p class="safety" style="margin:0 0 6px">影像只在這台裝置處理，不上傳、不儲存。</p>`;
+    h+=`<div class="spacer"></div>
+      <button class="btn" onclick="goConnect()">${G.mode==="local"?"本機鏡頭開始":"連手機"}</button>
+      <div class="row"><button class="linkbtn" onclick="startSim()">鍵盤試玩</button>
+      <button class="linkbtn" onclick="setScreen('${G.playMode==="daily"?"home":"preview"}')">← 回上一步</button></div>`;
   }
   else if(G.screen==="connect"&&G.peerError){
     h+=`<h1>連線伺服器連不上</h1>
@@ -6261,14 +6529,27 @@ function renderPanel(){
     h+=`<button class="linkbtn" onclick="setScreen('sense')">← 換感測方式</button>
       <p class="privacy-line">影像加密傳到你的電腦比對 · 不儲存</p>`;
   }
+  else if(G.screen==="calibrate"&&G.mode==="local"&&LC.err){
+    h+=`<h1>${LC.err.title}</h1><p class="sub">${LC.err.msg}</p>
+      <div class="spacer"></div>
+      <button class="btn" onclick="retryLocal()">再試一次</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="usePhoneInstead()">改用手機連線</button>
+      <button class="linkbtn" onclick="cancelLocal()">← 回上一步</button>`;
+  }
+  else if(G.screen==="calibrate"&&G.mode==="local"&&!LC.stream){
+    h+=`<h1>開啟本機鏡頭</h1><p class="sub">${LC.stage||"請允許這台裝置的鏡頭。"}影像只在這台裝置處理，不上傳、不儲存。</p>
+      <div class="spacer"></div>
+      <button class="btn" disabled>${LC.stage||"開啟鏡頭中…"}</button>
+      <button class="linkbtn" onclick="cancelLocal()">← 回上一步</button>`;
+  }
   else if(G.screen==="calibrate"){
     const roles=neededRoles();
-    h+=`<h1>校準</h1><p class="sub">${roles.includes("vision")?"站好，退後全身入鏡——左邊夥伴示範，旁邊小窗是你，即時比對。":"站好校準，雙手握好手機。"}</p>`;
+    h+=`<h1>校準</h1><p class="sub">${G.mode==="local"?"站好，退後全身入鏡。影像只在這台裝置處理，不上傳、不儲存。":roles.includes("vision")?"站好，退後全身入鏡——左邊夥伴示範，旁邊小窗是你，即時比對。":"站好校準，雙手握好手機。"}</p>`;
     roles.forEach(r=>{
       const hint=r==="vision"?"站好，退後一點":"雙手握好，站好";
       h+=`<div class="checkrow"><span style="color:${roleColor(r)}">●</span>
         <span>${roleName(r)}<br><small style="color:var(--mut);font-weight:600">${hint}</small></span>
-        <span class="st ${G.calib[r]?"ok":""}">${connState[r]!=="on"?"未連線":G.calib[r]?"完成 ✓":"校準中…"}</span></div>
+        <span class="st ${G.calib[r]?"ok":""}">${G.mode==="local"&&r==="vision"&&LC.modelState!=="ready"&&!G.calib[r]?(LC.stage||"模型載入中…"):connState[r]!=="on"?"未連線":G.calib[r]?"完成 ✓":"校準中…"}</span></div>
       ${G.calibMsg[r]?`<p class="safety" style="text-align:left;margin:0 0 10px;color:var(--bad);font-weight:700">${G.calibMsg[r]}</p>`:""}`});
     if(roles.includes("motion"))
       h+=`<p class="safety" style="text-align:left">體感放置：${placementName()}（門檻已依放置方式調整，可在手機上改）${G.placement==="pocket"?"。口袋模式無法按手機暫停／停止，運動中請用電腦畫面的暫停／停止；舉手／下壓的體感佐證依身體傾斜方向估算（舉手胸口打開、下壓身體微前傾），方向不明不計次。":""}</p>`;
@@ -6280,8 +6561,10 @@ function renderPanel(){
         ?`<button class="btn" ${allCal?"":"disabled"} onclick="resumeAfterCalib()">${allCal?"校準完成，回到原進度繼續":"等"+waitingCal+"校準…"}</button>`
         :`<button class="btn" ${allCal?"":"disabled"} onclick="startCourse()">${allCal?"開始":"等"+waitingCal+"校準…"}</button>`}
       <button class="linkbtn" onclick="goCalibrate()">重新校準</button>
-      ${allCal?"":`<button class="linkbtn" onclick="skipCalibrate()">直接開始</button>`}
-      <button class="linkbtn" onclick="setScreen('connect')">← 回連線</button>`;
+      ${allCal||(G.mode==="local"&&LC.modelState!=="ready")?"":`<button class="linkbtn" onclick="skipCalibrate()">直接開始</button>`}
+      ${G.mode==="local"
+        ?`<button class="linkbtn" onclick="cancelLocal()">← 換感測方式</button>`
+        :`<button class="linkbtn" onclick="setScreen('connect')">← 回連線</button>`}`;
   }
   else if(G.screen==="play"){
     const ex=cur();
@@ -6297,7 +6580,7 @@ function renderPanel(){
         <p class="safety">疼痛、頭暈就停。</p>`;
     }else if(!G.degraded){
       h+=`<button class="btn ghost pausebtn" onclick="togglePause()">暫停</button>`;
-      if(G.placement==="pocket"&&G.mode!=="sim")
+      if(G.placement==="pocket"&&(G.mode==="motion"||G.mode==="dual"))
         h+=`<div style="margin-top:10px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:12px 16px;box-shadow:var(--shadow-s);max-width:300px">
           <p style="margin:0 0 10px;font-weight:800;font-size:14.5px;line-height:1.55">口袋模式：手機在口袋裡按不到暫停／停止，請用這台電腦操作。</p>
           <button class="btn danger" onclick="endCourse(true)">停止運動</button></div>`;
@@ -6464,12 +6747,12 @@ function renderPanel(){
         <p class="setnote">課表為原創編排，只參考公開原則：ACSM（頻率、強度、時間、類型、總量、漸進；主要部位每週至少 2 天，銀髮加平衡與柔軟度）、AFAA（暖身、主訓練、緩和；進階與退階）、TPI（活動度與穩定度，檢測為自我評估非正式檢測）、EXOS／IUSCA（需求、動作種類、評估、訓練、恢復）、Yoga Alliance／Pilates Method Alliance／NPCP／MBSR／NCCIH（呼吸緩和原則）。</p>
         <p class="setnote">不是認證、背書或正式課程，也不是醫療診斷；機構名稱為其所有。疼痛、頭暈、胸悶請立刻停止，必要時諮詢醫師或物理治療師。</p>`);
     h+=fold("privacy","隱私",`
-        <p class="setnote">即時影像加密傳到你自己的電腦，在「你」小窗即時比對，不儲存、不公開，訊號中斷就清掉畫面；判定仍用關節座標計次。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
+        <p class="setnote">本機鏡頭模式：影像只在開啟遊戲的這台裝置處理，不上傳、不儲存，離開或結束就關閉鏡頭。手機影像模式：即時影像加密傳到你自己的電腦，在「你」小窗即時比對，不儲存、不公開，訊號中斷就清掉畫面；判定仍用關節座標計次。訊息端到端加密（AES-GCM）經公開連線伺服器（MQTT broker）轉送密文；伺服器會看到裝置 IP 與連線時間，看不到影像與訊息內容。</p>
         <p class="setnote">進度存在這台瀏覽器，清除瀏覽資料會消失；進度碼可跨裝置還原。接力／挑戰／進度碼是本機代碼，非雲端同步，無法防偽造。</p>
         <p class="setnote">疼痛、頭暈請立刻停止；本遊戲不是醫療診斷。平衡在單體感模式為估算。</p>`);
     h+=fold("connection","連線與授權",`
         <p class="setnote">連線經公開 MQTT broker 轉送（Mosquitto、HiveMQ、EMQX 的公開測試伺服器，電腦同時連三家、手機自動挑能通的）。訊息端到端加密（AES-GCM）：掃 QR 時金鑰由 QR 一次性加入碼衍生，訊息路徑（topic）只放加入碼的雜湊、連上後再換隨機路徑；手動輸入房間碼時用 ECDH 臨時金鑰交換加密，手機與電腦會顯示同一組確認碼，核對相同、電腦按「允許」後才開始傳感測資料。broker 會看到兩台裝置的 IP、連線時間與密文，看不到關節座標、感測值與即時影像幀。影像幀只在校準／遊戲／休息時傳送（低解析、約 5fps），電腦只即時顯示、不儲存。QR 含一次性加入碼，10 分鐘到期、連上後換新。手機的重連憑證（綁角色、20 分鐘、一次性）只存該分頁 sessionStorage，關閉分頁清除，不長期保存。電腦頁面重新載入後，房間碼與重連憑證表會消失，需重新掃碼連線。</p>
-        <p class="setnote">外部載入：影像手機從 jsDelivr CDN 載入 MediaPipe Pose（主程式有 SRI 完整性檢查，模型／WASM 檔無 SRI；jsDelivr 失敗時改從 unpkg 載入同一版本），CDN 會看到手機 IP。QR 元件內建於本頁，載入失敗時才改從 CDN 載入（有 SRI 檢查）。字體由 Google Fonts 載入（Noto Sans TC／Noto Serif TC），Google 會看到裝置 IP；載入失敗時自動改用系統字體。</p>`);
+        <p class="setnote">外部載入：本機鏡頭／影像手機的偵測從 jsDelivr CDN 載入 MediaPipe Pose（主程式有 SRI 完整性檢查，模型／WASM 檔無 SRI；jsDelivr 失敗時改從 unpkg 載入同一版本），CDN 會看到該裝置 IP。QR 元件內建於本頁，載入失敗時才改從 CDN 載入（有 SRI 檢查）。字體由 Google Fonts 載入（Noto Sans TC／Noto Serif TC），Google 會看到裝置 IP；載入失敗時自動改用系統字體。</p>`);
     h+=fold("license","開源授權",`
         <p class="setnote">qrcode-generator（MIT）<a class="liclink" href="https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>；MediaPipe Pose（Apache-2.0）<a class="liclink" href="https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE" target="_blank" rel="noopener">授權全文</a>。</p>
         <p class="setnote">陪練夥伴十隻（柑柑、阿福、棉棉、阿獺、小橘、布布、波波、斑斑與解鎖夥伴卡卡、阿撥），小島場景與音效皆為原創；夥伴選擇跟進度一起保存在這台瀏覽器，也會寫進進度碼。舊版進度碼會自動對應到動物夥伴。</p>`);
@@ -6533,7 +6816,7 @@ window.pickPlay=m=>{
   G.playMode=m;sfx.click();
   if(m==="adventure"){G.relayFrom=false;G.relayMsg="";G.showRelay=false}
   G.course=buildCourse();
-  if(m==="daily")startHostPeer(); /* 提前向連線伺服器註冊，進掃碼頁時 QR 已就緒 */
+  if(m==="daily"&&G.mode!=="local")startHostPeer(); /* 提前向連線伺服器註冊，進掃碼頁時 QR 已就緒 */
   setScreen(m==="daily"?"sense":"preview");
 };
 window.toggleCode=k=>{
@@ -6541,8 +6824,8 @@ window.toggleCode=k=>{
   renderPanel();
   const inp=$(k==="relay"?"#relayIn":"#battleIn");if(inp)inp.focus();
 };
-window.goSense=()=>{if(!readCodes())return;sfx.click();startHostPeer();setScreen("sense")};
-window.pickSense=m=>{G.mode=m;saveGame();sfx.click();if(m!=="sim")startHostPeer();renderPanel()};
+window.goSense=()=>{if(!readCodes())return;sfx.click();if(G.mode!=="local")startHostPeer();setScreen("sense")};
+window.pickSense=m=>{if(m!=="local")stopLocalCamera();G.mode=m;saveGame();sfx.click();if(m!=="sim"&&m!=="local")startHostPeer();renderPanel()};
 window.setEasy=v=>{G.easy=v;saveGame();renderPanel();updateHUD()};
 window.setTrainTime=v=>{G.trainTime=v;G.course=buildCourse();renderPanel()};
 window.setRPE=v=>{
@@ -6619,6 +6902,7 @@ function readCodes(){
   return true;
 }
 window.goConnect=()=>{
+  if(G.mode==="local"){startLocal();return} /* 按鈕手勢直接開鏡頭 */
   if(!readCodes())return;
   startHostPeer();setScreen("connect");
 };
@@ -6627,18 +6911,21 @@ window.recalibFromPause=()=>{
   G.resumeCalib={screen:G.screen};G.paused=true;goCalibrate();
 };
 window.goCalibrate=()=>{
+  if(G.mode==="local"&&!LC.stream){startLocal();return}
   if(G.mode!=="sim"&&!neededRoles().every(r=>connState[r]==="on")){
     showCue("等手機都連上再校準");if(G.screen!=="connect")setScreen("connect");return}
   G.calib={vision:false,motion:false};G.calibMsg={};
   FRAME.autoArmed=true;FRAME.enteredAt=now();FRAME.okSince=0;
   SIG.poseBase=null;SIG.motionBase=null;SIG.bufPose=[];SIG.bufMotion=[];
   setScreen("calibrate");
+  if(G.mode==="local")startLocalCalib();
   neededRoles().forEach(r=>sendTo(r,{t:"calibrate",placement:G.placement}));
   clearTimeout(calibTimeoutT);
   calibTimeoutT=setTimeout(()=>{
     if(G.screen!=="calibrate")return;
     neededRoles().forEach(r=>{
       if(G.calib[r])return;
+      if(G.mode==="local"&&LC.modelState!=="ready")return; /* 模型未就緒不假裝校準完成 */
       if(connState[r]==="on")skipCalibRole(r); /* 等太久就用預設基準直接開始，不擋 */
       else if(!G.calibMsg[r])G.calibMsg[r]="手機未連線，先回上一步確認連線";
     });
@@ -6652,18 +6939,19 @@ window.startSingle=()=>{
 window.startSim=()=>{
   if(G.screen==="sense"&&!readCodes())return;
   if(G.relayMsg)showCue(G.relayMsg);
-  G.mode="sim";stopHostPeerIfIdle();G.calib={vision:true,motion:true};startCourse();
+  stopLocalCamera();G.mode="sim";stopHostPeerIfIdle();G.calib={vision:true,motion:true};startCourse();
 };
 window.skipExercise=()=>{G.combo=0;G.paused=false;finishExercise(false)};
 window.again=()=>{
   if(G.playMode==="battle")G.battle={round:1,scores:[],target:G.battle.target};
-  if(G.mode==="sim")startCourse();else goCalibrate();
+  if(G.mode==="sim")startCourse();else if(G.mode==="local")startLocal();else goCalibrate();
 };
 window.battleNext=()=>{
   G.battle.round=2;
-  if(G.mode==="sim")startCourse();else goCalibrate();
+  if(G.mode==="sim")startCourse();else if(G.mode==="local")startLocal();else goCalibrate();
 };
 window.resumeDegraded=()=>{
+  if(G.mode==="local"){G.degraded="";G.waitingReconnect=false;G.paused=false;renderPanel();return}
   const gone=G.degraded;G.degraded="";G.waitingReconnect=false;G.resumeCalib=null;G.paused=false;
   G.mode=gone==="vision"?"motion":"vision";
   showCue("改用"+senseName(G.mode)+"繼續");renderPanel();sendStateToPhones();
